@@ -1,0 +1,386 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  budgetOptions,
+  contactChannels,
+  preferredTimes,
+  projectTypes,
+  readinessOptions,
+  site,
+  timelineOptions,
+} from '../content';
+import {
+  buildMessage,
+  clearDraft,
+  emptyDraft,
+  loadDraft,
+  saveDraft,
+  telegramUrl,
+  validateStep,
+  whatsappUrl,
+  type Channel,
+  type Draft,
+  type Errors,
+} from '../lib/order';
+import { Check } from './Icons';
+
+function Option({
+  active,
+  children,
+  onClick,
+}: {
+  active: boolean;
+  children: ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`option${active ? ' is-selected' : ''}`}
+      aria-pressed={active}
+      onClick={onClick}
+    >
+      <span>{children}</span>
+      {active && <Check size={16} className="tick" />}
+    </button>
+  );
+}
+
+export function OrderForm() {
+  const [draft, setDraft] = useState<Draft>(() => loadDraft());
+  const [step, setStep] = useState(1);
+  const [errors, setErrors] = useState<Errors>({});
+  const [done, setDone] = useState(false);
+  const [copied, setCopied] = useState('');
+
+  useEffect(() => {
+    if (!done) saveDraft(draft);
+  }, [draft, done]);
+
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
+    setDraft((d) => ({ ...d, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const goNext = () => {
+    const e = validateStep(step, draft);
+    setErrors(e);
+    if (Object.keys(e).length === 0) setStep((s) => Math.min(3, s + 1));
+  };
+
+  const message = done ? buildMessage(draft) : '';
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied('متن سفارش کپی شد.');
+    } catch {
+      setCopied('کپی خودکار ممکن نشد؛ متن را از کادر بالا انتخاب و کپی کن.');
+    }
+  };
+
+  const finish = () => {
+    const e = validateStep(3, draft);
+    setErrors(e);
+    if (Object.keys(e).length > 0) return;
+    clearDraft();
+    setDone(true);
+  };
+
+  if (done) {
+    return (
+      <section className="section" id="order">
+        <div className="shell">
+          <div className="form-card success">
+            <span className="check" aria-hidden="true">
+              <Check size={26} />
+            </span>
+            <h2 className="section-title">پیامت آماده است</h2>
+            <p className="secondary">
+              حالا یکی از دو مسیر را انتخاب کن. پیام از پیش نوشته شده و فقط باید ارسال را تأیید کنی.
+              اگر ترجیح می‌دهی جای دیگری بفرستی، متن را کپی کن.
+            </p>
+
+            <pre className="msg" aria-label="متن آماده سفارش">
+              {message}
+            </pre>
+
+            <div className="success-actions">
+              <a
+                className="btn btn-primary"
+                href={telegramUrl(message)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                ارسال در تلگرام
+              </a>
+              <a
+                className="btn btn-secondary"
+                href={whatsappUrl(message)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                ارسال در واتساپ
+              </a>
+              <button type="button" className="btn btn-secondary" onClick={copy}>
+                کپی متن سفارش
+              </button>
+            </div>
+
+            <p className="copy-note" role="status">
+              {copied}
+            </p>
+
+            <p className="muted" style={{ fontSize: 13 }}>
+              جواب اولیه {site.responseTime} در ساعات کاری. اگر تا فردا خبری نبود، یک پیام یادآوری
+              بفرست — ممکن است پیام گم شده باشد.
+            </p>
+
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => {
+                setDone(false);
+                setDraft(emptyDraft);
+                setStep(1);
+                setCopied('');
+              }}
+            >
+              پر کردن یک درخواست دیگر
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="section" id="order">
+      <div className="shell">
+        <div className="head reveal">
+          <p className="eyebrow">ثبت سفارش</p>
+          <h2 className="section-title">قدم اول: همین‌جا بنویس چه می‌خواهی</h2>
+          <p className="section-lead">سه مرحله کوتاه، حدود یک دقیقه. جواب اولیه را در {site.responseTime} می‌دهم.</p>
+        </div>
+
+        <div className="order-grid">
+          <form
+            className="form-card reveal"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (step < 3) goNext();
+              else finish();
+            }}
+          >
+            <div className="stepper">
+              <span className="stepper-label">مرحله {['۱', '۲', '۳'][step - 1]} از ۳</span>
+              <span className="step-dots" aria-hidden="true">
+                <i className={step === 1 ? 'now' : step > 1 ? 'done' : ''} />
+                <i className={step === 2 ? 'now' : step > 2 ? 'done' : ''} />
+                <i className={step === 3 ? 'now' : ''} />
+              </span>
+            </div>
+
+            {step === 1 && (
+              <div>
+                <div className={`field${errors.type ? ' has-error' : ''}`}>
+                  <span id="type-label">چه می‌خواهی بسازی؟</span>
+                  <div className="options" role="group" aria-labelledby="type-label">
+                    {projectTypes.map((t) => (
+                      <Option key={t} active={draft.type === t} onClick={() => set('type', t)}>
+                        {t}
+                      </Option>
+                    ))}
+                  </div>
+                  {errors.type && <span className="err">{errors.type}</span>}
+                </div>
+
+                <label className={`field${errors.idea ? ' has-error' : ''}`} htmlFor="idea">
+                  <span>
+                    ایده‌ات را توضیح بده <span className="hint">(دو جمله هم کافی است)</span>
+                  </span>
+                  <textarea
+                    id="idea"
+                    className="textarea"
+                    maxLength={620}
+                    value={draft.idea}
+                    onChange={(e) => set('idea', e.target.value)}
+                    placeholder="مثلاً می‌خواهم محصولاتم را آنلاین بفروشم؛ الان همه‌چیز در دایرکت است."
+                  />
+                  <span className="counter">
+                    {draft.idea.trim().length.toLocaleString('fa-IR')} / ۶۰۰
+                  </span>
+                  {errors.idea && <span className="err">{errors.idea}</span>}
+                </label>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div>
+                <div className={`field${errors.budget ? ' has-error' : ''}`}>
+                  <span id="budget-label">بازه بودجه</span>
+                  <div className="options" role="group" aria-labelledby="budget-label">
+                    {budgetOptions.map((b) => (
+                      <Option key={b} active={draft.budget === b} onClick={() => set('budget', b)}>
+                        {b}
+                      </Option>
+                    ))}
+                  </div>
+                  {errors.budget && <span className="err">{errors.budget}</span>}
+                </div>
+
+                <div className={`field${errors.timeline ? ' has-error' : ''}`}>
+                  <span id="timeline-label">زمان مورد انتظار تحویل</span>
+                  <div className="options" role="group" aria-labelledby="timeline-label">
+                    {timelineOptions.map((t) => (
+                      <Option
+                        key={t}
+                        active={draft.timeline === t}
+                        onClick={() => set('timeline', t)}
+                      >
+                        {t}
+                      </Option>
+                    ))}
+                  </div>
+                  {errors.timeline && <span className="err">{errors.timeline}</span>}
+                </div>
+
+                <div className={`field${errors.readiness ? ' has-error' : ''}`}>
+                  <span id="ready-label">آمادگی شروع</span>
+                  <div className="options" role="group" aria-labelledby="ready-label">
+                    {readinessOptions.map((r) => (
+                      <Option
+                        key={r}
+                        active={draft.readiness === r}
+                        onClick={() => set('readiness', r)}
+                      >
+                        {r}
+                      </Option>
+                    ))}
+                  </div>
+                  {errors.readiness && <span className="err">{errors.readiness}</span>}
+                </div>
+              </div>
+            )}
+
+            {step === 3 && (
+              <div>
+                <label className={`field${errors.name ? ' has-error' : ''}`} htmlFor="name">
+                  <span>نام</span>
+                  <input
+                    id="name"
+                    className="input"
+                    maxLength={40}
+                    value={draft.name}
+                    onChange={(e) => set('name', e.target.value)}
+                    autoComplete="name"
+                  />
+                  {errors.name && <span className="err">{errors.name}</span>}
+                </label>
+
+                <div className="field">
+                  <span id="channel-label">راه تماس</span>
+                  <div className="options" role="group" aria-labelledby="channel-label">
+                    {contactChannels.map((c) => (
+                      <Option
+                        key={c}
+                        active={draft.channel === c}
+                        onClick={() => set('channel', c as Channel)}
+                      >
+                        {c}
+                      </Option>
+                    ))}
+                  </div>
+                </div>
+
+                <label className={`field${errors.contact ? ' has-error' : ''}`} htmlFor="contact">
+                  <span>
+                    {draft.channel === 'ایمیل'
+                      ? 'ایمیل'
+                      : draft.channel === 'واتساپ'
+                        ? 'شماره واتساپ'
+                        : 'آیدی تلگرام'}
+                  </span>
+                  <input
+                    id="contact"
+                    className="input"
+                    dir="ltr"
+                    inputMode={draft.channel === 'واتساپ' ? 'tel' : 'text'}
+                    value={draft.contact}
+                    onChange={(e) => set('contact', e.target.value)}
+                    placeholder={
+                      draft.channel === 'ایمیل'
+                        ? 'name@example.com'
+                        : draft.channel === 'واتساپ'
+                          ? '0912 000 0000'
+                          : '@username'
+                    }
+                  />
+                  {errors.contact && <span className="err">{errors.contact}</span>}
+                </label>
+
+                <div className="field">
+                  <span id="time-label">زمان مناسب تماس (اختیاری)</span>
+                  <div className="options" role="group" aria-labelledby="time-label">
+                    {preferredTimes.map((t) => (
+                      <Option
+                        key={t}
+                        active={draft.preferredTime === t}
+                        onClick={() =>
+                          set('preferredTime', draft.preferredTime === t ? '' : t)
+                        }
+                      >
+                        {t}
+                      </Option>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="form-actions">
+              {step > 1 ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setErrors({});
+                    setStep((s) => s - 1);
+                  }}
+                >
+                  مرحله قبل
+                </button>
+              ) : (
+                <span />
+              )}
+              <button type="submit" className="btn btn-primary">
+                {step < 3 ? 'مرحله بعد' : 'ساخت پیام سفارش'}
+              </button>
+            </div>
+          </form>
+
+          <aside className="aside-note reveal">
+            <h3>بعد از این فرم چه می‌شود؟</h3>
+            <ol className="aside-list">
+              <li>
+                <span className="n">۱</span>
+                <span>پیام آماده می‌شود و در تلگرام یا واتساپ ارسالش می‌کنی.</span>
+              </li>
+              <li>
+                <span className="n">۲</span>
+                <span>در {site.responseTime} جواب اولیه می‌گیری — با چند سؤال کوتاه.</span>
+              </li>
+              <li>
+                <span className="n">۳</span>
+                <span>اگر ادامه دادیم، یک تماس ۳۰ دقیقه‌ای و بعد پیشنهاد مکتوب.</span>
+              </li>
+            </ol>
+            <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>
+              هیچ داده‌ای روی سرور ذخیره نمی‌شود. پیش‌نویس فرم فقط در مرورگر خودت می‌ماند.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}

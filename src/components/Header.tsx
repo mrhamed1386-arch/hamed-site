@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import { nav, site } from '../content';
+import { CloseIcon, MenuIcon } from './Icons';
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="site-header">
+      <div className="shell">
+        <div className="header-inner">
+          <a href="/" className="logo" aria-label={site.brand}>
+            <span className="logo-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4AE3B5" strokeWidth="1.6">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <path d="M3 10h18" />
+              </svg>
+            </span>
+            <span>
+              <span className="logo-name">{site.brand}</span>
+              <span className="logo-sub">{site.tagline}</span>
+            </span>
+          </a>
+
+          <nav className="nav" aria-label="منوی اصلی">
+            {nav.map((item) => (
+              <a key={item.href} href={item.href}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-actions">
+            <a href="#order" className="btn btn-primary">
+              <span className="cta-full">ثبت سفارش</span>
+              <span className="cta-short">سفارش</span>
+            </a>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? 'بستن منو' : 'باز کردن منو'}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {open && (
+        <div className="mobile-panel" id="mobile-nav">
+          <div className="shell">
+            <nav aria-label="منوی موبایل">
+              {nav.map((item) => (
+                <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,0 +1,46 @@
+import { useState } from 'react';
+import { faqs } from '../content';
+import { Chevron } from './Icons';
+
+export function Faq() {
+  const [open, setOpen] = useState<number | null>(null);
+
+  return (
+    <section className="section" id="faq">
+      <div className="shell">
+        <div className="head reveal">
+          <p className="eyebrow">سؤال‌های متداول</p>
+          <h2 className="section-title">چیزهایی که قبل از سفارش می‌پرسند</h2>
+        </div>
+
+        <div className="faq reveal">
+          {faqs.map((f, i) => {
+            const isOpen = open === i;
+            return (
+              <div className="faq-item" key={f.q}>
+                <button
+                  type="button"
+                  className="faq-q"
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-a-${i}`}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                >
+                  <span>{f.q}</span>
+                  <Chevron className="chev" />
+                </button>
+                <div
+                  className="faq-a"
+                  id={`faq-a-${i}`}
+                  style={{ maxHeight: isOpen ? 400 : 0 }}
+                  aria-hidden={!isOpen}
+                >
+                  <p>{f.a}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

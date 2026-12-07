@@ -1,0 +1,9 @@
+node_modules
+dist
+dev.log
+.devserver.pid
+*.local
+.DS_Store
+
+# review screenshots
+shots/
