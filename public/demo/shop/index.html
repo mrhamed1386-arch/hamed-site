@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>رستا | قهوه تازه‌رست</title>
+    <link rel="stylesheet" href="/demo/demo.css" />
+    <style>
+      :root {
+        --amber: #e8a95a;
+        --cream: #f4e6d2;
+        --brown: #2a1d14;
+        --line: rgba(232, 169, 90, 0.22);
+      }
+      body {
+        background: linear-gradient(180deg, #160f0a, #0b0e14 55%);
+      }
+      .top {
+        position: sticky;
+        top: 38px;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 22px;
+        background: rgba(22, 15, 10, 0.9);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+      }
+      .brand span {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--amber);
+        color: #2a1d14;
+        font-size: 15px;
+      }
+      .top nav {
+        display: flex;
+        gap: 18px;
+        font-size: 14px;
+        color: #d9c9b4;
+      }
+      .top nav a:hover {
+        color: var(--amber);
+      }
+      .cart {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(232, 169, 90, 0.14);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 700;
+        color: #f0d6b3;
+        cursor: pointer;
+      }
+      .cart b {
+        color: var(--amber);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin-inline: auto;
+        padding: 0 20px;
+      }
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 36px;
+        align-items: center;
+        padding: 54px 0 44px;
+      }
+      .hero h1 {
+        font-size: clamp(28px, 4.6vw, 44px);
+      }
+      .hero p {
+        margin-top: 14px;
+        color: #cbbaa6;
+        font-size: 15px;
+        max-width: 42ch;
+      }
+      .hero .btn {
+        margin-top: 22px;
+        background: var(--amber);
+        color: #2a1d14;
+      }
+      .hero-art {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      }
+      .hero-art img {
+        width: 100%;
+        height: 340px;
+        object-fit: cover;
+      }
+      .hero-tag {
+        position: absolute;
+        inset-inline-start: 14px;
+        bottom: 14px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: rgba(11, 14, 20, 0.75);
+        border: 1px solid var(--line);
+        color: #f6e2c4;
+      }
+      .strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 10px;
+      }
+      .strip span {
+        font-size: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: #d9c9b4;
+        background: rgba(232, 169, 90, 0.06);
+      }
+      section.products {
+        padding: 30px 0 60px;
+      }
+      .sec-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      .sec-head h2 {
+        font-size: 24px;
+      }
+      .sec-head p {
+        font-size: 13px;
+        color: #a08f7c;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        background: #1a1310;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: transform 0.18s ease, border-color 0.18s ease;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(232, 169, 90, 0.5);
+      }
+      .card img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+      }
+      .card-body {
+        padding: 14px 16px 18px;
+      }
+      .card-body h3 {
+        font-size: 16px;
+      }
+      .card-body .note {
+        font-size: 12px;
+        color: #a08f7c;
+        margin-top: 4px;
+        min-height: 34px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .price {
+        font-weight: 800;
+        color: var(--amber);
+        font-size: 16px;
+      }
+      .price small {
+        font-weight: 400;
+        font-size: 11px;
+        color: #a08f7c;
+      }
+      .add {
+        border: 1px solid var(--line);
+        background: rgba(232, 169, 90, 0.12);
+        color: #f6e2c4;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .add:hover {
+        background: var(--amber);
+        color: #2a1d14;
+      }
+      .about {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        align-items: center;
+        padding: 40px 0 60px;
+        border-top: 1px solid var(--line);
+      }
+      .about h2 {
+        font-size: 22px;
+      }
+      .about p {
+        margin-top: 10px;
+        color: #cbbaa6;
+        font-size: 14px;
+      }
+      .about ul {
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 8px;
+        font-size: 14px;
+        color: #e2d0b9;
+      }
+      .about li::before {
+        content: '✓';
+        color: var(--amber);
+        margin-inline-end: 8px;
+      }
+      .about-box {
+        border: 1px dashed var(--line);
+        border-radius: 20px;
+        padding: 22px;
+        background: rgba(232, 169, 90, 0.05);
+        font-size: 14px;
+        color: #e2d0b9;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 24px 0 40px;
+        font-size: 13px;
+        color: #a08f7c;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .toast {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 22px;
+        margin-inline: auto;
+        width: max-content;
+        max-width: 90%;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: #e8a95a;
+        color: #2a1d14;
+        font-size: 13px;
+        font-weight: 700;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        pointer-events: none;
+      }
+      .toast.on {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      @media (max-width: 760px) {
+        .hero,
+        .about {
+          grid-template-columns: 1fr;
+        }
+        .hero-art img {
+          height: 240px;
+        }
+        .top nav {
+          display: none;
+        }
+        .top {
+          top: 34px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span><b>نمونه نمایشی</b> — این صفحه یک دموی واقعی از کارهای من است، نه سایت یک مشتری.</span>
+      <a href="/#work">بازگشت به سایت</a>
+    </div>
+
+    <header class="top">
+      <span class="brand"><span>ر</span> رستا</span>
+      <nav>
+        <a href="#products">فروشگاه</a>
+        <a href="#about">درباره قهوه</a>
+        <a href="#about">ارسال</a>
+      </nav>
+      <button class="cart" type="button" onclick="toast('سبد خرید شما ۱ قلم کالا دارد')">
+        سبد خرید <b id="count">۰</b>
+      </button>
+    </header>
+
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <h1>قهوه‌ای که همین هفته رست شده</h1>
+          <p>
+            دانه‌ها را هفته‌ای دو بار و به‌اندازه مصرف رست می‌کنیم؛ نه بیشتر. سفارش امروز، ارسال
+            فردا.
+          </p>
+          <a class="btn" href="#products">دیدن محصول‌ها</a>
+          <div class="strip" style="margin-top: 26px">
+            <span>ارسال رایگان بالای ۵۰۰ هزار تومان</span>
+            <span>رست تازه هفتگی</span>
+            <span>پرداخت در محل</span>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="/demo/coffee-hero.jpg" alt="فضای کافه رستا" />
+          <span class="hero-tag">رستری رستا — تهران، خیابان کریمخان</span>
+        </div>
+      </div>
+
+      <section class="products" id="products">
+        <div class="sec-head">
+          <div>
+            <h2>محبوب‌ترین دانه‌ها</h2>
+            <p>هر بسته ۲۵۰ گرم، همراه با تاریخ رست روی بسته</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="card">
+            <img src="/demo/coffee-bag.jpg" alt="بسته قهوه اسپرسو رستا" />
+            <div class="card-body">
+              <h3>اسپرسو رستا</h3>
+              <p class="note">تلخ‌شیرین و پرکافئین؛ مناسب اسپرسو و موکاپات.</p>
+              <div class="row">
+                <span class="price">۳۸۰٬۰۰۰ <small>تومان</small></span>
+                <button class="add" type="button" onclick="add('اسپرسو رستا')">افزودن</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="/demo/coffee-bag.jpg" alt="بسته قهوه دم‌آوری رستا" style="filter: hue-rotate(-18deg) saturate(1.15)" />
+            <div class="card-body">
+              <h3>دم‌آوری اتیوپی</h3>
+              <p class="note">رایحه میوه‌ای و اسیدیته ملایم؛ برای V60 و کمکس.</p>
+              <div class="row">
+                <span class="price">۴۶۰٬۰۰۰ <small>تومان</small></span>
+                <button class="add" type="button" onclick="add('دم‌آوری اتیوپی')">افزودن</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="/demo/coffee-bag.jpg" alt="بسته قهوه ترک رستا" style="filter: hue-rotate(18deg) brightness(1.06)" />
+            <div class="card-body">
+              <h3>ترک مدیوم</h3>
+              <p class="note">آسیاب ریز و بدنه سنگین؛ برای قهوه ترک و ایبریک.</p>
+              <div class="row">
+                <span class="price">۳۹۰٬۰۰۰ <small>تومان</small></span>
+                <button class="add" type="button" onclick="add('ترک مدیوم')">افزودن</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="about" id="about">
+        <div>
+          <h2>سفارش چطور به دستت می‌رسه؟</h2>
+          <p>
+            سفارش را ثبت می‌کنی، همان روز رست و بسته‌بندی می‌شود و فردا با پست پیشتاز می‌رسد.
+            شماره پیگیری هم پیامک می‌شود.
+          </p>
+          <ul>
+            <li>ثبت سفارش آنلاین یا با یک پیام واتساپ</li>
+            <li>بسته‌بندی شیرینک با تاریخ رست</li>
+            <li>امکان برگشت تا ۷ روز اگر بسته باز نشده باشد</li>
+          </ul>
+        </div>
+        <div class="about-box">
+          <b>سفارش عمده؟</b><br />
+          برای کافه‌ها و رستوران‌ها قیمت جداگانه داریم. کافی است تعداد بسته‌های ماهانه را بگویید تا
+          پیش‌فاکتور بفرستیم.
+          <br /><br />
+          <span class="muted">این صفحه نمونه است؛ سفارش واقعی ثبت نمی‌شود.</span>
+        </div>
+      </section>
+
+      <footer>
+        <span>© رستا — قهوه تازه‌رست</span>
+        <span>۰۲۱-۰۰۰۰۰۰۰۰ · تهران</span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      let n = 0;
+      const count = document.getElementById('count');
+      const toastEl = document.getElementById('toast');
+      let timer;
+      function fa(n) {
+        return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+      function toast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.add('on');
+        clearTimeout(timer);
+        timer = setTimeout(() => toastEl.classList.remove('on'), 2200);
+      }
+      function add(name) {
+        n += 1;
+        count.textContent = fa(n);
+        toast('«' + name + '» به سبد اضافه شد');
+      }
+    </script>
+  </body>
+</html>

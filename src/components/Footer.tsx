@@ -16,7 +16,7 @@ export function Footer() {
               <span className="logo-name">{site.brand}</span>
             </div>
             <p className="secondary" style={{ fontSize: 14, maxWidth: '38ch' }}>
-              سایت، اپلیکیشن و ربات — ساخته‌شده توسط یک نفر که تا آخر پروژه پاسخ می‌دهد.
+              سایت، اپلیکیشن و ربات — ساخته‌شده توسط یک نفر که تا آخر پروژه جواب می‌دهد.
             </p>
           </div>
 
@@ -32,19 +32,16 @@ export function Footer() {
           </div>
 
           <div>
-            <h4>تماس</h4>
+            <h4>ارتباط با ما</h4>
             <div className="footer-links">
               <a href={`https://t.me/${site.telegramUsername}`} target="_blank" rel="noreferrer">
                 تلگرام: @{site.telegramUsername}
               </a>
-              <a
-                href={`https://wa.me/${site.whatsappNumber.replace(/[^\d]/g, '')}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                واتساپ
+              <a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noreferrer">
+                واتساپ: {site.phoneDisplay}
               </a>
               <a href={`mailto:${site.email}`}>{site.email}</a>
+              <a href="#contact">همه راه‌های تماس</a>
             </div>
           </div>
         </div>

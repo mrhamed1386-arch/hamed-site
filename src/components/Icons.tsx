@@ -59,6 +59,41 @@ export function Play({ size = 22, className }: P) {
   );
 }
 
+export function TelegramIcon({ size = 20, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <path d="m21 4.5-2.7 15c-.2 1-.8 1.3-1.6.8l-4.4-3.2-2.1 2c-.2.2-.4.4-.9.4l.3-4.4 8-7.2c.3-.3 0-.5-.5-.2L6.3 12.6 2 11.2c-1-.3-1-1 .2-1.4l17.4-6.7c.8-.3 1.5.2 1.4 1.4Z" />
+    </svg>
+  );
+}
+
+export function WhatsAppIcon({ size = 20, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3a8.5 8.5 0 1 1 15.6-4.6Z" />
+      <path d="M9.2 8.4c-.6.1-1.1.7-1.2 1.3-.2 1 .4 2.3 1.6 3.4 1.2 1.2 2.4 1.7 3.4 1.5.6-.1 1.2-.6 1.3-1.2l.1-.6-1.9-.9-.8.8c-.7-.3-1.6-1.2-1.9-1.9l.8-.8-.9-1.9-.5.3Z" />
+    </svg>
+  );
+}
+
+export function MailIcon({ size = 20, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  );
+}
+
+export function CopyIcon({ size = 16, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1" />
+    </svg>
+  );
+}
+
 const servicePaths: Record<ServiceIcon, string> = {
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c2.6 1.8 4 5 4 9s-1.4 7.2-4 9m0-18c-2.6 1.8-4 5-4 9s1.4 7.2 4 9M3.5 9h17M3.5 15h17',
   cart: 'M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6M9 20h.01M17 20h.01',

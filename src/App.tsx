@@ -7,6 +7,7 @@ import { About } from './components/About';
 import { Process } from './components/Process';
 import { Pricing } from './components/Pricing';
 import { Faq } from './components/Faq';
+import { Contact } from './components/Contact';
 import { OrderForm } from './components/OrderForm';
 import { Footer } from './components/Footer';
 import { NotFound } from './components/NotFound';
@@ -64,6 +65,7 @@ export default function App() {
         <Process />
         <Pricing />
         <Faq />
+        <Contact />
         <OrderForm />
       </main>
       <Footer />

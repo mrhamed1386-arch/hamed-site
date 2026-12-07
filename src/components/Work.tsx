@@ -1,114 +1,100 @@
-import { caseStudies } from '../content';
+import { caseStudies, type CaseStudy } from '../content';
 import { Arrow } from './Icons';
 
-function Thumb({ tone }: { tone: 'shop' | 'app' | 'bot' }) {
+function Shot({ item, className = '' }: { item: CaseStudy; className?: string }) {
   return (
-    <div className="thumb" data-tone={tone} aria-hidden="true">
-      <div className="thumb-bar">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="thumb-rows">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="thumb-grid">
-        <i />
-        <i />
-        <i />
-      </div>
-    </div>
+    <a
+      className={`thumb-img ${className}`}
+      data-tone={item.tone}
+      href={item.href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`دیدن نمونه ${item.title}`}
+    >
+      <img src={item.image} alt={`نمای صفحه ${item.title}`} loading="lazy" />
+    </a>
   );
 }
 
 export function Work() {
-  const [featured, ...rest] = caseStudies;
+  const featured = caseStudies.find((c) => c.featured) ?? caseStudies[0];
+  const rest = caseStudies.filter((c) => c !== featured);
 
   return (
     <section className="section" id="work">
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">نمونه‌کار</p>
-          <h2 className="section-title">مشکل، کاری که کردم، نتیجه</h2>
+          <h2 className="section-title">این‌ها را خودم ساختم؛ خودت باز کن و ببین</h2>
           <p className="section-lead">
-            اسکرین‌شات ثابت می‌کند طراحی بلدم؛ این‌ها نشان می‌دهند چه مشکلی حل شده.
+            هر کارت یک نمونه نمایشی است که واقعاً کار می‌کند. روی عکس یا «دیدن نمونه» بزن و مثل یک
+            مشتری با آن ور برو — همان چیزی است که برای پروژه تو هم می‌سازم.
           </p>
         </div>
 
         <div className="case-list">
-          <article className="case-featured reveal">
-            <Thumb tone={featured.tone} />
+          <article className="case-featured reveal" data-tone={featured.tone}>
+            <Shot item={featured} className="shot-lg" />
             <div>
               <div className="case-meta">
-                <span className="badge">{featured.category}</span>
-                <span>{featured.duration}</span>
-                <span aria-hidden="true">·</span>
-                <span>{featured.role}</span>
+                <span className="badge">{featured.kind}</span>
+                <span className="badge badge-muted">نمونه نمایشی</span>
               </div>
               <h3 className="case-title">{featured.title}</h3>
-              <p className="case-problem">{featured.problem}</p>
+              <p className="case-problem">{featured.blurb}</p>
               <ul className="case-actions">
-                {featured.actions.map((a) => (
-                  <li key={a}>{a}</li>
+                {featured.bullets.map((b) => (
+                  <li key={b}>{b}</li>
                 ))}
               </ul>
-              <div className="metrics">
-                {featured.results.map((r) => (
-                  <span className="metric" key={r}>
-                    {r}
+              <div className="tags">
+                {featured.tags.map((t) => (
+                  <span className="tag" key={t}>
+                    {t}
                   </span>
                 ))}
               </div>
               <div className="case-foot">
-                <a href="#order" className="btn btn-secondary">
-                  پروژه‌ای مثل این می‌خواهم
+                <a href={featured.href} className="btn btn-primary" target="_blank" rel="noreferrer">
+                  دیدن نمونه زنده
                 </a>
-                <span className="badge badge-muted">نمونه نمایشی</span>
+                <a href="#order" className="btn-ghost">
+                  مشابه این را می‌خواهم <Arrow size={16} />
+                </a>
               </div>
             </div>
           </article>
 
           <div className="grid-3">
             {rest.map((c) => (
-              <article className="card reveal" key={c.title}>
-                <Thumb tone={c.tone} />
+              <article className="card work-card reveal" key={c.title} data-tone={c.tone}>
+                <Shot item={c} />
                 <div className="case-meta" style={{ marginTop: 14 }}>
-                  <span className="badge">{c.category}</span>
-                  <span>{c.duration}</span>
+                  <span className="badge">{c.kind}</span>
+                  <span className="badge badge-muted">نمونه نمایشی</span>
                 </div>
                 <h3>{c.title}</h3>
-                <p>{c.problem}</p>
-                <div className="metrics">
-                  {c.results.map((r) => (
-                    <span className="metric" key={r}>
-                      {r}
+                <p>{c.blurb}</p>
+                <div className="tags">
+                  {c.tags.map((t) => (
+                    <span className="tag" key={t}>
+                      {t}
                     </span>
                   ))}
                 </div>
                 <div className="case-foot">
-                  <span className="badge badge-muted">نمونه نمایشی</span>
-                  <a href="#order" className="btn-ghost">
-                    درخواست مشابه <Arrow size={16} />
+                  <a href={c.href} className="btn-ghost" target="_blank" rel="noreferrer">
+                    دیدن نمونه <Arrow size={16} />
                   </a>
                 </div>
               </article>
             ))}
           </div>
 
-          <div className="case-small reveal">
-            <Thumb tone="shop" />
-            <div>
-              <p className="muted" style={{ fontSize: 12 }}>
-                نمونه‌های بیشتر
-              </p>
-              <p className="secondary" style={{ fontSize: 14 }}>
-                سایت‌های معرفی، فروشگاه‌های کوچک و ربات‌های پشتیبانی — چند نمونه دیگر در گفت‌وگو
-                نشان می‌دهم.
-              </p>
-            </div>
-          </div>
+          <p className="work-note reveal">
+            نمونه‌های بیشتری هم دارم که به‌خاطر قرارداد مشتری نمی‌توانم عمومی نشان بدهم؛ در گفت‌وگو
+            نشانت می‌دهم.
+          </p>
         </div>
       </div>
     </section>

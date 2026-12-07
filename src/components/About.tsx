@@ -1,5 +1,5 @@
 import { site } from '../content';
-import { Check, Play } from './Icons';
+import { Check } from './Icons';
 
 export function About() {
   return (
@@ -7,59 +7,64 @@ export function About() {
       <div className="shell">
         <div className="about-grid">
           <div className="reveal">
-            <div className="video-frame">
-              <span className="play" aria-hidden="true">
-                <Play />
-              </span>
-              <p className="frame-note">ویدیوی معرفی — ۷۵ ثانیه، به‌زودی</p>
+            <div className="about-photo">
+              <img
+                src="/images/hamed-avatar.jpg"
+                alt={`کاریکاتور ${site.ownerName}`}
+                width={720}
+                height={720}
+                loading="lazy"
+              />
+              <span className="photo-badge">خودم، نه یک تیم ناشناس</span>
             </div>
           </div>
 
           <div className="reveal">
             <p className="eyebrow">درباره من</p>
-            <h2 className="section-title">کسی که پشت این کار است</h2>
+            <h2 className="section-title">سلام، من حامدم</h2>
 
             <p className="section-lead" style={{ maxWidth: '100%' }}>
-              من <span className="muted">{site.ownerName}</span> هستم و چند سال است سایت و اپلیکیشن
-              می‌سازم — از سایت معرفی چندصفحه‌ای تا اپلیکیشنی که روزانه چند هزار نفر از آن استفاده
-              می‌کنند. کارم را خودم انجام می‌دهم؛ واسطه‌ای بین شما و کسی که کد می‌نویسد وجود ندارد.
+              چند ساله که سایت، اپلیکیشن و ربات می‌سازم؛ از یه سایت معرفی چندصفحه‌ای تا اپی که
+              روزانه چند هزار نفر ازش استفاده می‌کنن.
             </p>
 
             <p className="section-lead" style={{ maxWidth: '100%' }}>
-              بارها دیده‌ام کسب‌وکار خوبی که فقط ابزار درست را ندارد، از رقیب ضعیف‌تر عقب می‌ماند.
-              ساختن آن ابزار برای من مسئله‌حل‌کردن است، نه فقط تحویل فایل.
+              همه کار رو خودم انجام می‌دم. یعنی نه بین تو و کسی که کد می‌نویسه واسطه هست، نه وسط کار
+              یه نفر جدید می‌آد و باید از اول توضیح بدی چی می‌خواستی.
             </p>
 
             <p className="section-lead" style={{ maxWidth: '100%' }}>
-              اول هدف و معیار موفقیت را می‌نویسیم، بعد کد می‌زنیم. هر هفته یک نسخه قابل‌دیدن
-              می‌بینید و تا وقتی راضی نباشید، پروژه «تمام» نیست.
+              یه چیز رو زیاد دیدم: کسب‌وکار خوبی که فقط ابزار درست نداره و از رقیب ضعیف‌ترش عقب
+              می‌مونه. کار من هم دقیقاً همین‌جاست — ساختن اون ابزار، نه فقط تحویل دادن یه فایل.
             </p>
 
             <ul className="about-points">
               <li>
                 <Check />
                 <span>
-                  <b style={{ fontWeight: 700 }}>پاسخ‌گویی مستقیم:</b> پیام شما را خودم می‌خوانم و
-                  جواب می‌دهم.
+                  <b style={{ fontWeight: 700 }}>خودم جواب می‌دم:</b> پیامت رو خودم می‌خونم و
+                  جواب می‌دم، نه یه ربات.
                 </span>
               </li>
               <li>
                 <Check />
                 <span>
-                  <b style={{ fontWeight: 700 }}>تحویل مرحله‌ای:</b> هر هفته چیزی برای دیدن هست.
+                  <b style={{ fontWeight: 700 }}>هر هفته چیزی برای دیدن:</b> وسط کار هم بی‌خبر
+                  نمی‌مونی.
                 </span>
               </li>
               <li>
                 <Check />
                 <span>
-                  <b style={{ fontWeight: 700 }}>مالکیت کامل:</b> کد و دامنه و حساب‌ها به نام شما.
+                  <b style={{ fontWeight: 700 }}>همه‌چیز به اسم خودت:</b> کد، دامنه و حساب‌ها مال
+                  خودته.
                 </span>
               </li>
             </ul>
 
             <p style={{ marginTop: 24 }}>
-              <a href="#order" className="btn btn-secondary">
-                اگر سؤالی داری، قبل از سفارش هم می‌توانی بپرسی
+              <a href="#contact" className="btn btn-secondary">
+                اگه فقط یه سؤال داری، همین‌جا بپرس
               </a>
             </p>
           </div>

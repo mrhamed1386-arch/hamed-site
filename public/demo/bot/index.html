@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>کافه‌بار | ربات تلگرام سفارش</title>
+    <link rel="stylesheet" href="/demo/demo.css" />
+    <style>
+      :root {
+        --sky: #6ec9ff;
+        --mint: #4ae3b5;
+        --line: rgba(110, 201, 255, 0.22);
+      }
+      body {
+        background:
+          radial-gradient(50% 40% at 85% 0%, rgba(110, 201, 255, 0.16), transparent 62%),
+          radial-gradient(45% 40% at 10% 25%, rgba(74, 227, 181, 0.12), transparent 62%),
+          #080b12;
+        min-height: 100vh;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 46px;
+        align-items: center;
+        max-width: 1020px;
+        margin-inline: auto;
+        padding: 44px 20px 60px;
+      }
+      .chat {
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: #0d1420;
+        box-shadow: 0 34px 80px rgba(0, 0, 0, 0.6);
+        display: flex;
+        flex-direction: column;
+        max-width: 400px;
+        width: 100%;
+        min-height: 560px;
+      }
+      .chat-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid #1b2637;
+        background: #111a28;
+      }
+      .chat-head .ava {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 800;
+        color: #06202b;
+        background: linear-gradient(140deg, var(--sky), var(--mint));
+      }
+      .chat-head b {
+        display: block;
+        font-size: 14px;
+      }
+      .chat-head span {
+        font-size: 11px;
+        color: #7f8ca4;
+      }
+      .feed {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        flex: 1;
+        max-height: 520px;
+      }
+      .msg {
+        max-width: 85%;
+        padding: 10px 13px;
+        border-radius: 16px;
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: pre-line;
+        animation: pop 0.18s ease;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      .msg.bot {
+        align-self: flex-start;
+        background: #172132;
+        border: 1px solid #22304a;
+        border-start-end-radius: 6px;
+      }
+      .msg.me {
+        align-self: flex-end;
+        background: linear-gradient(140deg, #2f6b8f, #255765);
+        color: #eaf9ff;
+        border-start-start-radius: 6px;
+      }
+      .msg small {
+        display: block;
+        font-size: 10px;
+        opacity: 0.6;
+        margin-top: 4px;
+      }
+      .keyboard {
+        display: grid;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .keyboard button {
+        font: inherit;
+        font-size: 12.5px;
+        padding: 9px;
+        border-radius: 10px;
+        background: rgba(110, 201, 255, 0.12);
+        border: 1px solid rgba(110, 201, 255, 0.35);
+        color: #d9f2ff;
+        cursor: pointer;
+        text-align: center;
+      }
+      .keyboard button:hover {
+        background: rgba(110, 201, 255, 0.24);
+      }
+      .composer {
+        display: flex;
+        gap: 8px;
+        padding: 10px 12px;
+        border-top: 1px solid #1b2637;
+        background: #0f1826;
+      }
+      .composer input {
+        flex: 1;
+        background: #131e2e;
+        border: 1px solid #22304a;
+        border-radius: 999px;
+        padding: 9px 14px;
+        color: #cfe3f2;
+        font: inherit;
+        font-size: 12.5px;
+      }
+      .composer button {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--sky);
+        color: #06202b;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      .copy h1 {
+        font-size: clamp(26px, 4vw, 38px);
+      }
+      .copy p {
+        margin-top: 14px;
+        font-size: 15px;
+        color: #c3ccdd;
+        max-width: 42ch;
+      }
+      .copy ul {
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 10px;
+        font-size: 14px;
+        color: #dde5f2;
+      }
+      .copy li::before {
+        content: '→';
+        color: var(--mint);
+        margin-inline-end: 10px;
+      }
+      .footer-note {
+        margin-top: 24px;
+        font-size: 12px;
+        color: #8593a9;
+      }
+      @media (max-width: 840px) {
+        .stage {
+          grid-template-columns: 1fr;
+        }
+        .chat {
+          margin-inline: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span><b>نمونه نمایشی</b> — ربات تلگرام؛ دموی واقعی از کارهای من، نه ربات یک مشتری.</span>
+      <a href="/#work">بازگشت به سایت</a>
+    </div>
+
+    <div class="stage">
+      <div class="chat">
+        <div class="chat-head">
+          <span class="ava">ک</span>
+          <div>
+            <b>کافه‌بار ربات</b>
+            <span>bot · آنلاین</span>
+          </div>
+        </div>
+
+        <div class="feed" id="feed">
+          <div class="msg bot">
+            سلام 👋 به کافه‌بار خوش اومدی.
+            <br />امروز تا ساعت ۲۳ باز هستیم. چی می‌خوای سفارش بدی؟
+            <div class="keyboard" id="main-menu">
+              <button type="button" onclick="pick('منو')">منو</button>
+              <button type="button" onclick="pick('سفارش‌هام')">سفارش‌های من</button>
+              <button type="button" onclick="pick('آدرس')">آدرس و ساعت کار</button>
+              <button type="button" onclick="pick('اپراتور')">حرف زدن با اپراتور</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <input type="text" placeholder="پیام…" disabled />
+          <button type="button" onclick="pick('اپراتور')">↑</button>
+        </div>
+      </div>
+
+      <div class="copy">
+        <h1>ربات تلگرامی که سفارش می‌گیرد، نه فقط جواب می‌دهد</h1>
+        <p>
+          منو، ثبت سفارش، وضعیت ارسال و انتقال به اپراتور — همه داخل تلگرام، بدون اینکه مشتری سایت
+          را باز کند.
+        </p>
+        <ul>
+          <li>منوی دسته‌بندی‌شده با دکمه</li>
+          <li>ثبت سفارش و پرداخت با لینک</li>
+          <li>انتقال به اپراتور واقعی وقتی ربات گیر می‌کند</li>
+          <li>گزارش روزانه فروش در تلگرام مدیر</li>
+        </ul>
+        <p class="footer-note">روی دکمه‌های داخل چت بزن تا مسیر سفارش را ببینی.</p>
+      </div>
+    </div>
+
+    <script>
+      const feed = document.getElementById('feed');
+
+      function bubble(text, who, withMenu) {
+        const el = document.createElement('div');
+        el.className = 'msg ' + who;
+        el.innerHTML = text;
+        feed.appendChild(el);
+
+        if (withMenu) {
+          const kb = document.createElement('div');
+          kb.className = 'keyboard';
+          kb.innerHTML =
+            '<button type="button">اسپرسو دوبل — ۹۵٬۰۰۰</button>' +
+            '<button type="button">لاته — ۱۲۰٬۰۰۰</button>' +
+            '<button type="button">برگشت به منو</button>';
+          kb.querySelectorAll('button').forEach((b) =>
+            b.addEventListener('click', () => {
+              if (b.textContent.includes('برگشت')) pick('منو');
+              else pick(b.textContent.split('—')[0].trim());
+            }),
+          );
+          el.appendChild(kb);
+        }
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function pick(choice) {
+        bubble(choice, 'me');
+        const replies = {
+          منو: ['چی میل داری؟ یکی را انتخاب کن:', true],
+          'سفارش‌هام': ['آخرین سفارشت: لاته + کیک هویج — امروز ۱۰:۱۲\nوضعیت: در حال آماده‌سازی 🟡', false],
+          آدرس: ['کافه‌بار، خیابان ولیعصر، پلاک ۱۲\nهر روز ۹ تا ۲۳ — ارسال تا شعاع ۵ کیلومتر', false],
+          اپراتور: ['دارم وصلت می‌کنم به همکارم… ⏳\nاگر تا یک دقیقه جواب نداد، شماره‌ات را بنویس.', false],
+          'برگشت به منو': ['یکی از گزینه‌های منو را انتخاب کن.', true],
+        };
+        const [text, withMenu] = replies[choice] || [
+          '«' + choice + '» ثبت شد ✅\nمبلغ ۱۲۰٬۰۰۰ تومان. لینک پرداخت تا ۱۵ دقیقه معتبر است.',
+          false,
+        ];
+        setTimeout(() => bubble(text, 'bot', withMenu), 380);
+      }
+    </script>
+  </body>
+</html>
