@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://site-d9e9hx.freebuff.site/sitemap.xml

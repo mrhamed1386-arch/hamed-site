@@ -268,12 +268,13 @@
         </p>
         <ul>
           <li>منوی دسته‌بندی‌شده با دکمه</li>
+          <li>انتخاب شیر معمولی یا گیاهی برای هر نوشیدنی</li>
           <li>سبد خرید با تعداد و جمع مبلغ</li>
           <li>سفارش ثبت‌شده و قابل پیگیری داخل چت</li>
           <li>پاسخ خودکار به سؤال‌های تکراری</li>
         </ul>
         <div class="steps">
-          مسیر را امتحان کن: «دیدن منو» → یک دسته → یک نوشیدنی → تعداد → «دیدن سبد» → «ثبت سفارش».
+          مسیر را امتحان کن: «دیدن منو» → یک دسته → یک نوشیدنی → شیر معمولی یا گیاهی → تعداد → «دیدن سبد» → «ثبت سفارش».
           بعد «سفارش‌های من» را بزن؛ همان سفارش آنجاست.
         </div>
         <p class="footer-note">
@@ -293,6 +294,7 @@
         cake: { title: 'کیک و شیرینی', items: [['کیک هویج', 85000], ['چیزکیک', 110000], ['کوکی شکلاتی', 45000]] },
       };
 
+      const PLANT_MILK = 15000; // شیر گیاهی، اضافه‌به‌قیمت هر لیوان
       const cart = []; // { name, price, qty }
       const orders = [];
 
@@ -344,6 +346,20 @@
         }, delay || 420);
       }
 
+      function qtyStep(name, price, milkKey) {
+        const label = name + (milkKey === 'plant' ? ' با شیر گیاهی' : '');
+        const unit = price + (milkKey === 'plant' ? PLANT_MILK : 0);
+        return reply('چند تا «' + label + '»؟ (' + money(unit) + ' هر عدد)', [
+          [1, 2, 3].map((n) => ({
+            label: fa(n),
+            act: 'qty',
+            arg: name + '|' + unit + '|' + n + '|' + milkKey,
+            me: fa(n),
+          })),
+          [{ label: 'برگشت به منو', act: 'menu', ghost: true }],
+        ]);
+      }
+
       function addToCart(name, price, qty) {
         const found = cart.find((i) => i.name === name);
         if (found) found.qty += qty;
@@ -377,22 +393,31 @@
           case 'item': {
             const [catKey, name] = arg.split('|');
             const price = MENU[catKey].items.find((i) => i[0] === name)[1];
-            return reply('چند تا «' + name + '»؟', [
-              [1, 2, 3].map((n) => ({
-                label: fa(n),
-                act: 'qty',
-                arg: name + '|' + price + '|' + n,
-                me: fa(n),
-              })),
-              [{ label: 'برگشت به منو', act: 'menu', ghost: true }],
-            ]);
+            if (catKey === 'cake') return qtyStep(name, price, 'normal');
+            return reply(
+              '«' + name + '» با چه شیری؟ (شیر گیاهی ' + money(PLANT_MILK) + ' اضافه‌ست)',
+              [
+                [
+                  { label: 'شیر معمولی', act: 'milk', arg: arg + '|normal', me: 'شیر معمولی' },
+                  { label: 'شیر گیاهی 🌱', act: 'milk', arg: arg + '|plant', me: 'شیر گیاهی' },
+                ],
+                [{ label: 'برگشت', act: 'cat', arg: catKey, ghost: true }],
+              ],
+            );
+          }
+
+          case 'milk': {
+            const [catKey, name, milkKey] = arg.split('|');
+            const price = MENU[catKey].items.find((i) => i[0] === name)[1];
+            return qtyStep(name, price, milkKey);
           }
 
           case 'qty': {
-            const [name, price, qty] = arg.split('|');
-            addToCart(name, Number(price), Number(qty));
+            const [name, price, qty, milkKey] = arg.split('|');
+            const label = name + (milkKey === 'plant' ? ' با شیر گیاهی' : '');
+            addToCart(label, Number(price), Number(qty));
             return reply(
-              '✅ ' + fa(qty) + ' × «' + name + '» به سبد اضافه شد.\nجمع سبد: ' + money(total()),
+              '✅ ' + fa(qty) + ' × «' + label + '» به سبد اضافه شد.\nجمع سبد: ' + money(total()),
               [
                 [
                   { label: 'دیدن سبد', act: 'cart', me: 'دیدن سبد' },
@@ -521,7 +546,7 @@
             const faq = {
               pay: 'آنلاین با کارت یا در محل با کارت‌خوان. لینک پرداخت هم می‌تونم بفرستم.',
               ship: 'تا شعاع ۵ کیلومتر، حدود ۳۰ دقیقه. هزینه ارسال ۳۵٬۰۰۰ تومان و بالای ۵۰۰ هزار تومان رایگانه.',
-              milk: 'بله 🌱 شیر بادام و شیر جو داریم. فقط موقع سفارش بنویس «بدون شیر گاوی» تا اشتباه نشه.',
+              milk: 'بله 🌱 شیر بادام و شیر جو داریم. موقع انتخاب نوشیدنی، دکمه «شیر گیاهی» رو بزن؛ ' + money(PLANT_MILK) + ' به هر لیوان اضافه می‌شه.',
             };
             return reply(faq[arg], [
               [
