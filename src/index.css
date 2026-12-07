@@ -1934,6 +1934,80 @@ body {
   color: var(--tone);
 }
 
+.contact-value bdi {
+  unicode-bidi: isolate;
+}
+
+.contact-intl {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.contact-intl bdi {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 600;
+}
+
+.contact-alt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--tone) 34%, transparent);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  font-size: 13px;
+}
+
+.contact-alt-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.contact-alt-value {
+  margin-inline-start: auto;
+  font-weight: 700;
+  color: var(--tone);
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.contact-alt .copy-chip {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.qr-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+}
+
+.qr-box img {
+  flex: none;
+  width: 120px;
+  height: 120px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.qr-note {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text-secondary);
+}
+
 .contact-hint {
   margin-top: 8px;
   font-size: 13px;

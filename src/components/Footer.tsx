@@ -37,8 +37,11 @@ export function Footer() {
               <a href={`https://t.me/${site.telegramUsername}`} target="_blank" rel="noreferrer">
                 تلگرام: @{site.telegramUsername}
               </a>
-              <a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noreferrer">
-                واتساپ: {site.phoneDisplay}
+              <a href={site.whatsappUrl} target="_blank" rel="noreferrer">
+                واتساپ: <bdi dir="ltr">{site.whatsappDisplay}</bdi>
+              </a>
+              <a href={site.whatsappUsernameUrl} target="_blank" rel="noreferrer">
+                آیدی واتساپ: <bdi dir="ltr">@{site.whatsappUsername}</bdi>
               </a>
               <a href={`mailto:${site.email}`}>{site.email}</a>
               <a href="#contact">همه راه‌های تماس</a>
