@@ -9,6 +9,12 @@ type Extra = {
   href?: string;
 };
 
+type Qr = {
+  src: string;
+  alt: string;
+  note: string;
+};
+
 type Channel = {
   key: string;
   label: string;
@@ -20,7 +26,7 @@ type Channel = {
   hint: string;
   Icon: (p: { size?: number }) => ReactElement;
   extras?: Extra[];
-  qr?: string;
+  qr: Qr;
 };
 
 const channels: Channel[] = [
@@ -30,9 +36,14 @@ const channels: Channel[] = [
     value: `@${site.telegramUsername}`,
     copyValue: `@${site.telegramUsername}`,
     copyLabel: 'کپی آیدی',
-    href: `https://t.me/${site.telegramUsername}`,
+    href: site.telegramUrl,
     hint: 'سریع‌ترین راه؛ معمولاً همان روز جواب می‌دهم.',
     Icon: TelegramIcon,
+    qr: {
+      src: site.telegramQr,
+      alt: 'کیو‌آرکد تلگرام',
+      note: 'دوربین گوشی را روی کد بگیر؛ تلگرام باز می‌شود و چت با من شروع می‌شود.',
+    },
   },
   {
     key: 'whatsapp',
@@ -42,7 +53,7 @@ const channels: Channel[] = [
     copyValue: `+${site.whatsappNumber}`,
     copyLabel: 'کپی شماره',
     href: site.whatsappUrl,
-    hint: 'روی شماره یا آیدی بزن، یا کیوآرکد را با دوربین گوشی اسکن کن.',
+    hint: 'روی شماره یا آیدی بزن، یا کد را اسکن کن.',
     Icon: WhatsAppIcon,
     extras: [
       {
@@ -52,7 +63,11 @@ const channels: Channel[] = [
         href: site.whatsappUsernameUrl,
       },
     ],
-    qr: site.whatsappQr,
+    qr: {
+      src: site.whatsappQr,
+      alt: 'کیو‌آرکد واتساپ',
+      note: 'دوربین گوشی را روی کد بگیر؛ چت واتساپ با شماره درست باز می‌شود؛ لازم نیست شماره را ذخیره کنی.',
+    },
   },
   {
     key: 'email',
@@ -60,15 +75,19 @@ const channels: Channel[] = [
     value: site.email,
     copyValue: site.email,
     copyLabel: 'کپی ایمیل',
-    href: `mailto:${site.email}`,
+    href: site.emailUrl,
     hint: 'برای فایل، پیشنهاد همکاری یا توضیح طولانی.',
     Icon: MailIcon,
+    qr: {
+      src: site.emailQr,
+      alt: 'کیو‌آرکد ایمیل',
+      note: 'دوربین گوشی را روی کد بگیر؛ برنامه ایمیل با آدرس من باز می‌شود. اگر باز نشد، آدرس بالا را کپی کن.',
+    },
   },
 ];
 
 export function Contact() {
   const [copied, setCopied] = useState('');
-  const [qrOpen, setQrOpen] = useState(false);
 
   const copy = async (value: string, key: string) => {
     try {
@@ -88,7 +107,7 @@ export function Contact() {
           <h2 className="section-title">هر جوری راحت‌تری پیام بده</h2>
           <p className="section-lead">
             لازم نیست فرم پر کنی تا حرف بزنیم. هر کدام از این‌ها را که دوست داری انتخاب کن؛ پیام را
-            خودم می‌خوانم و جواب می‌دهم.
+            خودم می‌خوانم و جواب می‌دهم. روی لینک بزن یا کد را با دوربین گوشی اسکن کن.
           </p>
         </div>
 
@@ -159,27 +178,15 @@ export function Contact() {
                   <CopyIcon size={15} />
                   {copied === c.key ? 'کپی شد' : c.copyLabel}
                 </button>
-                {c.qr && (
-                  <button
-                    type="button"
-                    className="copy-chip"
-                    onClick={() => setQrOpen((v) => !v)}
-                    aria-expanded={qrOpen}
-                  >
-                    {qrOpen ? 'بستن کیوآرکد' : 'کیوآرکد'}
-                  </button>
-                )}
               </div>
 
-              {c.qr && qrOpen && (
-                <div className="qr-box">
-                  <img src={c.qr} alt="کیوآرکد واتساپ" width={120} height={120} />
-                  <p className="qr-note">
-                    دوربین گوشی را بگیر روی کد؛ چت واتساپ با شماره درست باز می‌شود. لازم نیست شماره
-                    را ذخیره کنی.
-                  </p>
+              <div className="qr-box">
+                <img src={c.qr.src} alt={c.qr.alt} width={96} height={96} />
+                <div>
+                  <p className="qr-title">یا با دوربین گوشی اسکن کن</p>
+                  <p className="qr-note">{c.qr.note}</p>
                 </div>
-              )}
+              </div>
             </article>
           ))}
         </div>

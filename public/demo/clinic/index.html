@@ -155,7 +155,7 @@
         cursor: pointer;
         transition: all 0.15s ease;
       }
-      .chip:hover {
+      .chip:hover:not(:disabled) {
         border-color: var(--rose);
       }
       .chip.on {
@@ -163,6 +163,11 @@
         color: #2a0f1e;
         font-weight: 700;
         border-color: var(--rose);
+      }
+      .chip:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+        text-decoration: line-through;
       }
       .chip small {
         display: block;
@@ -175,11 +180,53 @@
         background: var(--rose);
         color: #2a0f1e;
       }
+      .booking .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
       .result {
         margin-top: 12px;
         font-size: 13px;
+        color: #ffb6d3;
+        min-height: 18px;
+      }
+      .done-card {
+        margin-top: 14px;
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(126, 240, 194, 0.4);
+        background: rgba(126, 240, 194, 0.07);
+        font-size: 13px;
+        display: grid;
+        gap: 8px;
+      }
+      .done-card .head {
         color: #7ef0c2;
-        min-height: 20px;
+        font-weight: 800;
+        font-size: 14px;
+      }
+      .done-card .code {
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: #d7ffee;
+      }
+      .done-card .fine {
+        font-size: 11.5px;
+        line-height: 1.9;
+        color: #b7c4bd;
+        border-top: 1px dashed rgba(126, 240, 194, 0.25);
+        padding-top: 8px;
+      }
+      .done-card button {
+        justify-self: start;
+        font: inherit;
+        font-size: 12px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 154, 198, 0.4);
+        background: transparent;
+        color: #ffc4da;
+        cursor: pointer;
       }
       .cards {
         display: grid;
@@ -277,28 +324,20 @@
 
           <p class="label">۱. خدمت</p>
           <div class="services" id="services-list">
-            <button class="chip on" type="button">مشاوره پوست</button>
-            <button class="chip" type="button">لیزر موهای زائد</button>
-            <button class="chip" type="button">مزوتراپی</button>
+            <button class="chip on" type="button" data-name="مشاوره پوست">مشاوره پوست</button>
+            <button class="chip" type="button" data-name="لیزر موهای زائد">لیزر موهای زائد</button>
+            <button class="chip" type="button" data-name="مزوتراپی">مزوتراپی</button>
           </div>
 
           <p class="label">۲. روز</p>
-          <div class="days" id="days">
-            <button class="chip on" type="button">شنبه<small>۱۲ آذر</small></button>
-            <button class="chip" type="button">یکشنبه<small>۱۳ آذر</small></button>
-            <button class="chip" type="button">دوشنبه<small>۱۴ آذر</small></button>
-          </div>
+          <div class="days" id="days"></div>
 
           <p class="label">۳. ساعت</p>
-          <div class="times" id="times">
-            <button class="chip on" type="button">۱۰:۳۰</button>
-            <button class="chip" type="button">۱۲:۰۰</button>
-            <button class="chip" type="button">۱۶:۳۰</button>
-            <button class="chip" type="button">۱۸:۰۰</button>
-          </div>
+          <div class="times" id="times"></div>
 
-          <button class="btn" type="button" onclick="book()">تأیید نوبت</button>
+          <button class="btn" type="button" id="confirm">تأیید نوبت</button>
           <p class="result" id="result"></p>
+          <div id="done"></div>
         </div>
       </div>
 
@@ -327,24 +366,133 @@
 
       <footer>
         <span>© کلینیک رز — تهران، سعادت‌آباد</span>
-        <span>۰۲۱-۰۰۰۰۰۰۰۰</span>
+        <span>پذیرش: ۱۰ تا ۱۹ · پنجشنبه تا ۱۳</span>
       </footer>
     </main>
 
     <script>
-      document.querySelectorAll('#services-list .chip, #days .chip, #times .chip').forEach((group) =>
-        group.addEventListener('click', () => {
-          group.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'));
-          group.classList.add('on');
+      const TIMES = ['۱۰:۳۰', '۱۲:۰۰', '۱۴:۰۰', '۱۶:۳۰', '۱۸:۰۰'];
+      const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+      // پنج شنبه کلینیک تعطیل است
+      const days = [];
+      const today = new Date();
+      for (let i = 0; days.length < 5; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+        if (d.getDay() === 5) continue; // جمعه
+        days.push({
+          date: d,
+          weekday: new Intl.DateTimeFormat('fa-IR', { weekday: 'long' }).format(d),
+          label: new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' }).format(d),
+        });
+      }
+
+      // چند ساعت از قبل پر شده‌اند (ثابت، تا هر بار یک‌جور نباشد)
+      const taken = new Set(['1|۱۲:۰۰', '1|۱۸:۰۰', '3|۱۰:۳۰', '4|۱۶:۳۰', '4|۱۸:۰۰']);
+
+      let dayIndex = 0;
+      let time = TIMES[0];
+      let service = 'مشاوره پوست';
+      let booking = null;
+
+      const daysEl = document.getElementById('days');
+      const timesEl = document.getElementById('times');
+      const resultEl = document.getElementById('result');
+      const doneEl = document.getElementById('done');
+      const confirmBtn = document.getElementById('confirm');
+
+      function isTaken(di, t) {
+        return taken.has(di + '|' + t) || (booking && booking.dayIndex === di && booking.time === t);
+      }
+
+      function renderDays() {
+        daysEl.innerHTML = '';
+        days.forEach((d, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (i === dayIndex ? ' on' : '');
+          btn.innerHTML = d.weekday + '<small>' + d.label + '</small>';
+          btn.addEventListener('click', () => {
+            dayIndex = i;
+            if (isTaken(dayIndex, time)) {
+              time = TIMES.find((t) => !isTaken(dayIndex, t)) || '';
+            }
+            resultEl.textContent = '';
+            renderDays();
+            renderTimes();
+          });
+          daysEl.appendChild(btn);
+        });
+      }
+
+      function renderTimes() {
+        timesEl.innerHTML = '';
+        TIMES.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const busy = isTaken(dayIndex, t);
+          btn.className = 'chip' + (t === time && !busy ? ' on' : '');
+          btn.textContent = t + (busy ? ' — پر' : '');
+          btn.disabled = busy;
+          btn.addEventListener('click', () => {
+            time = t;
+            resultEl.textContent = '';
+            renderTimes();
+          });
+          timesEl.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll('#services-list .chip').forEach((chip) =>
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('#services-list .chip').forEach((c) => c.classList.remove('on'));
+          chip.classList.add('on');
+          service = chip.dataset.name;
+          resultEl.textContent = '';
         }),
       );
-      function book() {
-        const svc = document.querySelector('#services-list .chip.on').textContent.trim();
-        const day = document.querySelector('#days .chip.on').textContent.replace(/\s+/g, ' ').trim();
-        const time = document.querySelector('#times .chip.on').textContent.trim();
-        document.getElementById('result').textContent =
-          'نوبت «' + svc + '» برای ' + day + ' ساعت ' + time + ' ثبت شد. پیامک تأیید برایتان می‌آید.';
+
+      function renderBooking() {
+        confirmBtn.disabled = Boolean(booking);
+        confirmBtn.textContent = booking ? 'نوبت این هفته ثبت شده' : 'تأیید نوبت';
+        renderDays();
+        renderTimes();
       }
+
+      confirmBtn.addEventListener('click', () => {
+        if (booking) return;
+        if (!time) {
+          resultEl.textContent = 'برای این روز ساعت خالی نمانده؛ روز دیگری را انتخاب کن.';
+          return;
+        }
+        const d = days[dayIndex];
+        booking = {
+          service,
+          time,
+          dayIndex,
+          dayLabel: d.weekday + ' ' + d.label,
+          code: fa(String(1000 + Math.floor(Math.random() * 8000))),
+        };
+        resultEl.textContent = '';
+        renderBooking();
+        doneEl.innerHTML =
+          '<div class="done-card">' +
+          '<p class="head">نوبت شما ثبت شد ✅</p>' +
+          '<p><b>کد نوبت:</b> <span class="code">' + booking.code + '</span></p>' +
+          '<p>' + booking.service + ' · ' + booking.dayLabel + ' · ساعت ' + booking.time +
+          '<br />دکتر سارا رضایی — کلینیک رز، سعادت‌آباد</p>' +
+          '<p class="fine">یک ساعت قبل پیامک یادآوری می‌آید. این نوبت فقط داخل همین دمو ذخیره شده؛ در نسخه واقعی به تقویم کلینیک می‌رود و بقیه ساعت‌ها را برای بقیه پر می‌کند.</p>' +
+          '<button type="button" id="cancel">لغو نوبت</button>' +
+          '</div>';
+        document.getElementById('cancel').addEventListener('click', () => {
+          booking = null;
+          doneEl.innerHTML = '';
+          resultEl.textContent = 'نوبت لغو شد؛ ساعت آزاد شد و می‌توانی دوباره انتخاب کنی.';
+          renderBooking();
+        });
+      });
+
+      renderBooking();
     </script>
   </body>
 </html>

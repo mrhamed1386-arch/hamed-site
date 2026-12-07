@@ -1984,9 +1984,10 @@ body {
 
 .qr-box {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 14px;
   padding: 12px;
   border-radius: 14px;
   border: 1px solid var(--border-subtle);
@@ -1995,16 +1996,28 @@ body {
 
 .qr-box img {
   flex: none;
-  width: 120px;
-  height: 120px;
-  padding: 6px;
+  width: 96px;
+  height: 96px;
+  padding: 5px;
   border-radius: 10px;
   background: #fff;
 }
 
-.qr-note {
+.qr-box > div {
+  flex: 1 1 150px;
+  min-width: 130px;
+}
+
+.qr-title {
   font-size: 12px;
-  line-height: 1.9;
+  font-weight: 700;
+  color: var(--tone);
+}
+
+.qr-note {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.85;
   color: var(--text-secondary);
 }
 

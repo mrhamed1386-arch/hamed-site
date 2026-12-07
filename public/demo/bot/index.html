@@ -38,6 +38,7 @@
         max-width: 400px;
         width: 100%;
         min-height: 560px;
+        max-height: 640px;
       }
       .chat-head {
         display: flex;
@@ -73,10 +74,11 @@
         gap: 10px;
         overflow-y: auto;
         flex: 1;
-        max-height: 520px;
+        max-height: 500px;
+        scroll-behavior: smooth;
       }
       .msg {
-        max-width: 85%;
+        max-width: 88%;
         padding: 10px 13px;
         border-radius: 16px;
         font-size: 13px;
@@ -102,16 +104,28 @@
         color: #eaf9ff;
         border-start-start-radius: 6px;
       }
+      .msg .fine {
+        display: block;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed #2a3a52;
+        font-size: 11.5px;
+        line-height: 1.7;
+        color: #8fa2bd;
+      }
       .msg small {
         display: block;
         font-size: 10px;
-        opacity: 0.6;
+        opacity: 0.55;
         margin-top: 4px;
       }
       .keyboard {
         display: grid;
         gap: 6px;
         margin-top: 8px;
+      }
+      .keyboard.two {
+        grid-template-columns: 1fr 1fr;
       }
       .keyboard button {
         font: inherit;
@@ -126,6 +140,11 @@
       }
       .keyboard button:hover {
         background: rgba(110, 201, 255, 0.24);
+      }
+      .keyboard button.ghost {
+        background: transparent;
+        border-color: #2a3a52;
+        color: #9db0c8;
       }
       .composer {
         display: flex;
@@ -144,9 +163,14 @@
         font: inherit;
         font-size: 12.5px;
       }
+      .composer input:focus {
+        outline: none;
+        border-color: rgba(110, 201, 255, 0.6);
+      }
       .composer button {
         width: 40px;
         height: 40px;
+        flex: none;
         border-radius: 50%;
         border: 0;
         background: var(--sky);
@@ -177,8 +201,17 @@
         color: var(--mint);
         margin-inline-end: 10px;
       }
+      .steps {
+        margin-top: 22px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px dashed rgba(110, 201, 255, 0.28);
+        font-size: 13px;
+        color: #b9c5d8;
+        max-width: 44ch;
+      }
       .footer-note {
-        margin-top: 24px;
+        margin-top: 18px;
         font-size: 12px;
         color: #8593a9;
       }
@@ -204,87 +237,361 @@
           <span class="ava">ک</span>
           <div>
             <b>کافه‌بار ربات</b>
-            <span>bot · آنلاین</span>
+            <span id="presence">bot · آنلاین</span>
           </div>
         </div>
 
         <div class="feed" id="feed">
-          <div class="msg bot">
-            سلام 👋 به کافه‌بار خوش اومدی.
-            <br />امروز تا ساعت ۲۳ باز هستیم. چی می‌خوای سفارش بدی؟
-            <div class="keyboard" id="main-menu">
-              <button type="button" onclick="pick('منو')">منو</button>
-              <button type="button" onclick="pick('سفارش‌هام')">سفارش‌های من</button>
-              <button type="button" onclick="pick('آدرس')">آدرس و ساعت کار</button>
-              <button type="button" onclick="pick('اپراتور')">حرف زدن با اپراتور</button>
+          <div class="msg bot" id="welcome">
+            سلام 👋 من ربات کافه‌بار هستم.<br />سفارش می‌گیری، منو رو می‌بینی و آخرش سفارشت رو
+            همین‌جا پیگیری می‌کنی.
+            <div class="keyboard" id="start-keys">
+              <button type="button" data-act="menu">دیدن منو</button>
+              <button type="button" data-act="orders">سفارش‌های من</button>
+              <button type="button" data-act="info">ساعت کار و ارسال</button>
+              <button type="button" data-act="help">سؤال دارم</button>
             </div>
           </div>
         </div>
 
-        <div class="composer">
-          <input type="text" placeholder="پیام…" disabled />
-          <button type="button" onclick="pick('اپراتور')">↑</button>
-        </div>
+        <form class="composer" id="composer">
+          <input type="text" id="text" placeholder="پیام بنویس… (مثلاً: منو)" autocomplete="off" />
+          <button type="submit" aria-label="ارسال">↑</button>
+        </form>
       </div>
 
       <div class="copy">
         <h1>ربات تلگرامی که سفارش می‌گیرد، نه فقط جواب می‌دهد</h1>
         <p>
-          منو، ثبت سفارش، وضعیت ارسال و انتقال به اپراتور — همه داخل تلگرام، بدون اینکه مشتری سایت
-          را باز کند.
+          منو، انتخاب تعداد، جمع مبلغ و پیگیری سفارش — همه داخل تلگرام، بدون اینکه مشتری سایت را باز
+          کند.
         </p>
         <ul>
           <li>منوی دسته‌بندی‌شده با دکمه</li>
-          <li>ثبت سفارش و پرداخت با لینک</li>
-          <li>انتقال به اپراتور واقعی وقتی ربات گیر می‌کند</li>
-          <li>گزارش روزانه فروش در تلگرام مدیر</li>
+          <li>سبد خرید با تعداد و جمع مبلغ</li>
+          <li>سفارش ثبت‌شده و قابل پیگیری داخل چت</li>
+          <li>پاسخ خودکار به سؤال‌های تکراری</li>
         </ul>
-        <p class="footer-note">روی دکمه‌های داخل چت بزن تا مسیر سفارش را ببینی.</p>
+        <div class="steps">
+          مسیر را امتحان کن: «دیدن منو» → یک دسته → یک نوشیدنی → تعداد → «دیدن سبد» → «ثبت سفارش».
+          بعد «سفارش‌های من» را بزن؛ همان سفارش آنجاست.
+        </div>
+        <p class="footer-note">
+          همه‌چیز داخل همین صفحه اجرا می‌شود؛ هیچ پیامی به تلگرام کسی ارسال نمی‌شود.
+        </p>
       </div>
     </div>
 
     <script>
       const feed = document.getElementById('feed');
+      const presence = document.getElementById('presence');
+      const input = document.getElementById('text');
 
-      function bubble(text, who, withMenu) {
+      const MENU = {
+        hot: { title: 'نوشیدنی گرم', items: [['اسپرسو دوبل', 95000], ['لاته', 120000], ['کاپوچینو', 110000]] },
+        cold: { title: 'نوشیدنی سرد', items: [['آیس لاته', 135000], ['لیموناد', 98000], ['آیس آمریکانو', 105000]] },
+        cake: { title: 'کیک و شیرینی', items: [['کیک هویج', 85000], ['چیزکیک', 110000], ['کوکی شکلاتی', 45000]] },
+      };
+
+      const cart = []; // { name, price, qty }
+      const orders = [];
+
+      const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      const money = (n) => fa(n.toLocaleString('en-US').replace(/,/g, '٬')) + ' تومان';
+      const total = () => cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const clock = () =>
+        new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+
+      function buttonRow(rows, cls) {
+        const kb = document.createElement('div');
+        kb.className = 'keyboard' + (cls ? ' ' + cls : '');
+        rows.forEach((row) => {
+          row.forEach((b) => {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.textContent = b.label;
+            if (b.ghost) el.className = 'ghost';
+            el.addEventListener('click', () => {
+              if (b.me) bubble(b.me, 'me');
+              act(b.act, b.arg);
+            });
+            kb.appendChild(el);
+          });
+        });
+        return kb;
+      }
+
+      function bubble(text, who, buttons) {
         const el = document.createElement('div');
         el.className = 'msg ' + who;
         el.innerHTML = text;
+        if (buttons) el.appendChild(buttons);
+        const time = document.createElement('small');
+        time.textContent = clock();
+        el.appendChild(time);
         feed.appendChild(el);
-
-        if (withMenu) {
-          const kb = document.createElement('div');
-          kb.className = 'keyboard';
-          kb.innerHTML =
-            '<button type="button">اسپرسو دوبل — ۹۵٬۰۰۰</button>' +
-            '<button type="button">لاته — ۱۲۰٬۰۰۰</button>' +
-            '<button type="button">برگشت به منو</button>';
-          kb.querySelectorAll('button').forEach((b) =>
-            b.addEventListener('click', () => {
-              if (b.textContent.includes('برگشت')) pick('منو');
-              else pick(b.textContent.split('—')[0].trim());
-            }),
-          );
-          el.appendChild(kb);
-        }
         feed.scrollTop = feed.scrollHeight;
       }
 
-      function pick(choice) {
-        bubble(choice, 'me');
-        const replies = {
-          منو: ['چی میل داری؟ یکی را انتخاب کن:', true],
-          'سفارش‌هام': ['آخرین سفارشت: لاته + کیک هویج — امروز ۱۰:۱۲\nوضعیت: در حال آماده‌سازی 🟡', false],
-          آدرس: ['کافه‌بار، خیابان ولیعصر، پلاک ۱۲\nهر روز ۹ تا ۲۳ — ارسال تا شعاع ۵ کیلومتر', false],
-          اپراتور: ['دارم وصلت می‌کنم به همکارم… ⏳\nاگر تا یک دقیقه جواب نداد، شماره‌ات را بنویس.', false],
-          'برگشت به منو': ['یکی از گزینه‌های منو را انتخاب کن.', true],
-        };
-        const [text, withMenu] = replies[choice] || [
-          '«' + choice + '» ثبت شد ✅\nمبلغ ۱۲۰٬۰۰۰ تومان. لینک پرداخت تا ۱۵ دقیقه معتبر است.',
-          false,
-        ];
-        setTimeout(() => bubble(text, 'bot', withMenu), 380);
+      let busy = false;
+      function reply(text, buttons, delay) {
+        busy = true;
+        presence.textContent = 'bot · در حال نوشتن…';
+        setTimeout(() => {
+          busy = false;
+          presence.textContent = 'bot · آنلاین';
+          bubble(text, 'bot', buttons ? buttonRow(buttons) : null);
+        }, delay || 420);
       }
+
+      function addToCart(name, price, qty) {
+        const found = cart.find((i) => i.name === name);
+        if (found) found.qty += qty;
+        else cart.push({ name, price, qty });
+      }
+
+      function act(action, arg) {
+        if (busy) return;
+
+        switch (action) {
+          case 'menu':
+            return reply('چی دوست داری؟ یکی از دسته‌ها رو بزن:', [
+              [
+                { label: 'نوشیدنی گرم', act: 'cat', arg: 'hot' },
+                { label: 'نوشیدنی سرد', act: 'cat', arg: 'cold' },
+              ],
+              [{ label: 'کیک و شیرینی', act: 'cat', arg: 'cake' }],
+              [{ label: 'برگشت به اول', act: 'start', ghost: true }],
+            ]);
+
+          case 'cat': {
+            const c = MENU[arg];
+            return reply('«' + c.title + '» — یکی رو انتخاب کن:', [
+              ...c.items.map(([name, price]) => [
+                { label: name + ' — ' + money(price), act: 'item', arg: arg + '|' + name, me: name },
+              ]),
+              [{ label: 'برگشت', act: 'menu', ghost: true }],
+            ]);
+          }
+
+          case 'item': {
+            const [catKey, name] = arg.split('|');
+            const price = MENU[catKey].items.find((i) => i[0] === name)[1];
+            return reply('چند تا «' + name + '»؟', [
+              [1, 2, 3].map((n) => ({
+                label: fa(n),
+                act: 'qty',
+                arg: name + '|' + price + '|' + n,
+                me: fa(n),
+              })),
+              [{ label: 'برگشت به منو', act: 'menu', ghost: true }],
+            ]);
+          }
+
+          case 'qty': {
+            const [name, price, qty] = arg.split('|');
+            addToCart(name, Number(price), Number(qty));
+            return reply(
+              '✅ ' + fa(qty) + ' × «' + name + '» به سبد اضافه شد.\nجمع سبد: ' + money(total()),
+              [
+                [
+                  { label: 'دیدن سبد', act: 'cart', me: 'دیدن سبد' },
+                  { label: 'ادامه سفارش', act: 'menu', me: 'ادامه سفارش' },
+                ],
+              ],
+            );
+          }
+
+          case 'cart': {
+            if (!cart.length) {
+              return reply('سبدت خالیه. از منو یکی انتخاب کن.', [
+                [{ label: 'دیدن منو', act: 'menu', me: 'منو' }],
+              ]);
+            }
+            const lines = cart
+              .map((i) => '• ' + i.name + ' × ' + fa(i.qty) + ' — ' + money(i.price * i.qty))
+              .join('\n');
+            return reply(
+              'سبد سفارش:\n' +
+                lines +
+                '\n\nجمع کل: ' +
+                money(total()) +
+                '\nاین سبد هنوز ثبت نشده؛ با «ثبت سفارش» نهاییش کن.',
+              [
+                [
+                  { label: 'ثبت سفارش', act: 'confirm', me: 'ثبت سفارش' },
+                  { label: 'خالی کردن سبد', act: 'clear', ghost: true },
+                ],
+                [{ label: 'ادامه انتخاب', act: 'menu', ghost: true }],
+              ],
+            );
+          }
+
+          case 'clear':
+            cart.length = 0;
+            return reply('سبد خالی شد. از منو دوباره انتخاب کن.', [
+              [{ label: 'دیدن منو', act: 'menu', me: 'منو' }],
+            ]);
+
+          case 'confirm': {
+            if (!cart.length) {
+              return reply('سبدت خالیه؛ اول یه چیزی انتخاب کن.', [
+                [{ label: 'دیدن منو', act: 'menu', me: 'منو' }],
+              ]);
+            }
+            const code = 'CB-' + String(1000 + orders.length * 37 + Math.floor(Math.random() * 400));
+            const order = {
+              code,
+              lines: cart.map((i) => i.name + ' × ' + fa(i.qty)).join(' + '),
+              count: cart.reduce((s, i) => s + i.qty, 0),
+              sum: total(),
+              at: clock(),
+            };
+            orders.unshift(order);
+            const summary = order.lines + '\nجمع: ' + money(order.sum) + '\nپرداخت: در محل';
+            cart.length = 0;
+            return reply(
+              'سفارش ثبت شد ✅\nکد سفارش: <bdi dir="ltr">' +
+                code +
+                '</bdi>\n' +
+                summary +
+                '\n\nآماده‌سازی حدود ۲۰ دقیقه.' +
+                '<span class="fine">این سفارش داخل همین دمو ذخیره شده و در «سفارش‌های من» می‌بینی‌اش. در نسخه واقعی، همین سفارش به تلگرام کافه و پنل سفارش‌ها می‌رسد.</span>',
+              [
+                [
+                  { label: 'سفارش‌های من', act: 'orders', me: 'سفارش‌های من' },
+                  { label: 'دیدن منو', act: 'menu', ghost: true },
+                ],
+              ],
+              620,
+            );
+          }
+
+          case 'orders': {
+            if (!orders.length) {
+              return reply('هنوز سفارشی ثبت نکردی. یه سبد بساز و «ثبت سفارش» رو بزن.', [
+                [{ label: 'دیدن منو', act: 'menu', me: 'منو' }],
+              ]);
+            }
+            const body = orders
+              .map(
+                (o) =>
+                  '• <bdi dir="ltr">' +
+                  o.code +
+                  '</bdi> — ' +
+                  o.lines +
+                  '\n  ' +
+                  money(o.sum) +
+                  ' · ' +
+                  fa(o.count) +
+                  ' قلم · ' +
+                  o.at,
+              )
+              .join('\n\n');
+            return reply('سفارش‌های من:\n\n' + body, [
+              [{ label: 'سفارش جدید', act: 'menu', me: 'سفارش جدید' }],
+            ]);
+          }
+
+          case 'info':
+            return reply(
+              '📍 کافه‌بار، خیابان ولیعصر، پلاک ۱۲\n🕘 هر روز ۹ تا ۲۳\n🛵 ارسال تا شعاع ۵ کیلومتر — ۳۵٬۰۰۰ تومان\n🪑 داخل کافه ۱۲ میز داریم',
+              [
+                [
+                  { label: 'دیدن منو', act: 'menu', me: 'منو' },
+                  { label: 'سؤال دارم', act: 'help', me: 'سؤال دارم' },
+                ],
+              ],
+            );
+
+          case 'help':
+            return reply('سؤالت درباره چیه؟', [
+              [
+                { label: 'پرداخت', act: 'faq', arg: 'pay', me: 'پرداخت' },
+                { label: 'ارسال', act: 'faq', arg: 'ship', me: 'ارسال' },
+              ],
+              [
+                { label: 'شیر گیاهی', act: 'faq', arg: 'milk', me: 'شیر گیاهی' },
+                { label: 'حرف زدن با آدم', act: 'human', me: 'حرف زدن با آدم' },
+              ],
+              [{ label: 'برگشت', act: 'start', ghost: true }],
+            ]);
+
+          case 'faq': {
+            const faq = {
+              pay: 'آنلاین با کارت یا در محل با کارت‌خوان. لینک پرداخت هم می‌تونم بفرستم.',
+              ship: 'تا شعاع ۵ کیلومتر، حدود ۳۰ دقیقه. هزینه ارسال ۳۵٬۰۰۰ تومان و بالای ۵۰۰ هزار تومان رایگانه.',
+              milk: 'بله 🌱 شیر بادام و شیر جو داریم. فقط موقع سفارش بنویس «بدون شیر گاوی» تا اشتباه نشه.',
+            };
+            return reply(faq[arg], [
+              [
+                { label: 'سؤال دیگه', act: 'help', me: 'سؤال دیگه' },
+                { label: 'دیدن منو', act: 'menu', me: 'منو' },
+              ],
+            ]);
+          }
+
+          case 'human':
+            return reply(
+              'این دمو اپراتور زنده نداره 🙂<br />در نسخه واقعی، همین دکمه چت رو به تلگرام صاحب کافه وصل می‌کنه و براش اعلان می‌فرسته. اگر سؤالت رو همین‌جا بنویسی، خودم جواب می‌دم.' +
+                '<span class="fine">اگر اپراتور آنلاین نباشه، ربات هم الکی نمی‌گه «وصلت کردم»؛ این رو عمداً این‌طوری ساختم.</span>',
+              [
+                [
+                  { label: 'سؤال دارم', act: 'help', me: 'سؤال دارم' },
+                  { label: 'دیدن منو', act: 'menu', me: 'منو' },
+                ],
+              ],
+            );
+
+          case 'start':
+            return reply('از کجا شروع کنیم؟', [
+              [
+                { label: 'دیدن منو', act: 'menu', me: 'منو' },
+                { label: 'سفارش‌های من', act: 'orders', me: 'سفارش‌های من' },
+              ],
+              [{ label: 'سؤال دارم', act: 'help', me: 'سؤال دارم' }],
+            ]);
+
+          default:
+            return reply('این را نفهمیدم 🤔 از دکمه‌ها استفاده کن یا بنویس «منو».');
+        }
+      }
+
+      // دکمه‌های پیام اول
+      document.querySelectorAll('#start-keys button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bubble(btn.textContent, 'me');
+          document.getElementById('start-keys').remove();
+          act(btn.dataset.act);
+        });
+      });
+
+      document.getElementById('composer').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text || busy) return;
+        bubble(text, 'me');
+        input.value = '';
+
+        const t = text.replace(/[؟?!.]/g, '');
+        if (/^(سلام|درود|hi|hello)$/i.test(t)) {
+          return reply('سلام 👋 خوش اومدی. چی میل داری؟', [
+            [{ label: 'دیدن منو', act: 'menu', me: 'منو' }],
+            [{ label: 'سفارش‌های من', act: 'orders', me: 'سفارش‌های من' }],
+          ]);
+        }
+        if (/(منو|menu|لیست)/.test(t)) return act('menu');
+        if (/(سبد|کارت|سفارشهام|سفارش‌هام)/.test(t)) return act('cart');
+        if (/(ساعت|آدرس|کجا|ارسال)/.test(t)) return act('info');
+        if (/(اپراتور|آدم|پشتیبان)/.test(t)) return act('human');
+        if (/^[۰-۹0-9]+$/.test(t)) {
+          return reply('برای انتخاب تعداد، از دکمه‌های زیر پیام قبلی استفاده کن 🙂');
+        }
+        return reply(
+          'این پیام رو نفهمیدم. من فعلاً منو، سفارش و سؤال‌های پرتکرار رو می‌فهمم؛ از دکمه‌ها استفاده کن:',
+          [[{ label: 'دیدن منو', act: 'menu', me: 'منو' }]],
+        );
+      });
     </script>
   </body>
 </html>
