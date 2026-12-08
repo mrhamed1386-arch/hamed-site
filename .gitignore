@@ -10,3 +10,9 @@ dev.log
 # review screenshots
 shots/
 dev.pid
+
+# Convex generated files
+convex/_generated
+
+# test screenshots
+shot*.png

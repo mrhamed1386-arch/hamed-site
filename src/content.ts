@@ -30,7 +30,7 @@ export const nav = [
   { href: '#about', label: 'درباره من' },
   { href: '#pricing', label: 'قیمت' },
   { href: '#faq', label: 'سؤال‌ها' },
-  { href: '#contact', label: 'ارتباط با ما' },
+  { href: '#contact', label: 'ارتباط' },
 ];
 
 export type ServiceIcon = 'globe' | 'cart' | 'phone' | 'bot' | 'pen' | 'shield';

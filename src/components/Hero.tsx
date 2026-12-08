@@ -21,19 +21,12 @@ export function Hero() {
   return (
     <section className="hero" id="hero">
       <div className="shell hero-inner">
-        {site.capacity > 0 && (
-          <p className="eyebrow">
-            <span className="dot" aria-hidden="true" />
-            پروژه‌های محدود در هر ماه — {site.capacity.toLocaleString('fa-IR')} ظرفیت خالی
-          </p>
-        )}
-
         <h1>
           ایده‌ات رو بگو، <span className="grad-text">سایت و اپلیکیشنش</span> رو می‌سازم
         </h1>
 
         <p className="hero-lead">
-          از یه سایت ساده معرفی تا اپلیکیشن با پنل مدیریت و ربات تلگرام. همه‌ش رو خودم می‌سازم و تا
+          از یه صفحه ساده معرفی تا اپلیکیشن با پنل مدیریت و ربات تلگرام. همه‌ش رو خودم می‌سازم و تا
           آخر پروژه جواب می‌دم — بدون واسطه و بدون اینکه وسط کار کسی عوض بشه.
         </p>
 

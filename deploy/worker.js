@@ -4,7 +4,7 @@
 const SECURITY_HEADERS = {
   // Content-Security-Policy: فقط منابع همین دامنه + inline (برای دموها لازم است).
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://*.convex.cloud; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   // جلوگیری از MIME-sniffing
   'X-Content-Type-Options': 'nosniff',
   // جلوگیری از قرارگیری در iframe (Clickjacking)

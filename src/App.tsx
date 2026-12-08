@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Header } from './components/Header';
+import { Bubbles } from './components/Bubbles';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { Work } from './components/Work';
@@ -39,11 +40,20 @@ export default function App() {
   const isHome = window.location.pathname === '/' || window.location.pathname === '/index.html';
 
   useEffect(() => {
-    if (isHome && window.location.hash) {
-      const el = document.getElementById(window.location.hash.slice(1));
-      if (el) el.scrollIntoView();
+    // always land on the top of the page, never halfway down it
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
     }
-  }, [isHome]);
+    const toTop = () => window.scrollTo(0, 0);
+    toTop();
+    // the browser can replay an old anchor jump after the sections mount
+    const timers = [120, 600, 1400].map((delay) => window.setTimeout(toTop, delay));
+    window.addEventListener('pageshow', toTop);
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener('pageshow', toTop);
+    };
+  }, []);
 
   useReveal();
 
@@ -58,6 +68,7 @@ export default function App() {
       </a>
       <Header />
       <main id="main">
+        <Bubbles />
         <Hero />
         <Services />
         <Work />

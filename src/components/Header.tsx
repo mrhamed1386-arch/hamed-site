@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { nav, site } from '../content';
-import { CloseIcon, MenuIcon } from './Icons';
+import { MoonIcon, SunIcon } from './Icons';
+import { applyTheme, getStoredTheme, type Theme } from '../theme';
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>(() => getStoredTheme());
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     if (!open) return;
@@ -34,7 +40,7 @@ export function Header() {
         <div className="header-inner">
           <a href="/" className="logo" aria-label={site.brand}>
             <span className="logo-mark" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4AE3B5" strokeWidth="1.6">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b9bff" strokeWidth="1.6">
                 <rect x="3" y="5" width="18" height="14" rx="3" />
                 <path d="M3 10h18" />
               </svg>
@@ -54,19 +60,31 @@ export function Header() {
           </nav>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className="theme-btn"
+              onClick={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'روشن کردن صفحه' : 'تاریک کردن صفحه'}
+            >
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
             <a href="#order" className="btn btn-primary">
               <span className="cta-full">ثبت سفارش</span>
               <span className="cta-short">سفارش</span>
             </a>
             <button
               type="button"
-              className="icon-btn"
+              className={`menu-btn${open ? ' is-open' : ''}`}
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? 'بستن منو' : 'باز کردن منو'}
               onClick={() => setOpen((v) => !v)}
             >
-              {open ? <CloseIcon /> : <MenuIcon />}
+              <span className="menu-bars" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
             </button>
           </div>
         </div>

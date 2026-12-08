@@ -21,6 +21,7 @@ import {
   type Draft,
   type Errors,
 } from '../lib/order';
+import { databaseReady, saveOrder, type SaveResult } from '../lib/orders';
 import { Check } from './Icons';
 
 function Option({
@@ -51,6 +52,8 @@ export function OrderForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
   const [copied, setCopied] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<SaveResult | null>(null);
 
   useEffect(() => {
     if (!done) saveDraft(draft);
@@ -78,10 +81,17 @@ export function OrderForm() {
     }
   };
 
-  const finish = () => {
+  const finish = async () => {
     const e = validateStep(3, draft);
     setErrors(e);
     if (Object.keys(e).length > 0) return;
+    if (databaseReady) {
+      setSaving(true);
+      setSaved(await saveOrder(draft));
+      setSaving(false);
+    } else {
+      setSaved('off');
+    }
     clearDraft();
     setDone(true);
     // ارسال خودکار پیام به تلگرام (ترجیح کاربر): پنجره تلگرام با متن از پیش نوشته باز می‌شود.
@@ -137,6 +147,23 @@ export function OrderForm() {
               {copied}
             </p>
 
+            {saved === 'saved' && (
+              <p className="muted" style={{ fontSize: 13 }}>
+                درخواستت در سرور ثبت شد؛ اگر پیام را نفرستی هم، از دست نمی‌رود.
+              </p>
+            )}
+            {saved === 'duplicate' && (
+              <p className="muted" style={{ fontSize: 13 }}>
+                همین درخواست چند لحظه پیش ثبت شده بود؛ دوباره ذخیره نشد.
+              </p>
+            )}
+            {(saved === 'failed' || saved === 'off') && (
+              <p className="muted" style={{ fontSize: 13 }}>
+                ثبت خودکار درخواست در سرور انجام نشد. لطفاً پیام را با یکی از دکمه‌های بالا
+                بفرست تا دیده شود.
+              </p>
+            )}
+
             <p className="muted" style={{ fontSize: 13 }}>
               جواب اولیه {site.responseTime} در ساعات کاری. اگر تا فردا خبری نبود، یک پیام یادآوری
               بفرست — ممکن است پیام گم شده باشد.
@@ -150,6 +177,7 @@ export function OrderForm() {
                 setDraft(emptyDraft);
                 setStep(1);
                 setCopied('');
+                setSaved(null);
               }}
             >
               پر کردن یک درخواست دیگر
@@ -390,8 +418,8 @@ export function OrderForm() {
               ) : (
                 <span />
               )}
-              <button type="submit" className="btn btn-primary">
-                {step < 3 ? 'مرحله بعد' : 'ساخت پیام سفارش'}
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {step < 3 ? 'مرحله بعد' : saving ? 'در حال ثبت…' : 'ساخت پیام سفارش'}
               </button>
             </div>
           </form>
@@ -413,7 +441,9 @@ export function OrderForm() {
               </li>
             </ol>
             <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>
-              هیچ داده‌ای روی سرور ذخیره نمی‌شود. پیش‌نویس فرم فقط در مرورگر خودت می‌ماند.
+              {databaseReady
+                ? 'درخواستت در سرور ثبت می‌شود تا گم نشود. پیش‌نویس فرم فقط در مرورگر خودت می‌ماند و جای دیگری نمی‌رود.'
+                : 'ثبت خودکار در سرور الان فعال نیست. بعد از ساخت پیام، آن را از تلگرام یا واتساپ بفرست تا دیده شود. پیش‌نویس فرم فقط در مرورگر خودت می‌ماند.'}
             </p>
           </aside>
         </div>
