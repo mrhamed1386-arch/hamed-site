@@ -25,7 +25,7 @@ export function Work() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">نمونه‌کار</p>
-          <h2 className="section-title">نمونه‌هایی که می‌توانم برایت بسازم</h2>
+          <h2 className="section-title">این‌ها را خودم ساختم؛ خودت باز کن و ببین</h2>
           <p className="section-lead">
             هر کارت یک نمونه نمایشی است که واقعاً کار می‌کند. روی عکس یا «دیدن نمونه» بزن و مثل یک
             مشتری با آن ور برو — همان چیزی است که برای پروژه تو هم می‌سازم.

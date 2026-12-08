@@ -19,7 +19,7 @@ export function Footer() {
                 <span className="logo-sub">{site.tagline}</span>
               </span>
             </a>
-            <p className="footer-note">ربات تلگرام، اسکریپت پایتون و سایت ساده؛ ساخت، تحویل و پشتیبانی.</p>
+            <p className="footer-note">سایت، اپلیکیشن و ربات؛ ساخت، تحویل و پشتیبانی.</p>
           </div>
 
           <nav className="footer-card footer-card--nav" aria-label="لینک‌های فوتر">
