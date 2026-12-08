@@ -29,7 +29,7 @@ export function Faq() {
                   <Chevron className="chev" />
                 </button>
                 <div
-                  className="faq-a"
+                  className={`faq-a${isOpen ? ' is-open' : ''}`}
                   id={`faq-a-${i}`}
                   style={{ maxHeight: isOpen ? 400 : 0 }}
                   aria-hidden={!isOpen}

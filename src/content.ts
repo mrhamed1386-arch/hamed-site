@@ -176,6 +176,7 @@ export const processSteps = [
 
 export type Tier = {
   name: string;
+  tone: 'sky' | 'mint' | 'violet';
   price: string;
   priceNote: string;
   bestFor: string;
@@ -188,6 +189,7 @@ export type Tier = {
 export const tiers: Tier[] = [
   {
     name: 'پایه',
+    tone: 'sky',
     price: '۶ میلیون',
     priceNote: 'تومان، شروع از',
     bestFor: 'معرفی کسب‌وکار',
@@ -205,6 +207,7 @@ export const tiers: Tier[] = [
   },
   {
     name: 'حرفه‌ای',
+    tone: 'mint',
     price: '۱۵ میلیون',
     priceNote: 'تومان، شروع از',
     bestFor: 'فروش و مدیریت سفارش',
@@ -223,6 +226,7 @@ export const tiers: Tier[] = [
   },
   {
     name: 'سفارشی',
+    tone: 'violet',
     price: 'برآورد اختصاصی',
     priceNote: 'بر اساس محدوده',
     bestFor: 'اپ موبایل، ربات، سیستم اختصاصی',

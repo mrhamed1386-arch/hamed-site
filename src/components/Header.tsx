@@ -1,9 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { nav, site } from '../content';
 import { CloseIcon, MenuIcon } from './Icons';
 
 export function Header() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setOpen(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [open]);
 
   return (
     <header className="site-header">
@@ -49,8 +72,8 @@ export function Header() {
         </div>
       </div>
 
-      {open && (
-        <div className="mobile-panel" id="mobile-nav">
+      <div className={`mobile-panel${open ? ' is-open' : ''}`} id="mobile-nav">
+        <div className="mobile-panel-inner">
           <div className="shell">
             <nav aria-label="منوی موبایل">
               {nav.map((item) => (
@@ -61,7 +84,7 @@ export function Header() {
             </nav>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

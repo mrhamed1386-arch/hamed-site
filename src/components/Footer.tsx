@@ -1,58 +1,74 @@
 import { nav, site } from '../content';
+import { MailIcon, TelegramIcon, WhatsAppIcon } from './Icons';
 
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="shell">
-        <div className="footer-grid">
-          <div>
-            <div className="logo" style={{ marginBottom: 10 }}>
+        <div className="footer-cards">
+          <div className="footer-card footer-card--brand">
+            <a href="/" className="footer-brand" aria-label={site.brand}>
               <span className="logo-mark" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4AE3B5" strokeWidth="1.6">
                   <rect x="3" y="5" width="18" height="14" rx="3" />
                   <path d="M3 10h18" />
                 </svg>
               </span>
-              <span className="logo-name">{site.brand}</span>
-            </div>
-            <p className="secondary" style={{ fontSize: 14, maxWidth: '38ch' }}>
-              سایت، اپلیکیشن و ربات — ساخته‌شده توسط یک نفر که تا آخر پروژه جواب می‌دهد.
-            </p>
+              <span>
+                <span className="logo-name">{site.brand}</span>
+                <span className="logo-sub">{site.tagline}</span>
+              </span>
+            </a>
+            <p className="footer-note">سایت، اپلیکیشن و ربات؛ ساخت، تحویل و پشتیبانی.</p>
           </div>
 
-          <div>
-            <h4>لینک‌ها</h4>
-            <div className="footer-links">
+          <nav className="footer-card footer-card--nav" aria-label="لینک‌های فوتر">
+            <p className="footer-card-title">دسترسی سریع</p>
+            <div className="footer-nav">
               {nav.map((item) => (
                 <a key={item.href} href={item.href}>
                   {item.label}
                 </a>
               ))}
             </div>
-          </div>
+          </nav>
 
-          <div>
-            <h4>ارتباط با ما</h4>
-            <div className="footer-links">
-              <a href={`https://t.me/${site.telegramUsername}`} target="_blank" rel="noreferrer">
-                تلگرام: @{site.telegramUsername}
+          <div className="footer-card footer-card--contact">
+            <p className="footer-card-title">راه ارتباط</p>
+            <div className="footer-contact">
+              <a
+                className="footer-box"
+                href={site.telegramUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="تلگرام"
+              >
+                <TelegramIcon size={18} />
+                <span>تلگرام</span>
               </a>
-              <a href={site.whatsappUrl} target="_blank" rel="noreferrer">
-                واتساپ: <bdi dir="ltr">{site.whatsappDisplay}</bdi>
+              <a
+                className="footer-box"
+                href={site.whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="واتساپ"
+              >
+                <WhatsAppIcon size={18} />
+                <span>واتساپ</span>
               </a>
-              <a href={site.whatsappUsernameUrl} target="_blank" rel="noreferrer">
-                آیدی واتساپ: <bdi dir="ltr">@{site.whatsappUsername}</bdi>
+              <a className="footer-box" href={site.emailUrl} aria-label="ایمیل">
+                <MailIcon size={18} />
+                <span>ایمیل</span>
               </a>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-              <a href="#contact">همه راه‌های تماس</a>
             </div>
           </div>
         </div>
 
-        <p className="footer-legal">
-          © ۱۴۰۵ {site.brand}. قیمت‌ها به تومان و بر اساس محدوده است؛ مبلغ نهایی در پیشنهاد مکتوب
-          مشخص می‌شود.
-        </p>
+        <div className="footer-bottom">
+          <span>© ۱۴۰۵ {site.brand}</span>
+          <span aria-hidden="true">·</span>
+          <span>قیمت‌ها به تومان؛ مبلغ نهایی در پیشنهاد مکتوب مشخص می‌شود.</span>
+        </div>
       </div>
     </footer>
   );
