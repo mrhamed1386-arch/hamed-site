@@ -8,7 +8,7 @@ function Shot({ item, className = '' }: { item: CaseStudy; className?: string })
       data-tone={item.tone}
       href={item.href}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       aria-label={`دیدن نمونه ${item.title}`}
     >
       <img src={item.image} alt={`نمای صفحه ${item.title}`} loading="lazy" />
@@ -55,7 +55,7 @@ export function Work() {
                 ))}
               </div>
               <div className="case-foot">
-                <a href={featured.href} className="btn btn-primary" target="_blank" rel="noreferrer">
+                <a href={featured.href} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
                   دیدن نمونه زنده
                 </a>
                 <a href="#order" className="btn-ghost">
@@ -83,7 +83,7 @@ export function Work() {
                   ))}
                 </div>
                 <div className="case-foot">
-                  <a href={c.href} className="btn-ghost" target="_blank" rel="noreferrer">
+                  <a href={c.href} className="btn-ghost" target="_blank" rel="noopener noreferrer">
                     دیدن نمونه <Arrow size={16} />
                   </a>
                 </div>

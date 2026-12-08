@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { site } from '../content';
-import { CopyIcon, MailIcon, TelegramIcon, WhatsAppIcon } from './Icons';
+import { CopyIcon, EitaaIcon, MailIcon, TelegramIcon, WhatsAppIcon } from './Icons';
 
 type Extra = {
   label: string;
@@ -26,7 +26,7 @@ type Channel = {
   hint: string;
   Icon: (p: { size?: number }) => ReactElement;
   extras?: Extra[];
-  qr: Qr;
+  qr?: Qr;
 };
 
 const channels: Channel[] = [
@@ -67,6 +67,22 @@ const channels: Channel[] = [
       src: site.whatsappQr,
       alt: 'کیو‌آرکد واتساپ',
       note: 'دوربین گوشی را روی کد بگیر؛ چت واتساپ با شماره درست باز می‌شود؛ لازم نیست شماره را ذخیره کنی.',
+    },
+  },
+  {
+    key: 'eitaa',
+    label: 'ایتا',
+    value: site.whatsappDisplay,
+    valueNote: site.whatsappIntl,
+    copyValue: `+${site.whatsappNumber}`,
+    copyLabel: 'کپی شماره',
+    href: site.eitaaWebUrl,
+    hint: 'با همون شمارهٔ واتساپ؛ اگه ایتا داری، با همین شماره یا جستجو پیدام کن.',
+    Icon: EitaaIcon,
+    qr: {
+      src: site.whatsappQr,
+      alt: 'کیو‌آرکد واتساپ (همان شماره برای ایتا)',
+      note: 'دوربین گوشی رو روی کد بگیر؛ شماره همون شمارهٔ واتساپه و می‌تونی با همین شماره توی ایتا پیام بدی.',
     },
   },
   {
@@ -122,7 +138,7 @@ export function Contact() {
                 className="contact-value"
                 href={c.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 dir="ltr"
               >
                 <bdi>{c.value}</bdi>
@@ -141,7 +157,7 @@ export function Contact() {
                       className="contact-alt-value"
                       href={x.href}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       dir="ltr"
                     >
                       <bdi>{x.value}</bdi>
@@ -166,7 +182,7 @@ export function Contact() {
               <p className="contact-hint">{c.hint}</p>
 
               <div className="contact-actions">
-                <a className="contact-go" href={c.href} target="_blank" rel="noreferrer">
+                <a className="contact-go" href={c.href} target="_blank" rel="noopener noreferrer">
                   باز کردن {c.label}
                 </a>
                 <button
@@ -180,13 +196,15 @@ export function Contact() {
                 </button>
               </div>
 
-              <div className="qr-box">
-                <img src={c.qr.src} alt={c.qr.alt} width={96} height={96} />
-                <div>
-                  <p className="qr-title">یا با دوربین گوشی اسکن کن</p>
-                  <p className="qr-note">{c.qr.note}</p>
+              {c.qr && (
+                <div className="qr-box">
+                  <img src={c.qr.src} alt={c.qr.alt} width={96} height={96} />
+                  <div>
+                    <p className="qr-title">یا با دوربین گوشی اسکن کن</p>
+                    <p className="qr-note">{c.qr.note}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </article>
           ))}
         </div>

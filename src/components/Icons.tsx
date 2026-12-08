@@ -76,6 +76,15 @@ export function WhatsAppIcon({ size = 20, className }: P) {
   );
 }
 
+export function EitaaIcon({ size = 20, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <path d="M3.5 12 20.5 4.5 14 20l-2.2-5.6L6 12.5Z" />
+      <path d="M11.8 14.4 20.5 4.5" />
+    </svg>
+  );
+}
+
 export function MailIcon({ size = 20, className }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>

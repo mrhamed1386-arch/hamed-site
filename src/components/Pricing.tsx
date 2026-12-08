@@ -21,6 +21,8 @@ export function Pricing() {
               data-tone={t.tone}
               key={t.name}
             >
+              <span className="laser" aria-hidden="true" />
+
               <div className="price-top">
                 <span className="price-name">{t.name}</span>
                 {t.featured && <span className="badge">پیشنهاد ما</span>}

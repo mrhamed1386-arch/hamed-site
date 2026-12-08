@@ -3,6 +3,8 @@ dist
 dev.log
 .devserver.pid
 *.local
+.env
+.env.*
 .DS_Store
 
 # review screenshots

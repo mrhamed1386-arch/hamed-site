@@ -10,6 +10,8 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3001,
     strictPort: true,
+    // جلوگیری از درخواست cross-origin به سرور توسعه (GHSA-67mh-4wv8-2f99)
+    cors: false,
     allowedHosts: previewHost ? [previewHost] : [],
   },
 });

@@ -323,10 +323,19 @@
         return kb;
       }
 
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
       function bubble(text, who, buttons) {
         const el = document.createElement('div');
         el.className = 'msg ' + who;
-        el.innerHTML = text;
+        // متن کاربر را به‌صورت امن (بدون تفسیر HTML) نمایش بده تا از XSS خودی جلوگیری شود.
+        el.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
         if (buttons) el.appendChild(buttons);
         const time = document.createElement('small');
         time.textContent = clock();

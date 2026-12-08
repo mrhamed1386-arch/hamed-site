@@ -584,85 +584,132 @@ button {
   background: rgba(74, 227, 181, 0.7);
 }
 
-.mockup-body {
-  border-radius: 16px;
+/* hero mockup: swipeable carousel of real demo screenshots (instagram-style) */
+.mockup {
+  max-width: 720px;
+  direction: ltr;
+}
+
+.mockup-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
   background: var(--bg);
-  border: 1px solid var(--border-subtle);
-  padding: 16px;
-  display: grid;
-  grid-template-columns: 92px 1fr;
-  gap: 14px;
-  min-height: 190px;
+  aspect-ratio: 16 / 10;
+  cursor: grab;
+  touch-action: pan-y;
 }
 
-@media (min-width: 480px) {
-  .mockup-body {
-    grid-template-columns: 128px 1fr;
-    min-height: 230px;
-  }
+.mockup-viewport:active {
+  cursor: grabbing;
 }
 
-.mockup-side {
+.mockup-track {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  height: 100%;
+  transition: transform 420ms var(--ease-soft);
+  will-change: transform;
 }
 
-.mockup-side i {
+.mockup-slide {
+  flex: 0 0 100%;
+  position: relative;
+  margin: 0;
+  height: 100%;
+}
+
+.mockup-slide img {
   display: block;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.mockup-side i:nth-child(2) {
-  background: rgba(74, 227, 181, 0.55);
-  width: 78%;
-}
-
-.mockup-side i:nth-child(4) {
-  width: 60%;
-}
-
-.mockup-main {
+.mockup-slide figcaption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 10px 14px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
 }
 
-.mockup-title {
-  height: 14px;
-  width: 55%;
+.mockup-slide-title {
+  font-weight: 700;
+}
+
+.mockup-slide-kind {
+  opacity: 0.8;
+  font-size: 11px;
+}
+
+.mockup-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
-  background: var(--surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(12, 16, 26, 0.55);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 160ms ease, background 160ms ease;
+  backdrop-filter: blur(6px);
 }
 
-.mockup-line {
+.mockup:hover .mockup-nav {
+  opacity: 0.95;
+}
+
+.mockup-nav-prev {
+  inset-inline-start: 10px;
+}
+
+.mockup-nav-next {
+  inset-inline-end: 10px;
+}
+
+.mockup-nav:hover {
+  background: rgba(12, 16, 26, 0.8);
+}
+
+.mockup-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.mockup-dots button {
+  width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--surface-2);
+  border: 0;
+  background: var(--border-strong);
+  cursor: pointer;
+  padding: 0;
+  transition: width 200ms ease, background 200ms ease;
 }
 
-.mockup-line.short {
-  width: 68%;
-}
-
-.mockup-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: auto;
-}
-
-.mockup-cards i {
-  height: 54px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-1);
-}
-
-.mockup-cards i:nth-child(2) {
-  border-color: rgba(74, 227, 181, 0.4);
+.mockup-dots button.is-active {
+  width: 22px;
+  background: var(--accent);
 }
 
 /* ---------- cards / grid ---------- */
@@ -2141,6 +2188,11 @@ body {
   --c1: #ffc46b;
   --c2: #ff9ac6;
 }
+.contact-card--eitaa {
+  --tone: #5aa9ff;
+  --c1: #5aa9ff;
+  --c2: #4ae3b5;
+}
 
 .contact-icon {
   display: inline-flex;
@@ -2209,12 +2261,15 @@ body {
 }
 
 .contact-alt-value {
-  margin-inline-start: auto;
+  flex: 1 1 auto;
+  min-width: 0;
   font-weight: 700;
   color: var(--tone);
   direction: ltr;
   unicode-bidi: isolate;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .contact-alt .copy-chip {
@@ -2372,6 +2427,18 @@ body {
   aspect-ratio: 16 / 10;
 }
 
+/* the grid stretches every card to the tallest one, so pin the link to the
+   bottom edge instead of leaving a dead band under the shorter cards */
+.work-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.work-card .case-foot {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
 @media (max-width: 640px) {
   .thumb-img img {
     aspect-ratio: 16 / 9;
@@ -2475,12 +2542,6 @@ body {
 }
 
 /* ---------- laser sweep around price cards ---------- */
-@property --laser-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 .price-card {
   --tone: 74, 227, 181;
   --tone-2: 110, 201, 255;
@@ -2519,22 +2580,15 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.price-card::after {
-  content: '';
+/* the ring is a clipped 2px frame; a big rotating gradient spins behind it */
+.price-card .laser {
   position: absolute;
-  inset: -2px;
-  border-radius: calc(var(--radius-lg) + 2px);
-  padding: 2px;
-  background: conic-gradient(
-    from var(--laser-angle),
-    transparent 0deg,
-    transparent 238deg,
-    rgba(var(--tone), 0.1) 274deg,
-    rgba(var(--tone), 0.62) 320deg,
-    var(--tone-core) 346deg,
-    rgba(var(--tone-2), 0.55) 354deg,
-    transparent 360deg
-  );
+  inset: 0;
+  border-radius: inherit;
+  padding: 2.5px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -2543,20 +2597,39 @@ body {
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  pointer-events: none;
-  z-index: 2;
-  filter: drop-shadow(0 0 5px rgba(var(--tone), 0.35));
-  animation: laser-sweep 5.6s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(var(--tone), 0.5));
+  transition: filter 320ms var(--ease-soft);
 }
 
-.price-card.is-featured::after {
-  animation-duration: 4.4s;
-  filter: drop-shadow(0 0 9px rgba(var(--tone), 0.6));
+.price-card .laser::before {
+  content: '';
+  position: absolute;
+  inset: -160%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 190deg,
+    rgba(var(--tone), 0.16) 238deg,
+    rgba(var(--tone), 0.92) 300deg,
+    var(--tone-core) 334deg,
+    rgba(var(--tone-2), 0.85) 348deg,
+    transparent 360deg
+  );
+  animation: laser-spin 4.8s linear infinite;
+  will-change: transform;
 }
 
-@keyframes laser-sweep {
+.price-card.is-featured .laser {
+  filter: drop-shadow(0 0 10px rgba(var(--tone), 0.7));
+}
+
+.price-card.is-featured .laser::before {
+  animation-duration: 4s;
+}
+
+@keyframes laser-spin {
   to {
-    --laser-angle: 360deg;
+    transform: rotate(1turn);
   }
 }
 
@@ -2765,33 +2838,61 @@ body {
     box-shadow 320ms var(--ease-soft);
 }
 
-.card.reveal.is-in:hover {
-  transform: translateY(-4px);
-}
-
-.price-card.reveal.is-in:hover {
-  transform: translateY(-5px);
-}
-
-/* the featured card needs its own hover so it is not outranked */
-.price-card.is-featured:hover {
-  border-color: rgba(var(--tone), 0.62);
-  box-shadow:
-    0 20px 50px rgba(var(--tone), 0.18),
-    0 0 30px rgba(var(--tone), 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
 .price-card::after {
   transition: filter 320ms var(--ease-soft);
 }
 
-.price-card:hover::after {
-  filter: drop-shadow(0 0 10px rgba(var(--tone), 0.7));
+/* pointer devices: lift and brighten on hover */
+@media (hover: hover) and (pointer: fine) {
+  .card.reveal.is-in:hover {
+    transform: translateY(-4px);
+  }
+
+  .price-card.reveal.is-in:hover {
+    transform: translateY(-5px);
+  }
+
+  /* the featured card needs its own hover so it is not outranked */
+  .price-card.is-featured:hover {
+    border-color: rgba(var(--tone), 0.62);
+    box-shadow:
+      0 20px 50px rgba(var(--tone), 0.18),
+      0 0 30px rgba(var(--tone), 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .price-card:hover .laser {
+    filter: drop-shadow(0 0 13px rgba(var(--tone), 0.85));
+  }
+
+  .price-card.is-featured:hover .laser {
+    filter: drop-shadow(0 0 18px rgba(var(--tone), 0.95));
+  }
 }
 
-.price-card.is-featured:hover::after {
-  filter: drop-shadow(0 0 14px rgba(var(--tone), 0.8));
+/* touch devices: no hover, so answer with a short press instead */
+@media (hover: none) {
+  .card:hover,
+  .price-card:hover,
+  .card.reveal.is-in:hover,
+  .price-card.reveal.is-in:hover,
+  .work-card:hover {
+    transform: none;
+  }
+
+  .card.reveal.is-in:active,
+  .price-card.reveal.is-in:active {
+    transform: scale(0.985);
+    transition-duration: 140ms;
+  }
+
+  .price-card:active {
+    border-color: rgba(var(--tone), 0.62);
+  }
+
+  .price-card:active .laser {
+    filter: drop-shadow(0 0 14px rgba(var(--tone), 0.8));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2808,7 +2909,8 @@ body {
     transform: none;
   }
 
-  .price-card::after {
-    animation: none;
+  /* keep the ring alive, just much slower, so it still reads as a laser */
+  .price-card .laser::before {
+    animation-duration: 14s;
   }
 }

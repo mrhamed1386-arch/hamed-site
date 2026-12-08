@@ -40,7 +40,7 @@ export function Footer() {
                 className="footer-box"
                 href={site.telegramUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="تلگرام"
               >
                 <TelegramIcon size={18} />
@@ -50,7 +50,7 @@ export function Footer() {
                 className="footer-box"
                 href={site.whatsappUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="واتساپ"
               >
                 <WhatsAppIcon size={18} />

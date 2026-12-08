@@ -17,9 +17,11 @@ export const site = {
   email: 'mr.hamed1386@gmail.com',
   emailUrl: 'mailto:mr.hamed1386@gmail.com',
   emailQr: '/images/email-qr.png',
+  eitaaUrl: 'https://eitaa.com',
+  eitaaWebUrl: 'https://web.eitaa.com',
   capacity: 2,
   responseTime: 'کمتر از ۲ ساعت',
-  supportDays: 30,
+  supportDays: 180,
 };
 
 export const nav = [
@@ -168,7 +170,7 @@ export const processSteps = [
   },
   {
     title: 'تحویل و آموزش',
-    what: 'روی دامنه خودت منتشر می‌کنم، استفاده رو یادت می‌دم و ۳۰ روز پشتیبانتم.',
+    what: 'روی دامنه خودت منتشر می‌کنم، استفاده رو یادت می‌دم و ۶ ماه پشتیبانی (قابل تمدید) داری.',
     you: 'تحویل رو تأیید می‌کنی و یاد می‌گیری چطور کار کنی.',
     time: '۲ روز',
   },
@@ -194,7 +196,7 @@ export const tiers: Tier[] = [
     priceNote: 'تومان، شروع از',
     bestFor: 'معرفی کسب‌وکار',
     delivery: 'حدود ۲ هفته',
-    support: '۱۴ روز',
+    support: '۶ ماه (قابل تمدید)',
     rows: [
       { label: 'صفحه‌ها', value: 'تا ۵ صفحه', included: true },
       { label: 'فرم تماس', value: 'دارد', included: true },
@@ -212,7 +214,7 @@ export const tiers: Tier[] = [
     priceNote: 'تومان، شروع از',
     bestFor: 'فروش و مدیریت سفارش',
     delivery: '۴ تا ۶ هفته',
-    support: '۳۰ روز',
+    support: '۶ ماه (قابل تمدید)',
     featured: true,
     rows: [
       { label: 'صفحه‌ها', value: 'تا ۱۰ صفحه', included: true },
@@ -230,8 +232,8 @@ export const tiers: Tier[] = [
     price: 'برآورد اختصاصی',
     priceNote: 'بر اساس محدوده',
     bestFor: 'اپ موبایل، ربات، سیستم اختصاصی',
-    delivery: 'بر اساس محدوده',
-    support: '۳۰ روز + قرارداد نگهداری',
+    delivery: '۶ تا ۱۲ هفته',
+    support: '۶ ماه (قابل تمدید)',
     rows: [
       { label: 'صفحه‌ها', value: 'بر اساس محدوده', included: true },
       { label: 'فرم تماس', value: 'دارد', included: true },
@@ -251,7 +253,7 @@ export const faqs = [
   },
   {
     q: 'چقدر طول می‌کشه؟',
-    a: 'سایت معرفی حدود ۲ هفته، فروشگاه ۴ تا ۶ هفته، اپلیکیشن ۶ تا ۱۰ هفته. زمان دقیق رو در همون پیشنهاد می‌نویسم.',
+    a: 'سایت معرفی حدود ۲ هفته، فروشگاه ۴ تا ۶ هفته، اپلیکیشن ۶ تا ۱۰ هفته، ربات ۲ تا ۴ هفته. زمان دقیق رو در همون پیشنهاد می‌نویسم.',
   },
   {
     q: 'متن و عکس ندارم، چی کار کنم؟',
@@ -267,7 +269,7 @@ export const faqs = [
   },
   {
     q: 'بعد از تحویل مشکلی پیش بیاد؟',
-    a: 'بین ۱۴ تا ۳۰ روز پشتیبانی رایگان داری برای اشکال‌های کار خودم. بعدش هم اگه خواستی، قرارداد نگهداری ماهانه می‌بندیم.',
+    a: '۶ ماه پشتیبانی (قابل تمدید) داری برای اشکال‌های کار خودم. بعدش هم اگه خواستی، قرارداد نگهداری ماهانه می‌بندیم.',
   },
 ];
 

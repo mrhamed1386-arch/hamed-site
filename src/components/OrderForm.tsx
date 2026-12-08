@@ -84,6 +84,13 @@ export function OrderForm() {
     if (Object.keys(e).length > 0) return;
     clearDraft();
     setDone(true);
+    // ارسال خودکار پیام به تلگرام (ترجیح کاربر): پنجره تلگرام با متن از پیش نوشته باز می‌شود.
+    const msg = buildMessage(draft);
+    try {
+      window.open(telegramUrl(msg), '_blank', 'noopener,noreferrer');
+    } catch {
+      /* اگر مرورگر پنجره را بلاک کرد، دکمهٔ دستی در صفحهٔ موفقیت موجود است */
+    }
   };
 
   if (done) {
@@ -96,8 +103,8 @@ export function OrderForm() {
             </span>
             <h2 className="section-title">پیامت آماده است</h2>
             <p className="secondary">
-              حالا یکی از دو مسیر را انتخاب کن. پیام از پیش نوشته شده و فقط باید ارسال را تأیید کنی.
-              اگر ترجیح می‌دهی جای دیگری بفرستی، متن را کپی کن.
+              تلگرام با پیام از پیش نوشته باز شد؛ فقط «ارسال» را تأیید کن. اگر پنجره باز نشد یا ترجیح
+              می‌دهی جای دیگری بفرستی، از دکمه‌های زیر استفاده کن یا متن را کپی کن.
             </p>
 
             <pre className="msg" aria-label="متن آماده سفارش">
@@ -109,7 +116,7 @@ export function OrderForm() {
                 className="btn btn-primary"
                 href={telegramUrl(message)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
                 ارسال در تلگرام
               </a>
@@ -117,7 +124,7 @@ export function OrderForm() {
                 className="btn btn-secondary"
                 href={whatsappUrl(message)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
                 ارسال در واتساپ
               </a>
@@ -276,6 +283,36 @@ export function OrderForm() {
                     autoComplete="name"
                   />
                   {errors.name && <span className="err">{errors.name}</span>}
+                </label>
+
+                <label className={`field${errors.phone ? ' has-error' : ''}`} htmlFor="phone">
+                  <span>شماره تلفن</span>
+                  <input
+                    id="phone"
+                    className="input"
+                    dir="ltr"
+                    inputMode="tel"
+                    maxLength={20}
+                    value={draft.phone}
+                    onChange={(e) => set('phone', e.target.value)}
+                    autoComplete="tel"
+                    placeholder="0912 000 0000"
+                  />
+                  {errors.phone && <span className="err">{errors.phone}</span>}
+                </label>
+
+                <label className={`field${errors.telegramId ? ' has-error' : ''}`} htmlFor="telegramId">
+                  <span>آیدی تلگرام</span>
+                  <input
+                    id="telegramId"
+                    className="input"
+                    dir="ltr"
+                    maxLength={40}
+                    value={draft.telegramId}
+                    onChange={(e) => set('telegramId', e.target.value)}
+                    placeholder="@username"
+                  />
+                  {errors.telegramId && <span className="err">{errors.telegramId}</span>}
                 </label>
 
                 <div className="field">

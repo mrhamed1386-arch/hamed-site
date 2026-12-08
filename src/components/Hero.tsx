@@ -1,7 +1,23 @@
-import { site } from '../content';
+import { useState, useRef } from 'react';
+import { caseStudies, site } from '../content';
 import { Check } from './Icons';
 
 export function Hero() {
+  const demos = caseStudies.slice(0, 3);
+  const [slide, setSlide] = useState(0);
+  const startX = useRef<number | null>(null);
+  const go = (delta: number) =>
+    setSlide((v) => (v + delta + demos.length) % demos.length);
+  const onDown = (e: React.PointerEvent) => {
+    startX.current = e.clientX;
+  };
+  const onUp = (e: React.PointerEvent) => {
+    if (startX.current === null) return;
+    const dx = e.clientX - startX.current;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    startX.current = null;
+  };
+
   return (
     <section className="hero" id="hero">
       <div className="shell hero-inner">
@@ -41,33 +57,68 @@ export function Hero() {
           </li>
           <li>
             <Check />
-            {site.supportDays.toLocaleString('fa-IR')} روز پشتیبانی رایگان
+            ۶ ماه پشتیبانی (قابل تمدید)
           </li>
         </ul>
 
-        <div className="mockup" aria-hidden="true">
+        <div className="mockup" dir="ltr" role="region" aria-roledescription="carousel" aria-label="نمونه‌کارهای زنده">
           <div className="mockup-bar">
             <span />
             <span />
             <span />
           </div>
-          <div className="mockup-body">
-            <div className="mockup-side">
-              <i />
-              <i />
-              <i />
-              <i />
+          <div
+            className="mockup-viewport"
+            onPointerDown={onDown}
+            onPointerUp={onUp}
+            onPointerCancel={() => (startX.current = null)}
+            onPointerLeave={() => (startX.current = null)}
+          >
+            <div className="mockup-track" dir="ltr" style={{ transform: `translateX(-${slide * 100}%)` }}>
+              {demos.map((d) => (
+                <figure className="mockup-slide" key={d.title}>
+                  <img
+                    src={d.image}
+                    alt={d.title}
+                    loading="eager"
+                    draggable={false}
+                  />
+                  <figcaption>
+                    <span className="mockup-slide-title">{d.title}</span>
+                    <span className="mockup-slide-kind">{d.kind}</span>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
-            <div className="mockup-main">
-              <div className="mockup-title" />
-              <div className="mockup-line" />
-              <div className="mockup-line short" />
-              <div className="mockup-cards">
-                <i />
-                <i />
-                <i />
-              </div>
-            </div>
+            <button
+              type="button"
+              className="mockup-nav mockup-nav-prev"
+              onClick={() => go(-1)}
+              aria-label="نمونه قبلی"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="mockup-nav mockup-nav-next"
+              onClick={() => go(1)}
+              aria-label="نمونه بعدی"
+            >
+              ›
+            </button>
+          </div>
+          <div className="mockup-dots" role="tablist" aria-label="انتخاب نمونه">
+            {demos.map((d, idx) => (
+              <button
+                key={d.title}
+                type="button"
+                role="tab"
+                aria-selected={idx === slide}
+                aria-label={d.title}
+                className={idx === slide ? 'is-active' : ''}
+                onClick={() => setSlide(idx)}
+              />
+            ))}
           </div>
         </div>
       </div>

@@ -1,5 +1,48 @@
+// کارگر (Worker) سایت: فایل‌های استاتیک را با هدرهای امنیتی برمی‌گرداند.
+// هیچ منطق سمت سروری (داده، لاگین، پرداخت) اینجا نیست؛ فقط فایل‌های آمادهٔ dist سرو می‌شوند.
+
+const SECURITY_HEADERS = {
+  // Content-Security-Policy: فقط منابع همین دامنه + inline (برای دموها لازم است).
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  // جلوگیری از MIME-sniffing
+  'X-Content-Type-Options': 'nosniff',
+  // جلوگیری از قرارگیری در iframe (Clickjacking)
+  'X-Frame-Options': 'DENY',
+  // کنترل اطلاعات referrer
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // غیرفعال کردن قابلیت‌های حساس مرورگر
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  // اجبار HTTPS
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  // ایزوله‌سازی پنجره‌ها
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+
+function applySecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(name, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request, env) {
-    return env.ASSETS.fetch(request);
+    try {
+      const response = await env.ASSETS.fetch(request);
+      return applySecurityHeaders(response);
+    } catch (err) {
+      // هیچ جزئیات داخلی را به کاربر نشان نده.
+      return new Response('Not Found', {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS },
+      });
+    }
   },
 };
