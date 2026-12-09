@@ -1,6 +1,13 @@
 import { site } from '../content';
 
-export type Channel = 'تلگرام' | 'واتساپ' | 'ایمیل';
+export type Channel = 'تلگرام' | 'واتساپ' | 'ایمیل' | 'تماس تلفنی' | 'ایتا';
+
+// راه‌های تماسی که مقدارشان یک شمارهٔ تلفن است.
+const PHONE_CHANNELS: Channel[] = ['واتساپ', 'تماس تلفنی', 'ایتا'];
+
+export function isPhoneChannel(channel: Channel): boolean {
+  return PHONE_CHANNELS.includes(channel);
+}
 
 export type Draft = {
   type: string;
@@ -146,7 +153,7 @@ export function validateStep(step: number, d: Draft): Errors {
       const ok =
         d.channel === 'ایمیل'
           ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)
-          : d.channel === 'واتساپ'
+          : isPhoneChannel(d.channel)
             ? /^[+]?[0-9]{10,14}$/.test(normalizePhone(c))
             : /^@?[a-zA-Z0-9_]{4,32}$/.test(c);
       if (!ok) e.contact = 'این آیدی یا شماره معتبر به نظر نمی‌رسد؛ دوباره چک کن.';
@@ -180,7 +187,7 @@ export function buildMessage(d: Draft): string {
     `• نام: ${clean(d.name, 40)}`,
     `• شماره تلفن: ${formatPhone(d.phone)}`,
     `• آیدی تلگرام: ${clean(d.telegramId, 60)}`,
-    `• تماس: ${d.channel === 'واتساپ' ? formatPhone(d.contact) : clean(d.contact, 120)} (${clean(d.channel, 20)})`,
+    `• تماس: ${isPhoneChannel(d.channel) ? formatPhone(d.contact) : clean(d.contact, 120)} (${clean(d.channel, 20)})`,
   ];
   if (d.preferredTime) lines.push(`• زمان مناسب تماس: ${clean(d.preferredTime, 40)}`);
   lines.push('', '(این پیام از فرم سایت ساخته شده)');

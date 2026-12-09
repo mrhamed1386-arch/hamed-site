@@ -3,7 +3,9 @@ import { internal } from './_generated/api';
 import { v } from 'convex/values';
 
 // راه‌های تماس مجاز؛ هر چیز دیگری به مقدار پیش‌فرض تبدیل می‌شود.
-const CHANNELS = ['تلگرام', 'واتساپ', 'ایمیل'];
+const CHANNELS = ['تلگرام', 'واتساپ', 'ایمیل', 'تماس تلفنی', 'ایتا'];
+// راه‌های تماسی که مقدار تماسشان یک شمارهٔ تلفن است.
+const PHONE_CHANNELS = ['واتساپ', 'تماس تلفنی', 'ایتا'];
 // سقف تعداد درخواست یک شماره در ۲۴ ساعت؛ جلوی پر شدن جدول با یک شماره را می‌گیرد.
 const MAX_PER_DAY = 5;
 // فاصله ضدتکرار: درخواست یکسان از یک شماره در این مدت دوباره ذخیره نمی‌شود.
@@ -75,6 +77,7 @@ export const create = mutation({
 
     // فقط مقادیر مجاز برای راه تماس ذخیره شود.
     if (!CHANNELS.includes(order.channel)) order.channel = 'تلگرام';
+    if (PHONE_CHANNELS.includes(order.channel)) order.contact = normalizePhone(order.contact);
     if (!order.type) throw new Error('نوع پروژه مشخص نیست.');
 
     if (order.name.length < 2) throw new Error('نام خیلی کوتاه است.');

@@ -1,6 +1,6 @@
 import { ConvexHttpClient } from 'convex/browser';
 import type { FunctionReference } from 'convex/server';
-import { normalizePhone, type Draft } from './order';
+import { isPhoneChannel, normalizePhone, type Draft } from './order';
 
 // آدرس پایگاه‌داده هنگام ساخت سایت خوانده می‌شود (متغیر VITE_CONVEX_URL).
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
@@ -34,7 +34,7 @@ export async function saveOrder(draft: Draft): Promise<SaveResult> {
       phone: normalizePhone(draft.phone),
       telegramId: draft.telegramId,
       channel: draft.channel,
-      contact: draft.channel === 'واتساپ' ? normalizePhone(draft.contact) : draft.contact,
+      contact: isPhoneChannel(draft.channel) ? normalizePhone(draft.contact) : draft.contact,
       preferredTime: draft.preferredTime,
       like: draft.like,
     });

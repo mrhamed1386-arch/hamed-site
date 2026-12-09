@@ -365,6 +365,6 @@ export const timelineOptions = ['هرچه زودتر', '۱ تا ۲ ماه', '۳ 
 
 export const readinessOptions = ['آماده شروع هستم', 'فقط برآورد قیمت می‌خواهم'];
 
-export const contactChannels = ['تلگرام', 'واتساپ', 'ایمیل'] as const;
+export const contactChannels = ['تلگرام', 'واتساپ', 'ایمیل', 'تماس تلفنی', 'ایتا'] as const;
 
 export const preferredTimes = ['صبح', 'بعدازظهر', 'شب', 'فرقی نمی‌کند'];

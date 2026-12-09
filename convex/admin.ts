@@ -336,6 +336,55 @@ export const list = query({
   },
 });
 
+// ---------- نظرها ----------
+// فقط با توکن معتبر. ایمیل و شماره فقط برای صاحب سایت برمی‌گردد.
+const REVIEW_STATUSES = ['pending', 'published', 'hidden'] as const;
+
+export const listReviews = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const rows = await ctx.db.query('reviews').withIndex('by_created').order('desc').take(300);
+    return rows.map((row) => ({
+      id: row._id as string,
+      name: row.name,
+      email: row.email,
+      phone: row.phone,
+      rating: row.rating,
+      text: row.text,
+      status: row.status ?? 'pending',
+      createdAt: row.createdAt,
+    }));
+  },
+});
+
+// تأیید، پنهان کردن یا برگرداندن نظر به حالت انتظار.
+export const setReviewStatus = mutation({
+  args: { token: v.string(), id: v.id('reviews'), status: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    if (!(REVIEW_STATUSES as readonly string[]).includes(args.status)) {
+      return { ok: false as const, message: 'وضعیت نظر نامعتبر است.' };
+    }
+    const row = await ctx.db.get(args.id);
+    if (!row) return { ok: false as const, message: 'این نظر پیدا نشد.' };
+    await ctx.db.patch(row._id, { status: args.status });
+    return { ok: true as const };
+  },
+});
+
+// حذف کامل یک نظر.
+export const deleteReview = mutation({
+  args: { token: v.string(), id: v.id('reviews') },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const row = await ctx.db.get(args.id);
+    if (!row) return { ok: false as const, message: 'این نظر پیدا نشد.' };
+    await ctx.db.delete(row._id);
+    return { ok: true as const };
+  },
+});
+
 // ---------- تغییر وضعیت ----------
 export const setStatus = mutation({
   args: { token: v.string(), id: v.id('orders'), status: v.string() },

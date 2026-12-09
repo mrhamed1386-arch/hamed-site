@@ -14,6 +14,7 @@ import {
   clearDraft,
   emptyDraft,
   formatPhone,
+  isPhoneChannel,
   keepPhoneChars,
   loadDraft,
   saveDraft,
@@ -26,6 +27,10 @@ import {
 } from '../lib/order';
 import { databaseReady, saveOrder, type SaveResult } from '../lib/orders';
 import { Check } from './Icons';
+
+// متن آمادهٔ جواب که بعد از ثبت سفارش به مشتری نشان داده می‌شود.
+const CONFIRM_TEXT =
+  'سفارش شما ثبت شد و به دست من رسید. در اولین فرصت آن را می‌بینم. اگر تأیید شد، از راه تماسی که انتخاب کرده‌اید با شما تماس گرفته می‌شود.';
 
 function Option({
   active,
@@ -107,16 +112,10 @@ export function OrderForm() {
     }
     clearDraft();
     setDone(true);
-    // ارسال خودکار پیام به تلگرام (ترجیح کاربر): پنجره تلگرام با متن از پیش نوشته باز می‌شود.
-    const msg = buildMessage(draft);
-    try {
-      window.open(telegramUrl(msg), '_blank', 'noopener,noreferrer');
-    } catch {
-      /* اگر مرورگر پنجره را بلاک کرد، دکمهٔ دستی در صفحهٔ موفقیت موجود است */
-    }
   };
 
   if (done) {
+    const delivered = saved === 'saved' || saved === 'duplicate';
     return (
       <section className="section" id="order">
         <div className="shell">
@@ -124,63 +123,65 @@ export function OrderForm() {
             <span className="check" aria-hidden="true">
               <Check size={26} />
             </span>
-            <h2 className="section-title">پیامت آماده است</h2>
+            <h2 className="section-title">
+              {delivered ? 'سفارش تو ثبت شد' : 'ثبت خودکار انجام نشد'}
+            </h2>
             <p className="secondary">
-              تلگرام با پیام از پیش نوشته باز شد؛ فقط «ارسال» را تأیید کن. اگر پنجره باز نشد یا ترجیح
-              می‌دهی جای دیگری بفرستی، از دکمه‌های زیر استفاده کن یا متن را کپی کن.
+              {delivered
+                ? 'لازم نیست دوباره پیامی بفرستی؛ درخواستت همین حالا به دست من رسید.'
+                : 'به پایگاه‌داده وصل نشدم. با یکی از دکمه‌های زیر پیام را بفرست تا از دست نرود.'}
             </p>
 
-            <pre className="msg" aria-label="متن آماده سفارش">
-              {message}
-            </pre>
-
-            <div className="success-actions">
-              <a
-                className="btn btn-primary"
-                href={telegramUrl(message)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ارسال در تلگرام
-              </a>
-              <a
-                className="btn btn-secondary"
-                href={whatsappUrl(message)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ارسال در واتساپ
-              </a>
-              <button type="button" className="btn btn-secondary" onClick={copy}>
-                کپی متن سفارش
-              </button>
+            <div className="done-step">
+              <p className="done-step-title">۱. پیش‌نوشته‌ای که برای من فرستاده شد</p>
+              <pre className="msg" aria-label="متن سفارش ارسال‌شده">
+                {message}
+              </pre>
             </div>
+
+            <div className="done-step">
+              <p className="done-step-title">۲. جواب من</p>
+              <p className="done-reply">{CONFIRM_TEXT}</p>
+            </div>
+
+            {delivered ? (
+              <p className="muted" style={{ fontSize: 13 }}>
+                جواب اولیه {site.responseTime} در ساعات کاری. اگر تأیید شد، از راه تماسی که
+                انتخاب کردی با تو تماس می‌گیرم.
+              </p>
+            ) : (
+              <div className="success-actions">
+                <a
+                  className="btn btn-primary"
+                  href={telegramUrl(message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ارسال در تلگرام
+                </a>
+                <a
+                  className="btn btn-secondary"
+                  href={whatsappUrl(message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ارسال در واتساپ
+                </a>
+                <button type="button" className="btn btn-secondary" onClick={copy}>
+                  کپی متن سفارش
+                </button>
+              </div>
+            )}
 
             <p className="copy-note" role="status">
               {copied}
             </p>
 
-            {saved === 'saved' && (
-              <p className="muted" style={{ fontSize: 13 }}>
-                درخواستت در سرور ثبت شد؛ اگر پیام را نفرستی هم، از دست نمی‌رود.
-              </p>
-            )}
             {saved === 'duplicate' && (
               <p className="muted" style={{ fontSize: 13 }}>
                 همین درخواست چند لحظه پیش ثبت شده بود؛ دوباره ذخیره نشد.
               </p>
             )}
-            {(saved === 'failed' || saved === 'off') && (
-              <p className="muted" style={{ fontSize: 13 }}>
-                ثبت خودکار درخواست در سرور انجام نشد. لطفاً پیام را با یکی از دکمه‌های بالا
-                بفرست تا دیده شود.
-              </p>
-            )}
-
-            <p className="muted" style={{ fontSize: 13 }}>
-              جواب اولیه {site.responseTime} در ساعات کاری. اگر تا فردا خبری نبود، یک پیام یادآوری
-              بفرست — ممکن است پیام گم شده باشد.
-            </p>
 
             <button
               type="button"
@@ -398,28 +399,34 @@ export function OrderForm() {
                   <span>
                     {draft.channel === 'ایمیل'
                       ? 'ایمیل'
-                      : draft.channel === 'واتساپ'
-                        ? 'شماره واتساپ'
-                        : 'آیدی تلگرام'}
+                      : draft.channel === 'تلگرام'
+                        ? 'آیدی تلگرام'
+                        : draft.channel === 'واتساپ'
+                          ? 'شماره واتساپ'
+                          : draft.channel === 'ایتا'
+                            ? 'شماره ایتا'
+                            : 'شماره تماس'}
                   </span>
                   <input
                     id="contactInfo"
                     className="input"
                     dir="ltr"
-                    inputMode={draft.channel === 'واتساپ' ? 'tel' : 'text'}
+                    inputMode={isPhoneChannel(draft.channel) ? 'tel' : 'text'}
                     value={draft.contact}
                     onChange={(e) =>
                       set(
                         'contact',
-                        draft.channel === 'واتساپ' ? keepPhoneChars(e.target.value) : e.target.value,
+                        isPhoneChannel(draft.channel)
+                          ? keepPhoneChars(e.target.value)
+                          : e.target.value,
                       )
                     }
                     placeholder={
                       draft.channel === 'ایمیل'
                         ? 'name@example.com'
-                        : draft.channel === 'واتساپ'
-                          ? '0912 000 0000'
-                          : '@username'
+                        : draft.channel === 'تلگرام'
+                          ? '@username'
+                          : '0912 000 0000'
                     }
                   />
                   {errors.contact && <span className="err">{errors.contact}</span>}
@@ -470,15 +477,15 @@ export function OrderForm() {
             <ol className="aside-list">
               <li>
                 <span className="n">۱</span>
-                <span>پیام آماده می‌شود و در تلگرام یا واتساپ ارسالش می‌کنی.</span>
+                <span>درخواستت همین‌جا ثبت می‌شود و به دست من می‌رسد؛ لازم نیست جایی دیگر بفرستی.</span>
               </li>
               <li>
                 <span className="n">۲</span>
-                <span>در {site.responseTime} جواب اولیه می‌گیری — با چند سؤال کوتاه.</span>
+                <span>در {site.responseTime} سفارشت را می‌بینم و بررسی می‌کنم.</span>
               </li>
               <li>
                 <span className="n">۳</span>
-                <span>اگر ادامه دادیم، یک تماس ۳۰ دقیقه‌ای و بعد پیشنهاد مکتوب.</span>
+                <span>اگر تأیید شد، از راه تماسی که انتخاب کردی با تو تماس می‌گیرم.</span>
               </li>
             </ol>
             <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>

@@ -4,11 +4,15 @@ import {
   changePassword,
   fetchStatus,
   loadOrders,
+  loadReviews,
   loginAdmin,
   logoutAdmin,
+  removeReview,
   setupAdmin,
+  updateReviewStatus,
   updateStatus,
   type AdminOrder,
+  type AdminReview,
 } from '../lib/admin';
 import './admin.css';
 
@@ -117,6 +121,8 @@ export function AdminApp() {
   const [phase, setPhase] = useState<Phase>('boot');
   const [token, setToken] = useState('');
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [reviews, setReviews] = useState<AdminReview[]>([]);
+  const [tab, setTab] = useState<'orders' | 'reviews'>('orders');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState('');
@@ -143,6 +149,12 @@ export function AdminApp() {
           setToken(stored);
           setOrders(rows);
           setPhase('panel');
+          try {
+            const revs = await loadReviews(stored);
+            if (alive) setReviews(revs);
+          } catch {
+            /* فهرست نظرها بعداً با دکمهٔ به‌روزرسانی می‌آید */
+          }
           return;
         } catch {
           sessionStorage.removeItem(TOKEN_KEY);
@@ -169,12 +181,17 @@ export function AdminApp() {
       const rows = await loadOrders(nextToken);
       setOrders(rows);
       setMessage('');
+      try {
+        setReviews(await loadReviews(nextToken));
+      } catch {
+        /* سفارش‌ها آمدند؛ نظرها را بار بعد می‌گیریم */
+      }
     } catch {
       setMessage('خواندن سفارش‌ها ممکن نشد. یک بار دیگر امتحان کن.');
     }
   }, [token]);
 
-  const enter = (newToken: string, rows: AdminOrder[]) => {
+  const enter = async (newToken: string, rows: AdminOrder[]) => {
     sessionStorage.setItem(TOKEN_KEY, newToken);
     setToken(newToken);
     setOrders(rows);
@@ -182,6 +199,11 @@ export function AdminApp() {
     setPassword('');
     setConfirm('');
     setMessage('');
+    try {
+      setReviews(await loadReviews(newToken));
+    } catch {
+      /* بعداً با دکمهٔ به‌روزرسانی */
+    }
   };
 
   const submit = async () => {
@@ -207,7 +229,7 @@ export function AdminApp() {
           return;
         }
         const rows = await loadOrders(result.token);
-        enter(result.token, rows);
+        await enter(result.token, rows);
       } catch {
         setMessage('انجام نشد. یک بار دیگر امتحان کن.');
       } finally {
@@ -224,7 +246,7 @@ export function AdminApp() {
         return;
       }
       const rows = await loadOrders(result.token);
-      enter(result.token, rows);
+      await enter(result.token, rows);
     } catch {
       setMessage('ورود ممکن نشد. یک بار دیگر امتحان کن.');
     } finally {
@@ -254,6 +276,36 @@ export function AdminApp() {
     }
   };
 
+  const changeReview = async (review: AdminReview, status: string) => {
+    setReviews((prev) => prev.map((row) => (row.id === review.id ? { ...row, status } : row)));
+    try {
+      const result = await updateReviewStatus(token, review.id, status);
+      if (!result.ok) {
+        setMessage(result.message ?? 'وضعیت نظر عوض نشد.');
+        await refresh();
+      }
+    } catch {
+      setMessage('وضعیت نظر عوض نشد. یک بار دیگر امتحان کن.');
+      await refresh();
+    }
+  };
+
+  const dropReview = async (review: AdminReview) => {
+    if (!window.confirm(`نظر «${review.name}» کامل حذف شود؟`)) return;
+    try {
+      const result = await removeReview(token, review.id);
+      if (!result.ok) {
+        setMessage(result.message ?? 'نظر حذف نشد.');
+        await refresh();
+        return;
+      }
+      setReviews((prev) => prev.filter((row) => row.id !== review.id));
+      setMessage('نظر حذف شد.');
+    } catch {
+      setMessage('نظر حذف نشد. یک بار دیگر امتحان کن.');
+    }
+  };
+
   const copyPhone = async (phone: string) => {
     try {
       await navigator.clipboard.writeText(phone);
@@ -277,6 +329,19 @@ export function AdminApp() {
     }
     return base;
   }, [orders]);
+
+  const reviewCounts = useMemo(() => {
+    const base: Record<string, number> = {
+      all: reviews.length,
+      pending: 0,
+      published: 0,
+      hidden: 0,
+    };
+    for (const row of reviews) {
+      if (row.status in base) base[row.status] += 1;
+    }
+    return base;
+  }, [reviews]);
 
   const visible = useMemo(() => {
     const q = search.trim();
@@ -436,6 +501,34 @@ export function AdminApp() {
           </div>
         </header>
 
+        <div className="adm-tabs" role="tablist" aria-label="بخش پنل">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'orders'}
+            className={`adm-tab${tab === 'orders' ? ' is-active' : ''}`}
+            onClick={() => setTab('orders')}
+          >
+            سفارش‌ها
+            <span>{faNum(orders.length)}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'reviews'}
+            className={`adm-tab${tab === 'reviews' ? ' is-active' : ''}`}
+            onClick={() => setTab('reviews')}
+          >
+            نظرها
+            <span>{faNum(reviews.length)}</span>
+            {reviewCounts.pending > 0 && (
+              <i className="adm-tab-dot">{faNum(reviewCounts.pending)} منتظر تأیید</i>
+            )}
+          </button>
+        </div>
+
+        {tab === 'orders' && (
+          <>
         <div className="adm-stats">
           {FILTERS.map((item) => (
             <div className="adm-stat" key={item.key}>
@@ -593,6 +686,122 @@ export function AdminApp() {
               </li>
             ))}
           </ul>
+        )}
+          </>
+        )}
+
+        {tab === 'reviews' && (
+          <>
+            <div className="adm-stats">
+              <div className="adm-stat">
+                <span>همه</span>
+                <b>{faNum(reviewCounts.all)}</b>
+              </div>
+              <div className="adm-stat">
+                <span>منتظر تأیید</span>
+                <b>{faNum(reviewCounts.pending)}</b>
+              </div>
+              <div className="adm-stat">
+                <span>نمایش داده می‌شود</span>
+                <b>{faNum(reviewCounts.published)}</b>
+              </div>
+              <div className="adm-stat">
+                <span>پنهان</span>
+                <b>{faNum(reviewCounts.hidden)}</b>
+              </div>
+            </div>
+
+            <p className="adm-note">
+              نظر تازه تا وقتی اینجا «تأیید و نمایش» را نزنی در سایت دیده نمی‌شود. ایمیل و شماره
+              فقط همین‌جا برای تو نمایش داده می‌شود.
+            </p>
+
+            {reviews.length === 0 ? (
+              <p className="adm-empty">هنوز نظری ثبت نشده است.</p>
+            ) : (
+              <ul className="adm-list">
+                {reviews.map((review) => (
+                  <li
+                    className={`adm-order is-${
+                      review.status === 'published'
+                        ? 'done'
+                        : review.status === 'hidden'
+                          ? 'ignored'
+                          : 'new'
+                    }`}
+                    key={review.id}
+                  >
+                    <div className="adm-order-head">
+                      <div className="adm-who">
+                        <b>{review.name}</b>
+                        <span
+                          className={`adm-badge is-${
+                            review.status === 'published'
+                              ? 'done'
+                              : review.status === 'hidden'
+                                ? 'ignored'
+                                : 'new'
+                          }`}
+                        >
+                          {review.status === 'published'
+                            ? 'نمایش داده می‌شود'
+                            : review.status === 'hidden'
+                              ? 'پنهان'
+                              : 'منتظر تأیید'}
+                        </span>
+                        <span className="adm-review-stars" aria-label={`${faNum(review.rating)} از ۵`}>
+                          {'★'.repeat(review.rating)}
+                          {'☆'.repeat(Math.max(0, 5 - review.rating))}
+                        </span>
+                      </div>
+                      <span className="adm-date">{faDate(review.createdAt)}</span>
+                    </div>
+
+                    <p className="adm-idea">{review.text}</p>
+
+                    <div className="adm-contact">
+                      <a className="adm-contact-item" dir="ltr" href={`mailto:${review.email}`}>
+                        {review.email}
+                      </a>
+                      <a
+                        className="adm-contact-item"
+                        dir="ltr"
+                        href={`tel:${review.phone.replace(/[^\d+]/g, '')}`}
+                      >
+                        {review.phone}
+                      </a>
+                    </div>
+
+                    <div className="adm-order-actions">
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-tiny"
+                        onClick={() => void changeReview(review, 'published')}
+                        disabled={review.status === 'published'}
+                      >
+                        تأیید و نمایش
+                      </button>
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-tiny"
+                        onClick={() => void changeReview(review, 'hidden')}
+                        disabled={review.status === 'hidden'}
+                      >
+                        پنهان کن
+                      </button>
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-tiny adm-btn-danger"
+                        onClick={() => void dropReview(review)}
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
 
         <p className="adm-foot">فقط ۳۰۰ سفارش آخر نمایش داده می‌شود. برای آرشیو، اکسل بگیر.</p>

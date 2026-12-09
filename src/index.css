@@ -3740,3 +3740,42 @@ main {
     font-size: 30px;
   }
 }
+
+/* ---------- پیام کارت تماس تلفنی ---------- */
+.contact-card--phone {
+  --tone: #9f8bff;
+  --c1: #9f8bff;
+  --c2: #6ec9ff;
+}
+
+:root[data-theme='light'] .contact-card--phone {
+  --tone: #5a45d6;
+}
+
+/* ---------- دو مرحلهٔ صفحهٔ موفقیت سفارش ---------- */
+.done-step {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.done-step-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.done-step .msg {
+  margin: 0;
+}
+
+.done-reply {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 2;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}

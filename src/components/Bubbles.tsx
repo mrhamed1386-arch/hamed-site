@@ -25,15 +25,15 @@ const items: {
   to: [number, number];
   rot: [number, number];
 }[] = [
-  { icon: 'laptop', color: '#7d9fc4', left: '4%', top: '13%', size: 34, delay: 0, duration: 21, from: [-46, 34], to: [64, -38], rot: [-14, 10] },
-  { icon: 'wifi', color: '#6fa9a1', left: '15%', top: '9%', size: 24, delay: 3.6, duration: 18, from: [30, -40], to: [-52, 30], rot: [12, -9] },
-  { icon: 'code', color: '#9a90c0', left: '26%', top: '14%', size: 28, delay: 1.8, duration: 24, from: [-38, -34], to: [46, 44], rot: [-10, 14] },
-  { icon: 'cursor', color: '#c6a274', left: '38%', top: '8%', size: 21, delay: 6.2, duration: 19, from: [44, 22], to: [-30, -46], rot: [16, -8] },
-  { icon: 'cart', color: '#bd8a96', left: '49%', top: '15%', size: 26, delay: 2.7, duration: 22, from: [-30, 46], to: [52, -30], rot: [-12, 12] },
-  { icon: 'cloud', color: '#74a7b5', left: '60%', top: '9%', size: 23, delay: 5.1, duration: 20, from: [38, -36], to: [-44, 34], rot: [14, -11] },
-  { icon: 'gamepad', color: '#8f9bc7', left: '71%', top: '14%', size: 30, delay: 1.1, duration: 25, from: [-42, -30], to: [40, 48], rot: [-8, 13] },
-  { icon: 'phone', color: '#7fa8a3', left: '82%', top: '8%', size: 24, delay: 4.4, duration: 19.5, from: [28, 34], to: [-38, -32], rot: [11, -13] },
-  { icon: 'code', color: '#a58fae', left: '92%', top: '13%', size: 27, delay: 0.7, duration: 23, from: [-36, 40], to: [30, -36], rot: [-15, 9] },
+  { icon: 'laptop', color: '#7d9fc4', left: '4%', top: '13%', size: 41, delay: 0, duration: 17, from: [-46, 34], to: [64, -38], rot: [-14, 10] },
+  { icon: 'wifi', color: '#6fa9a1', left: '15%', top: '9%', size: 29, delay: 3.6, duration: 14.5, from: [30, -40], to: [-52, 30], rot: [12, -9] },
+  { icon: 'code', color: '#9a90c0', left: '26%', top: '14%', size: 34, delay: 1.8, duration: 19, from: [-38, -34], to: [46, 44], rot: [-10, 14] },
+  { icon: 'cursor', color: '#c6a274', left: '38%', top: '8%', size: 25, delay: 6.2, duration: 15.5, from: [44, 22], to: [-30, -46], rot: [16, -8] },
+  { icon: 'cart', color: '#bd8a96', left: '49%', top: '15%', size: 31, delay: 2.7, duration: 17.5, from: [-30, 46], to: [52, -30], rot: [-12, 12] },
+  { icon: 'cloud', color: '#74a7b5', left: '60%', top: '9%', size: 28, delay: 5.1, duration: 16, from: [38, -36], to: [-44, 34], rot: [14, -11] },
+  { icon: 'gamepad', color: '#8f9bc7', left: '71%', top: '14%', size: 36, delay: 1.1, duration: 20, from: [-42, -30], to: [40, 48], rot: [-8, 13] },
+  { icon: 'phone', color: '#7fa8a3', left: '82%', top: '8%', size: 29, delay: 4.4, duration: 15.5, from: [28, 34], to: [-38, -32], rot: [11, -13] },
+  { icon: 'code', color: '#a58fae', left: '92%', top: '13%', size: 32, delay: 0.7, duration: 18.5, from: [-36, 40], to: [30, -36], rot: [-15, 9] },
 ];
 
 export function Bubbles() {

@@ -7,13 +7,19 @@ const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
 export const adminAvailable = Boolean(url);
 
 const ref = (name: string) => name as unknown as FunctionReference<any, any, any>;
-const QUERY = { status: ref('admin:publicStatus'), list: ref('admin:list') };
+const QUERY = {
+  status: ref('admin:publicStatus'),
+  list: ref('admin:list'),
+  listReviews: ref('admin:listReviews'),
+};
 const MUTATION = {
   setup: ref('admin:setup'),
   login: ref('admin:login'),
   logout: ref('admin:logout'),
   setStatus: ref('admin:setStatus'),
   changePassword: ref('admin:changePassword'),
+  setReviewStatus: ref('admin:setReviewStatus'),
+  deleteReview: ref('admin:deleteReview'),
 };
 
 let client: ConvexHttpClient | null = null;
@@ -52,6 +58,17 @@ export type AdminOrder = {
   contactedAt: number;
 };
 
+export type AdminReview = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  rating: number;
+  text: string;
+  status: string;
+  createdAt: number;
+};
+
 export type AuthResult = { ok: boolean; token?: string; message?: string };
 
 export async function fetchStatus(): Promise<{ configured: boolean; setupReady: boolean }> {
@@ -84,6 +101,34 @@ export async function logoutAdmin(token: string): Promise<void> {
 
 export async function loadOrders(token: string): Promise<AdminOrder[]> {
   const result = (await withTimeout(getClient().query(QUERY.list, { token }))) as AdminOrder[];
+  return result;
+}
+
+export async function loadReviews(token: string): Promise<AdminReview[]> {
+  const result = (await withTimeout(
+    getClient().query(QUERY.listReviews, { token }),
+  )) as AdminReview[];
+  return result;
+}
+
+export async function updateReviewStatus(
+  token: string,
+  id: string,
+  status: string,
+): Promise<{ ok: boolean; message?: string }> {
+  const result = (await withTimeout(
+    getClient().mutation(MUTATION.setReviewStatus, { token, id, status }),
+  )) as { ok: boolean; message?: string };
+  return result;
+}
+
+export async function removeReview(
+  token: string,
+  id: string,
+): Promise<{ ok: boolean; message?: string }> {
+  const result = (await withTimeout(
+    getClient().mutation(MUTATION.deleteReview, { token, id }),
+  )) as { ok: boolean; message?: string };
   return result;
 }
 

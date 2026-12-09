@@ -80,7 +80,6 @@ export function Testimonials() {
       setForm(EMPTY);
       setRating(0);
       setOpen(false);
-      if (res === 'saved') await refresh();
     }
   };
 
@@ -91,8 +90,9 @@ export function Testimonials() {
           <p className="eyebrow">نظر و امتیاز</p>
           <h2 className="section-title">نظرت را بنویس، بقیه هم می‌بینند</h2>
           <p className="section-lead">
-            هر کسی می‌تواند امتیاز بدهد و نظر بنویسد. فقط نام، امتیاز و متن نظر نمایش داده می‌شود؛
-            ایمیل و شماره تماس فقط در پایگاه‌داده می‌ماند و جایی دیده نمی‌شود.
+            هر کسی می‌تواند امتیاز بدهد و نظر بنویسد. فقط نام، امتیاز و متن نظر نمایش داده
+            می‌شود؛ ایمیل و شماره تماس فقط در پایگاه‌داده می‌ماند و جایی دیده نمی‌شود. نظر تازه بعد
+            از تأیید در سایت نمایش داده می‌شود.
           </p>
         </div>
 
@@ -237,8 +237,8 @@ export function Testimonials() {
                 {sending ? 'در حال ثبت…' : 'ثبت نظر'}
               </button>
               <p className="review-privacy">
-                ایمیل و شماره فقط برای پیگیری در پایگاه‌داده ذخیره می‌شود و در سایت نمایش داده
-                نمی‌شود.
+                نظرت بعد از تأیید در سایت نمایش داده می‌شود. ایمیل و شماره فقط برای پیگیری در
+                پایگاه‌داده ذخیره می‌شود و در سایت نمایش داده نمی‌شود.
               </p>
             </div>
 
@@ -249,7 +249,9 @@ export function Testimonials() {
           </form>
         )}
 
-        {result === 'saved' && <p className="review-ok">نظرت ثبت شد و پایین فهرست دیده می‌شود.</p>}
+        {result === 'saved' && (
+          <p className="review-ok">نظرت ثبت شد؛ بعد از تأیید همین‌جا نمایش داده می‌شود.</p>
+        )}
         {result === 'duplicate' && <p className="review-ok">همین نظر چند لحظه پیش ثبت شده بود.</p>}
 
         {loading ? (

@@ -102,6 +102,14 @@ export function EitaaIcon({ size = 20, className }: P) {
   );
 }
 
+export function PhoneIcon({ size = 20, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <path d="M6.2 3.5h3l1.5 4-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.2 5.7a2 2 0 0 1 2-2.2Z" />
+    </svg>
+  );
+}
+
 export function MailIcon({ size = 20, className }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>

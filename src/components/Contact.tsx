@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { site } from '../content';
-import { CopyIcon, EitaaIcon, MailIcon, TelegramIcon, WhatsAppIcon } from './Icons';
+import { CopyIcon, EitaaIcon, MailIcon, PhoneIcon, TelegramIcon, WhatsAppIcon } from './Icons';
 
 type Extra = {
   label: string;
@@ -68,6 +68,16 @@ const channels: Channel[] = [
       alt: 'کیو‌آرکد واتساپ',
       note: 'دوربین گوشی را روی کد بگیر؛ چت واتساپ با شماره درست باز می‌شود؛ لازم نیست شماره را ذخیره کنی.',
     },
+  },
+  {
+    key: 'phone',
+    label: 'تماس تلفنی',
+    value: site.phoneDisplay,
+    copyValue: `+${site.whatsappNumber}`,
+    copyLabel: 'کپی شماره',
+    href: `tel:+${site.whatsappNumber}`,
+    hint: 'اگر ترجیح می‌دهی زنگ بزنی، همین شماره را بگیر. در ساعات پاسخ‌گویی جواب می‌دهم.',
+    Icon: PhoneIcon,
   },
   {
     key: 'eitaa',

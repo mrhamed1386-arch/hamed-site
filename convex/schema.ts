@@ -33,9 +33,13 @@ export default defineSchema({
     phone: v.string(),
     rating: v.number(),
     text: v.string(),
+    // وضعیت نمایش: pending (در انتظار تأیید)، published (تأیید شده)، hidden (پنهان).
+    // نظر تازه تا تأیید نشدن در سایت دیده نمی‌شود.
+    status: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index('by_created', ['createdAt'])
+    .index('by_status', ['status', 'createdAt'])
     .index('by_email', ['email', 'createdAt']),
 
   // رمز پنل مدیریت. فقط یک ردیف دارد و رمز به‌صورت درهم‌شده (هش) ذخیره می‌شود.

@@ -25,12 +25,13 @@ function clean(value: string, max: number): string {
 }
 
 // فهرست عمومی نظرها. ایمیل و شماره تلفن هرگز برنمی‌گردد.
+// فقط نظرهایی که در پنل تأیید شده‌اند (status یعنی published) دیده می‌شوند.
 export const list = query({
   args: {},
   handler: async (ctx) => {
     const rows = await ctx.db
       .query('reviews')
-      .withIndex('by_created')
+      .withIndex('by_status', (q) => q.eq('status', 'published'))
       .order('desc')
       .take(60);
     return rows.map((r) => ({
@@ -86,6 +87,8 @@ export const create = mutation({
       phone,
       rating,
       text,
+      // نظر تازه اول در انتظار تأیید می‌ماند و در سایت نمایش داده نمی‌شود.
+      status: 'pending',
       createdAt: Date.now(),
     });
     return { duplicate: false };
