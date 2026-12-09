@@ -37,8 +37,12 @@ async function sendTelegram(text: string): Promise<boolean> {
         disable_web_page_preview: true,
       }),
     });
+    if (!response.ok) {
+      console.error('telegram sendMessage failed', response.status, await response.text());
+    }
     return response.ok;
-  } catch {
+  } catch (error) {
+    console.error('telegram request failed', error);
     return false;
   }
 }

@@ -358,7 +358,7 @@ export function OrderForm() {
                   </div>
                 </div>
 
-                <label className={`field${errors.contact ? ' has-error' : ''}`} htmlFor="contact">
+                <label className={`field${errors.contact ? ' has-error' : ''}`} htmlFor="contactInfo">
                   <span>
                     {draft.channel === 'ایمیل'
                       ? 'ایمیل'
@@ -367,7 +367,7 @@ export function OrderForm() {
                         : 'آیدی تلگرام'}
                   </span>
                   <input
-                    id="contact"
+                    id="contactInfo"
                     className="input"
                     dir="ltr"
                     inputMode={draft.channel === 'واتساپ' ? 'tel' : 'text'}

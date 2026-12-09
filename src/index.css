@@ -2830,7 +2830,7 @@ main {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 620px;
+  height: 760px;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
@@ -2838,11 +2838,13 @@ main {
 
 .bubbles span {
   position: absolute;
-  top: -48px;
+  top: -60px;
   display: block;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 45%),
+    color-mix(in srgb, var(--accent) 14%, transparent);
   opacity: 0;
   animation-name: bubble-flow;
   animation-timing-function: ease-in-out;
@@ -2850,6 +2852,7 @@ main {
   will-change: transform, opacity;
 }
 
+/* هر حباب کمی کج پایین می‌آید؛ مسیر همه از بالا به پایین نیست. */
 @keyframes bubble-flow {
   0% {
     opacity: 0;
@@ -2857,27 +2860,28 @@ main {
   }
 
   14% {
-    opacity: 0.75;
+    opacity: 0.8;
   }
 
   46% {
-    transform: translate3d(14px, 260px, 0) scale(1);
+    transform: translate3d(calc(var(--drift, 20px) * 0.45), 300px, 0) scale(1);
   }
 
   78% {
-    opacity: 0.45;
-    transform: translate3d(-10px, 470px, 0) scale(1.06);
+    opacity: 0.5;
+    transform: translate3d(calc(var(--drift, 20px) * 0.8), 540px, 0) scale(1.06);
   }
 
   100% {
     opacity: 0;
-    transform: translate3d(6px, 620px, 0) scale(1.12);
+    transform: translate3d(var(--drift, 20px), 760px, 0) scale(1.12);
   }
 }
 
+/* اگر کاربر حرکت کمتر بخواهد، حباب‌ها حذف نمی‌شوند؛ فقط آرام‌تر می‌روند. */
 @media (prefers-reduced-motion: reduce) {
-  .bubbles {
-    display: none;
+  .bubbles span {
+    animation-duration: 90s !important;
   }
 }
 
@@ -2886,7 +2890,7 @@ main {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  padding: 2.5px;
+  padding: 4px;
   overflow: hidden;
   pointer-events: none;
   -webkit-mask:
@@ -2902,20 +2906,42 @@ main {
 .price-card .laser::before {
   content: '';
   position: absolute;
-  inset: -75%;
+  inset: -60%;
   background: conic-gradient(
     from 0deg,
-    transparent 0deg 248deg,
-    rgba(91, 155, 255, 0.1) 266deg,
-    rgba(91, 155, 255, 0.95) 300deg,
-    rgba(143, 123, 255, 0.95) 330deg,
-    transparent 352deg
+    transparent 0deg 206deg,
+    rgba(91, 155, 255, 0.45) 246deg,
+    rgba(120, 175, 255, 1) 286deg,
+    #ffffff 300deg,
+    rgba(143, 123, 255, 1) 318deg,
+    rgba(143, 123, 255, 0.4) 338deg,
+    transparent 354deg
   );
-  animation: laser-spin 5.2s linear infinite;
+  animation: laser-spin 4.6s linear infinite;
 }
 
-.price-card.is-featured .laser::before {
-  animation-duration: 4.4s;
+/* یک لایهٔ محو زیر لیزر، تا نور روی لبه پخش شود و واضح دیده شود. */
+.price-card .laser::after {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 220deg,
+    rgba(91, 155, 255, 0.9) 280deg,
+    rgba(180, 215, 255, 0.95) 305deg,
+    rgba(143, 123, 255, 0.9) 332deg,
+    transparent 356deg
+  );
+  filter: blur(7px);
+  opacity: 0.85;
+  z-index: -1;
+  animation: laser-spin 4.6s linear infinite;
+}
+
+.price-card.is-featured .laser::before,
+.price-card.is-featured .laser::after {
+  animation-duration: 4s;
 }
 
 @keyframes laser-spin {
@@ -2928,8 +2954,9 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .price-card .laser::before {
-    animation-duration: 16s;
+  .price-card .laser::before,
+  .price-card .laser::after {
+    animation-duration: 18s;
   }
 }
 
