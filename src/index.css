@@ -2821,12 +2821,12 @@ body {
   }
 }
 
-/* ---------- always-on ambient bubbles at the top of the page ---------- */
+/* ---------- floating site icons at the top of the page ---------- */
 main {
   position: relative;
 }
 
-.bubbles {
+.tech-orbit {
   position: absolute;
   inset-inline: 0;
   top: 0;
@@ -2836,52 +2836,54 @@ main {
   z-index: 0;
 }
 
-.bubbles span {
+.tech-badge {
   position: absolute;
-  top: -60px;
-  display: block;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
   background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 45%),
-    color-mix(in srgb, var(--accent) 14%, transparent);
-  opacity: 0;
-  animation-name: bubble-flow;
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(150deg, color-mix(in srgb, var(--tone) 86%, #fff), var(--tone));
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--tone) 30%, transparent);
+  opacity: 0.5;
+  animation-name: tech-float;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
-/* هر حباب کمی کج پایین می‌آید؛ مسیر همه از بالا به پایین نیست. */
-@keyframes bubble-flow {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -40px, 0) scale(0.6);
-  }
+.tech-badge svg {
+  width: 52%;
+  height: 52%;
+}
 
-  14% {
-    opacity: 0.8;
-  }
-
-  46% {
-    transform: translate3d(calc(var(--drift, 20px) * 0.45), 300px, 0) scale(1);
-  }
-
-  78% {
-    opacity: 0.5;
-    transform: translate3d(calc(var(--drift, 20px) * 0.8), 540px, 0) scale(1.06);
-  }
-
+/* هر آیکون کمی کج و آرام بالا و پایین می‌رود. */
+@keyframes tech-float {
+  0%,
   100% {
-    opacity: 0;
-    transform: translate3d(var(--drift, 20px), 760px, 0) scale(1.12);
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+
+  50% {
+    transform: translate3d(var(--drift, 20px), -16px, 0) rotate(4deg);
   }
 }
 
-/* اگر کاربر حرکت کمتر بخواهد، حباب‌ها حذف نمی‌شوند؛ فقط آرام‌تر می‌روند. */
+/* اگر کاربر حرکت کمتر بخواهد، آیکون‌ها حذف نمی‌شوند؛ فقط آرام‌تر می‌روند. */
 @media (prefers-reduced-motion: reduce) {
-  .bubbles span {
+  .tech-badge {
     animation-duration: 90s !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .tech-orbit {
+    height: 420px;
+  }
+
+  .tech-badge {
+    display: none;
   }
 }
 
@@ -3077,9 +3079,9 @@ main {
   background: linear-gradient(180deg, transparent, rgba(10, 18, 34, 0.78));
 }
 
-:root[data-theme='light'] .bubbles span {
-  border-color: rgba(47, 107, 240, 0.28);
-  background: rgba(47, 107, 240, 0.06);
+:root[data-theme='light'] .tech-badge {
+  opacity: 0.34;
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--tone) 22%, transparent);
 }
 
 /* footer */

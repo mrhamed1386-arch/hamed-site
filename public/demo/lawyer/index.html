@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>داد | مشاورهٔ حقوقی</title>
     <link rel="stylesheet" href="/demo/demo.css" />
+    <script src="/demo/theme.js" defer></script>
     <style>
       :root {
         --navy: #121a2b;
@@ -209,6 +210,29 @@
           display: none;
         }
       }
+      html[data-theme='light'] body {
+        background: linear-gradient(180deg, rgba(201, 162, 39, 0.12), transparent 40%), #faf8f3;
+        color: #1e2430;
+      }
+      html[data-theme='light'] .top { background: rgba(250, 248, 243, 0.95); border-color: #e4ddcb; }
+      html[data-theme='light'] .calc,
+      html[data-theme='light'] .svc { background: #fff; border-color: #e4ddcb; }
+      html[data-theme='light'] .calc select,
+      html[data-theme='light'] .calc input { background: #faf7f0; border-color: #e4ddcb; color: #1e2430; }
+      html[data-theme='light'] .hero p,
+      html[data-theme='light'] .svc p,
+      html[data-theme='light'] .steps ol,
+      html[data-theme='light'] .facts,
+      html[data-theme='light'] .calc .sub,
+      html[data-theme='light'] .calc label,
+      html[data-theme='light'] .calc .note,
+      html[data-theme='light'] .top nav,
+      html[data-theme='light'] footer { color: #5f6675; }
+      html[data-theme='light'] .calc .out b,
+      html[data-theme='light'] .kicker { color: #8a6a00; }
+      html[data-theme='light'] .steps,
+      html[data-theme='light'] .calc .out,
+      html[data-theme='light'] footer { border-color: #e4ddcb; }
     </style>
   </head>
   <body>
@@ -224,6 +248,7 @@
         <a href="#calc">برآورد هزینه</a>
         <a href="#steps">روند کار</a>
       </nav>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="روشن کردن صفحه">☀</button>
     </header>
 
     <main class="wrap">
@@ -293,30 +318,6 @@
       </footer>
     </main>
 
-    <script>
-      const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-      const money = (n) => fa(Math.round(n).toLocaleString('en-US')) + ' تومان';
-      const kindEl = document.getElementById('kind');
-      const amountEl = document.getElementById('amount');
-      const priceEl = document.getElementById('price');
-      const answerEl = document.getElementById('answer');
-
-      function update() {
-        const rate = Number(kindEl.value);
-        const base = Number(amountEl.value || 0) * 1000000 * rate;
-        const fixed = 2500000;
-        priceEl.textContent = money(Math.max(fixed, base));
-      }
-
-      kindEl.onchange = update;
-      amountEl.oninput = update;
-
-      document.getElementById('ask').onclick = () => {
-        answerEl.textContent =
-          'درخواستت ثبت شد.\nتا یک روز کاری برای هماهنگی جلسه تماس می‌گیریم.';
-      };
-
-      update();
-    </script>
+    <script src="/demo/lawyer/app.js" defer></script>
   </body>
 </html>

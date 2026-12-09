@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>سالن آرام | خدمات و رزرو نوبت</title>
     <link rel="stylesheet" href="/demo/demo.css" />
+    <script src="/demo/theme.js" defer></script>
     <style>
       :root {
         --plum: #c98bd6;
@@ -221,6 +222,27 @@
           grid-template-columns: 1fr;
         }
       }
+      html[data-theme='light'] body {
+        background:
+          radial-gradient(55% 40% at 15% 0%, rgba(201, 139, 214, 0.22), transparent 65%),
+          radial-gradient(50% 40% at 95% 10%, rgba(143, 216, 196, 0.18), transparent 65%),
+          #fbf7fc;
+        color: #2a2230;
+      }
+      html[data-theme='light'] .top { background: rgba(251, 247, 252, 0.94); border-color: #e8dcec; }
+      html[data-theme='light'] .panel,
+      html[data-theme='light'] .svc { background: #fff; border-color: #e8dcec; }
+      html[data-theme='light'] .hero p,
+      html[data-theme='light'] .svc p,
+      html[data-theme='light'] .label,
+      html[data-theme='light'] .quote span,
+      html[data-theme='light'] footer { color: #6f6377; }
+      html[data-theme='light'] .pick { background: #f7f1f9; border-color: #e8dcec; color: #2a2230; }
+      html[data-theme='light'] .pick small { color: #7d7186; }
+      html[data-theme='light'] .slots button { border-color: #e2d5e7; color: #2a2230; }
+      html[data-theme='light'] .sum { border-color: #e8dcec; }
+      html[data-theme='light'] .quote { background: rgba(201, 139, 214, 0.1); border-color: #e8dcec; }
+      html[data-theme='light'] .result { color: #1f6b57; }
     </style>
   </head>
   <body>
@@ -232,6 +254,7 @@
     <header class="top">
       <span class="brand"><i>آ</i> سالن آرام</span>
       <a class="btn" href="#book" style="margin: 0; padding: 8px 16px; font-size: 14px">رزرو</a>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="روشن کردن صفحه">☀</button>
     </header>
 
     <main class="wrap">
@@ -287,74 +310,6 @@
       </footer>
     </main>
 
-    <script>
-      const SERVICES = [
-        { name: 'کوتاهی مو', price: 350000, time: '۴۵ دقیقه' },
-        { name: 'رنگ و لایت', price: 1200000, time: '۲ ساعت' },
-        { name: 'اکستنشن مژه', price: 850000, time: '۹۰ دقیقه' },
-      ];
-      const SLOTS = ['۱۰:۰۰', '۱۱:۳۰', '۱۳:۰۰', '۱۵:۰۰', '۱۶:۳۰', '۱۸:۰۰'];
-      const TAKEN = new Set(['۱۱:۳۰', '۱۶:۳۰']);
-      const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-      const money = (n) => fa(n.toLocaleString('en-US')) + ' تومان';
-
-      let service = SERVICES[0];
-      let slot = '';
-
-      const listEl = document.getElementById('service-list');
-      const slotsEl = document.getElementById('slots');
-      const sumEl = document.getElementById('sum');
-      const resultEl = document.getElementById('result');
-
-      function renderServices() {
-        listEl.innerHTML = '';
-        SERVICES.forEach((s) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'pick' + (s.name === service.name ? ' on' : '');
-          b.innerHTML =
-            '<span>' + s.name + '<br><small>' + s.time + '</small></span><b>' + money(s.price) + '</b>';
-          b.onclick = () => {
-            service = s;
-            renderServices();
-            renderSum();
-          };
-          listEl.append(b);
-        });
-      }
-
-      function renderSlots() {
-        slotsEl.innerHTML = '';
-        SLOTS.forEach((t) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = t;
-          b.disabled = TAKEN.has(t);
-          b.className = t === slot ? 'on' : '';
-          b.onclick = () => {
-            slot = t;
-            renderSlots();
-          };
-          slotsEl.append(b);
-        });
-      }
-
-      function renderSum() {
-        sumEl.textContent = money(service.price);
-      }
-
-      document.getElementById('confirm').onclick = () => {
-        if (!slot) {
-          resultEl.textContent = 'اول یک ساعت خالی را انتخاب کن.';
-          return;
-        }
-        resultEl.textContent =
-          'نوبتت ثبت شد:\n' + service.name + ' · ساعت ' + slot + '\nمبلغ تقریبی: ' + money(service.price);
-      };
-
-      renderServices();
-      renderSlots();
-      renderSum();
-    </script>
+    <script src="/demo/salon/app.js" defer></script>
   </body>
 </html>
