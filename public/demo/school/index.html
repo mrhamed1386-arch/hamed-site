@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>آموزشگاه مهر | دوره‌ها و تعیین سطح</title>
+    <link rel="stylesheet" href="/demo/demo.css" />
+    <style>
+      :root {
+        --blue: #6fa8ff;
+        --yellow: #ffd166;
+        --card: #141a26;
+        --line: #26303f;
+        --ink: #eef3fb;
+      }
+      body {
+        background:
+          radial-gradient(55% 40% at 85% 0%, rgba(111, 168, 255, 0.18), transparent 65%),
+          #0b1018;
+        color: var(--ink);
+      }
+      .top {
+        position: sticky;
+        top: 38px;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(11, 16, 24, 0.92);
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+      }
+      .brand i {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--blue);
+        color: #081a33;
+        font-style: normal;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin-inline: auto;
+        padding: 0 20px 40px;
+      }
+      .hero {
+        padding: 46px 0 26px;
+        max-width: 44rem;
+      }
+      .hero h1 {
+        font-size: clamp(26px, 4vw, 40px);
+      }
+      .hero p {
+        margin-top: 12px;
+        color: #bfcbdc;
+      }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        margin-top: 20px;
+        font-size: 13px;
+        color: #9fb0c6;
+      }
+      .stats b {
+        display: block;
+        font-size: 20px;
+        color: var(--yellow);
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .courses {
+        display: grid;
+        gap: 12px;
+      }
+      .course {
+        padding: 16px 18px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .course .row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .course h3 {
+        font-size: 17px;
+      }
+      .course .price {
+        color: var(--yellow);
+        font-weight: 800;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .course p {
+        margin-top: 4px;
+        font-size: 13px;
+        color: #a9b8cc;
+      }
+      .course .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .chips span {
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font-size: 11.5px;
+        color: #bfcbdc;
+      }
+      .box {
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        position: sticky;
+        top: 110px;
+      }
+      .box h2 {
+        font-size: 17px;
+      }
+      .box .sub {
+        font-size: 12.5px;
+        color: #9fb0c6;
+        margin-top: 4px;
+      }
+      .q {
+        margin-top: 16px;
+      }
+      .q p {
+        font-size: 13.5px;
+        margin-bottom: 8px;
+      }
+      .q .answers {
+        display: grid;
+        gap: 6px;
+      }
+      .q button {
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #1b2331;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        text-align: right;
+      }
+      .q button.on {
+        border-color: var(--blue);
+        background: rgba(111, 168, 255, 0.16);
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        margin-top: 16px;
+        padding: 11px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--blue);
+        color: #081a33;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .result {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 209, 102, 0.4);
+        background: rgba(255, 209, 102, 0.08);
+        font-size: 13px;
+        white-space: pre-line;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 34px;
+        padding-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        color: #9fb0c6;
+      }
+      @media (max-width: 820px) {
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .box {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span><b>نمونه نمایشی</b> — تعیین سطح روی همین صفحه انجام می‌شود؛ ثبت‌نام واقعی ندارد.</span>
+      <a href="/#work">بازگشت به سایت</a>
+    </div>
+
+    <header class="top">
+      <span class="brand"><i>م</i> آموزشگاه مهر</span>
+      <a href="#level" style="font-size: 14px; color: var(--yellow)">تعیین سطح رایگان</a>
+    </header>
+
+    <main class="wrap">
+      <div class="hero">
+        <h1>زبان را برای حرف زدن یاد بگیر، نه فقط برای نمره</h1>
+        <p>
+          کلاس‌های کوچک، حداکثر ۸ نفر. هر ترم ۱۲ جلسه و یک آزمون شفاهی. اول سطحت را مشخص کن تا
+          کلاس درست را انتخاب کنی.
+        </p>
+        <div class="stats">
+          <span><b>۸</b> نفر در هر کلاس</span>
+          <span><b>۱۲</b> جلسه در ترم</span>
+          <span><b>۹۴٪</b> رضایت زبان‌آموزان</span>
+        </div>
+      </div>
+
+      <div class="columns">
+        <div class="courses">
+          <article class="course">
+            <div class="row">
+              <h3>انگلیسی مقدماتی</h3>
+              <span class="price">۲٫۴ میلیون</span>
+            </div>
+            <p>از صفر شروع می‌کنیم؛ الفبا، جمله‌سازی و مکالمهٔ روزمره.</p>
+            <div class="chips"><span>شنبه و دوشنبه</span><span>۱۸ تا ۱۹:۳۰</span><span>۱۲ جلسه</span></div>
+          </article>
+          <article class="course">
+            <div class="row">
+              <h3>انگلیسی متوسط</h3>
+              <span class="price">۲٫۹ میلیون</span>
+            </div>
+            <p>مکالمهٔ کاری و نوشتن ایمیل؛ مناسب کسی که پایه دارد.</p>
+            <div class="chips"><span>یکشنبه و سه‌شنبه</span><span>۱۹ تا ۲۰:۳۰</span><span>۱۲ جلسه</span></div>
+          </article>
+          <article class="course">
+            <div class="row">
+              <h3>آیلتس فشرده</h3>
+              <span class="price">۵٫۵ میلیون</span>
+            </div>
+            <p>چهار مهارت با آزمون آزمایشی هر دو هفته و بازخورد نوشتاری.</p>
+            <div class="chips"><span>پنجشنبه و جمعه</span><span>۱۰ تا ۱۳</span><span>۸ هفته</span></div>
+          </article>
+          <article class="course">
+            <div class="row">
+              <h3>آلمانی A1</h3>
+              <span class="price">۳٫۲ میلیون</span>
+            </div>
+            <p>برای مهاجرت کاری؛ با تمرین مکالمهٔ روزمره و شنیدن.</p>
+            <div class="chips"><span>دوشنبه و چهارشنبه</span><span>۱۷ تا ۱۸:۳۰</span><span>۱۴ جلسه</span></div>
+          </article>
+        </div>
+
+        <aside class="box" id="level">
+          <h2>تعیین سطح در یک دقیقه</h2>
+          <p class="sub">سه سؤال کوتاه؛ آخرش می‌گوید از کدام کلاس شروع کن.</p>
+          <div id="quiz"></div>
+          <button class="btn" id="check" type="button">دیدن نتیجه</button>
+          <p class="result" id="result"></p>
+        </aside>
+      </div>
+
+      <footer>
+        <span>© آموزشگاه مهر — تهران، نارمک</span>
+        <span>شنبه تا پنجشنبه ۹ تا ۲۰ · مشاوره: ۰۲۱ ۰۰۰ ۰۰۰۰</span>
+      </footer>
+    </main>
+
+    <script>
+      const QUESTIONS = [
+        {
+          q: 'وقتی یک متن انگلیسی می‌بینی، چه می‌کنی؟',
+          a: [
+            { text: 'هیچ کلمه‌ای نمی‌فهمم', score: 0 },
+            { text: 'کلمه‌ها را می‌شناسم ولی جمله را نه', score: 1 },
+            { text: 'معنی کلی را می‌فهمم', score: 2 },
+          ],
+        },
+        {
+          q: 'می‌توانی دربارهٔ کارت دو جمله بگویی؟',
+          a: [
+            { text: 'نه، دنبال کلمه می‌مانم', score: 0 },
+            { text: 'با مکث و کمک', score: 1 },
+            { text: 'راحت حرف می‌زنم', score: 2 },
+          ],
+        },
+        {
+          q: 'قبلاً کلاس زبان رفته‌ای؟',
+          a: [
+            { text: 'هیچ‌وقت', score: 0 },
+            { text: 'یکی دو ترم', score: 1 },
+            { text: 'چند سال', score: 2 },
+          ],
+        },
+      ];
+      const answers = {};
+      const quizEl = document.getElementById('quiz');
+      const resultEl = document.getElementById('result');
+
+      function render() {
+        quizEl.innerHTML = '';
+        QUESTIONS.forEach((item, i) => {
+          const box = document.createElement('div');
+          box.className = 'q';
+          const q = document.createElement('p');
+          q.textContent = (i + 1) + '. ' + item.q;
+          const list = document.createElement('div');
+          list.className = 'answers';
+          item.a.forEach((opt) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = opt.text;
+            b.className = answers[i] === opt.score ? 'on' : '';
+            b.onclick = () => {
+              answers[i] = opt.score;
+              render();
+            };
+            list.append(b);
+          });
+          box.append(q, list);
+          quizEl.append(box);
+        });
+      }
+
+      document.getElementById('check').onclick = () => {
+        if (Object.keys(answers).length < QUESTIONS.length) {
+          resultEl.textContent = 'به هر سه سؤال جواب بده تا سطحت مشخص شود.';
+          return;
+        }
+        const sum = Object.values(answers).reduce((a, b) => a + b, 0);
+        const level = sum <= 1 ? 'مقدماتی' : sum <= 3 ? 'متوسط' : 'آیلتس / پیشرفته';
+        const course =
+          level === 'مقدماتی' ? 'انگلیسی مقدماتی' : level === 'متوسط' ? 'انگلیسی متوسط' : 'آیلتس فشرده';
+        resultEl.textContent =
+          'سطح تو: ' + level + '\nکلاس پیشنهادی: ' + course + '\nاولین جلسه آزمایشی رایگان است.';
+      };
+
+      render();
+    </script>
+  </body>
+</html>

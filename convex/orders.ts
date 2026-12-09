@@ -19,6 +19,20 @@ export const publicCount = query({
   },
 });
 
+// رقم فارسی و عربی را به انگلیسی تبدیل می‌کند تا شماره همیشه یک شکل ذخیره شود.
+function toLatinDigits(value: string): string {
+  return value
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+// شمارهٔ تمیز: فقط رقم، با + اگر بین‌المللی بود.
+function normalizePhone(value: string): string {
+  const latin = toLatinDigits(value).replace(/[^\d+]/g, '');
+  const plus = latin.startsWith('+') ? '+' : '';
+  return plus + latin.replace(/[+]/g, '').slice(0, 15);
+}
+
 // سقف طول هر فیلد؛ همان سقف‌های فرم سمت سایت.
 function clean(value: string, max: number): string {
   return value
@@ -50,7 +64,7 @@ export const create = mutation({
       timeline: clean(args.timeline, 80),
       readiness: clean(args.readiness, 80),
       name: clean(args.name, 40),
-      phone: clean(args.phone, 40),
+      phone: normalizePhone(args.phone),
       telegramId: clean(args.telegramId, 60),
       channel: clean(args.channel, 20),
       contact: clean(args.contact, 120),
@@ -62,7 +76,7 @@ export const create = mutation({
     if (!order.type) throw new Error('نوع پروژه مشخص نیست.');
 
     if (order.name.length < 2) throw new Error('نام خیلی کوتاه است.');
-    if (!/^[+]?[0-9\u06F0-\u06F9\s-]{9,15}$/.test(order.phone)) {
+    if (!/^[+]?[0-9]{10,14}$/.test(order.phone)) {
       throw new Error('شماره تلفن معتبر نیست.');
     }
     if (order.idea.length < 10) throw new Error('توضیح پروژه خیلی کوتاه است.');

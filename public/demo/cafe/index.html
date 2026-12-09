@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>کافه تراس | منو و سفارش آنلاین</title>
+    <link rel="stylesheet" href="/demo/demo.css" />
+    <style>
+      :root {
+        --gold: #e6b86a;
+        --green: #7bbf9c;
+        --card: #171b20;
+        --line: #2b3138;
+        --ink: #f3ece1;
+      }
+      body {
+        background:
+          radial-gradient(60% 40% at 90% 0%, rgba(230, 184, 106, 0.14), transparent 65%),
+          #100f0d;
+        color: var(--ink);
+      }
+      .top {
+        position: sticky;
+        top: 38px;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(16, 15, 13, 0.92);
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+      }
+      .brand i {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--gold);
+        color: #241a08;
+        font-style: normal;
+        font-size: 16px;
+      }
+      .top a.pill {
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--gold);
+        color: #241a08;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin-inline: auto;
+        padding: 0 20px 40px;
+      }
+      .hero {
+        padding: 46px 0 26px;
+      }
+      .hero h1 {
+        font-size: clamp(26px, 4.2vw, 40px);
+      }
+      .hero p {
+        margin-top: 12px;
+        color: #cfc4b4;
+        max-width: 46rem;
+      }
+      .open {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(123, 191, 156, 0.4);
+        color: var(--green);
+        font-size: 13px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      .shop {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .cats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .cats button {
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: #d8cebf;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .cats button.on {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #241a08;
+        font-weight: 700;
+      }
+      .menu {
+        display: grid;
+        gap: 12px;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .item h3 {
+        font-size: 16px;
+      }
+      .item p {
+        font-size: 12.5px;
+        color: #a9a094;
+        margin-top: 2px;
+      }
+      .price {
+        font-weight: 700;
+        color: var(--gold);
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      .add {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid var(--gold);
+        background: transparent;
+        color: var(--gold);
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        flex: none;
+      }
+      .add:hover {
+        background: var(--gold);
+        color: #241a08;
+      }
+      .cart {
+        position: sticky;
+        top: 110px;
+        padding: 18px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .cart h2 {
+        font-size: 17px;
+        margin-bottom: 4px;
+      }
+      .cart .empty {
+        color: #a9a094;
+        font-size: 13px;
+        padding: 14px 0;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--line);
+        font-size: 14px;
+      }
+      .qty {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qty button {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: #22262c;
+        color: var(--ink);
+        cursor: pointer;
+        font: inherit;
+        line-height: 1;
+      }
+      .total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 14px;
+        font-weight: 800;
+      }
+      .cart .btn {
+        width: 100%;
+        margin-top: 12px;
+        padding: 11px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--gold);
+        color: #241a08;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .cart .btn[disabled] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .note {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #a9a094;
+      }
+      .done {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(123, 191, 156, 0.45);
+        background: rgba(123, 191, 156, 0.1);
+        font-size: 13px;
+        color: #cdecdd;
+        white-space: pre-line;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 34px;
+        padding-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        color: #a9a094;
+      }
+      @media (max-width: 780px) {
+        .shop {
+          grid-template-columns: 1fr;
+        }
+        .cart {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span><b>نمونه نمایشی</b> — منو و سفارش واقعی است، ولی سفارش جایی فرستاده نمی‌شود.</span>
+      <a href="/#work">بازگشت به سایت</a>
+    </div>
+
+    <header class="top">
+      <span class="brand"><i>ت</i> کافه تراس</span>
+      <a class="pill" href="#menu">دیدن منو</a>
+    </header>
+
+    <main class="wrap">
+      <div class="hero">
+        <h1>قهوهٔ تازه، صبحانهٔ گرم، یک تراس آرام</h1>
+        <p>
+          سفارش بده و بیا تحویل بگیر. منو هر روز تازه است و هر سفارش بعد از ثبت، مستقیم به آشپزخانه
+          می‌رسد.
+        </p>
+        <span class="open"><span class="dot"></span> الان باز است · تا ۲۳:۰۰</span>
+      </div>
+
+      <div class="shop" id="menu">
+        <div>
+          <div class="cats" id="cats"></div>
+          <div class="menu" id="menu-list"></div>
+        </div>
+
+        <aside class="cart">
+          <h2>سبد سفارش</h2>
+          <p class="note" id="count">هنوز چیزی اضافه نکردی.</p>
+          <div id="lines"></div>
+          <div class="total"><span>جمع</span><span id="total">۰ تومان</span></div>
+          <button class="btn" id="send" type="button" disabled>ثبت سفارش</button>
+          <p class="note">نمونه نمایشی: سفارش ثبت می‌شود ولی به کافه نمی‌رسد.</p>
+          <div id="done"></div>
+        </aside>
+      </div>
+
+      <footer>
+        <span>© کافه تراس — تهران، خیابان ولیعصر</span>
+        <span>هر روز ۸ تا ۲۳ · سفارش تلفنی: ۰۲۱ ۰۰۰ ۰۰۰۰</span>
+      </footer>
+    </main>
+
+    <script>
+      const MENU = [
+        { cat: 'قهوه', name: 'اسپرسو دوبل', desc: 'دانهٔ عربیکا، رست تیره', price: 85000 },
+        { cat: 'قهوه', name: 'لاته', desc: 'شیر تازه، بدون شکر', price: 120000 },
+        { cat: 'قهوه', name: 'آیس آمریکانو', desc: 'یخ و لیمو', price: 110000 },
+        { cat: 'صبحانه', name: 'املت قارچ', desc: 'دو تخم‌مرغ، نان سنگک', price: 165000 },
+        { cat: 'صبحانه', name: 'پنکیک عسل', desc: 'سه لایه، کره و عسل', price: 145000 },
+        { cat: 'شیرینی', name: 'چیزکیک نیویورکی', desc: 'با سس تمشک', price: 135000 },
+        { cat: 'شیرینی', name: 'کوکی شکلاتی', desc: 'تازه از فر', price: 65000 },
+        { cat: 'نوشیدنی سرد', name: 'لیموناد نعنا', desc: 'خنک و ترش', price: 95000 },
+        { cat: 'نوشیدنی سرد', name: 'آیس تی هلو', desc: 'بدون شکر افزوده', price: 90000 },
+      ];
+      const CATS = ['همه', ...new Set(MENU.map((m) => m.cat))];
+      const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      const money = (n) => fa(n.toLocaleString('en-US')) + ' تومان';
+
+      const cart = new Map();
+      let cat = 'همه';
+
+      const catsEl = document.getElementById('cats');
+      const listEl = document.getElementById('menu-list');
+      const linesEl = document.getElementById('lines');
+      const totalEl = document.getElementById('total');
+      const countEl = document.getElementById('count');
+      const sendEl = document.getElementById('send');
+      const doneEl = document.getElementById('done');
+
+      function renderCats() {
+        catsEl.innerHTML = '';
+        CATS.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = c;
+          b.className = c === cat ? 'on' : '';
+          b.onclick = () => {
+            cat = c;
+            renderCats();
+            renderMenu();
+          };
+          catsEl.append(b);
+        });
+      }
+
+      function renderMenu() {
+        listEl.innerHTML = '';
+        MENU.filter((m) => cat === 'همه' || m.cat === cat).forEach((m) => {
+          const row = document.createElement('article');
+          row.className = 'item';
+          const info = document.createElement('div');
+          const h = document.createElement('h3');
+          h.textContent = m.name;
+          const p = document.createElement('p');
+          p.textContent = m.desc;
+          info.append(h, p);
+          const side = document.createElement('div');
+          side.style.display = 'flex';
+          side.style.alignItems = 'center';
+          side.style.gap = '10px';
+          const price = document.createElement('span');
+          price.className = 'price';
+          price.textContent = money(m.price);
+          const add = document.createElement('button');
+          add.type = 'button';
+          add.className = 'add';
+          add.textContent = '+';
+          add.setAttribute('aria-label', 'افزودن ' + m.name);
+          add.onclick = () => {
+            cart.set(m.name, { ...m, qty: (cart.get(m.name)?.qty ?? 0) + 1 });
+            renderCart();
+          };
+          side.append(price, add);
+          row.append(info, side);
+          listEl.append(row);
+        });
+      }
+
+      function total() {
+        let sum = 0;
+        cart.forEach((v) => (sum += v.price * v.qty));
+        return sum;
+      }
+
+      function renderCart() {
+        linesEl.innerHTML = '';
+        if (cart.size === 0) {
+          countEl.textContent = 'هنوز چیزی اضافه نکردی.';
+        } else {
+          let n = 0;
+          cart.forEach((v) => (n += v.qty));
+          countEl.textContent = fa(n) + ' قلم در سبد';
+        }
+        cart.forEach((v, key) => {
+          const row = document.createElement('div');
+          row.className = 'line';
+          const name = document.createElement('span');
+          name.textContent = v.name;
+          const qty = document.createElement('span');
+          qty.className = 'qty';
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.textContent = '−';
+          minus.onclick = () => {
+            if (v.qty <= 1) cart.delete(key);
+            else cart.set(key, { ...v, qty: v.qty - 1 });
+            renderCart();
+          };
+          const num = document.createElement('span');
+          num.textContent = fa(v.qty);
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.textContent = '+';
+          plus.onclick = () => {
+            cart.set(key, { ...v, qty: v.qty + 1 });
+            renderCart();
+          };
+          qty.append(plus, num, minus);
+          row.append(name, qty);
+          linesEl.append(row);
+        });
+        totalEl.textContent = money(total());
+        sendEl.disabled = cart.size === 0;
+      }
+
+      sendEl.onclick = () => {
+        const rows = [];
+        cart.forEach((v) => rows.push('• ' + v.name + ' × ' + fa(v.qty)));
+        doneEl.className = 'done';
+        doneEl.textContent =
+          'سفارشت ثبت شد:\n' + rows.join('\n') + '\nجمع: ' + money(total()) + '\nزمان آماده شدن: ۱۵ دقیقه';
+        cart.clear();
+        renderCart();
+      };
+
+      renderCats();
+      renderMenu();
+      renderCart();
+    </script>
+  </body>
+</html>

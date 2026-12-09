@@ -46,6 +46,37 @@ const DRAFT_KEYS: (keyof Draft)[] = [
   'preferredTime',
 ];
 
+// رقم‌های فارسی و عربی را به رقم انگلیسی تبدیل می‌کند تا ترتیب عدد همیشه درست بماند.
+export function toLatinDigits(value: string): string {
+  return value
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+// فقط رقم و علامت + را نگه می‌دارد؛ فاصله و خط تیره را هم می‌پذیرد تا خواناتر باشد.
+export function keepPhoneChars(value: string): string {
+  return toLatinDigits(value).replace(/[^0-9+\s-]/g, '').slice(0, 20);
+}
+
+// شمارهٔ تمیز برای ذخیره و لینک تماس: فقط رقم، با + اگر بین‌المللی بود.
+export function normalizePhone(value: string): string {
+  const latin = toLatinDigits(value).replace(/[^\d+]/g, '');
+  const plus = latin.startsWith('+') ? '+' : '';
+  return plus + latin.replace(/[+]/g, '').slice(0, 15);
+}
+
+// نمایش خوانا برای پیام: ۰۹۳۷ ۳۳۳ ۶۰۶۳ به شکل 0937 333 6063
+export function formatPhone(value: string): string {
+  const n = normalizePhone(value);
+  const plus = n.startsWith('+') ? '+' : '';
+  const digits = n.replace('+', '');
+  if (digits.startsWith('98') && digits.length === 12) {
+    return `${plus}98 ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+  }
+  const groups = digits.length === 11 ? [digits.slice(0, 4), digits.slice(4, 7), digits.slice(7)] : [];
+  return plus + (groups.length ? groups.join(' ') : digits);
+}
+
 export function loadDraft(): Draft {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
@@ -99,10 +130,10 @@ export function validateStep(step: number, d: Draft): Errors {
   if (step === 3) {
     if (d.name.trim().length < 2) e.name = 'اسمت را بنویس تا بدانم چطور صدایت کنم.';
     if (d.name.trim().length > 40) e.name = 'نام کمی کوتاه‌تر بنویس.';
-    const phone = d.phone.trim();
+    const phone = normalizePhone(d.phone);
     if (!phone) e.phone = 'شماره تلفنت را بنویس تا بتوانم تماس بگیرم یا پیام بدهم.';
-    else if (!/^[+]?[0-9\u06F0-\u06F9\s-]{9,15}$/.test(phone))
-      e.phone = 'شماره تلفن معتبر به نظر نمی‌رسد؛ دوباره چک کن.';
+    else if (!/^[+]?[0-9]{10,14}$/.test(phone))
+      e.phone = 'شماره تلفن معتبر به نظر می‌رسد نه؛ ۱۱ رقم مثل ۰۹۱۲۳۴۵۶۷۸۹ بنویس.';
     const tg = d.telegramId.trim();
     if (!tg) e.telegramId = 'آیدی تلگرامت را بنویس (مثلاً @username) تا بتوانم پیام بدهم.';
     else if (!/^@?[a-zA-Z0-9_]{4,32}$/.test(tg))
@@ -113,7 +144,7 @@ export function validateStep(step: number, d: Draft): Errors {
         d.channel === 'ایمیل'
           ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)
           : d.channel === 'واتساپ'
-            ? /^[+]?[0-9\u06F0-\u06F9\s-]{9,15}$/.test(c)
+            ? /^[+]?[0-9]{10,14}$/.test(normalizePhone(c))
             : /^@?[a-zA-Z0-9_]{4,32}$/.test(c);
       if (!ok) e.contact = 'این آیدی یا شماره معتبر به نظر نمی‌رسد؛ دوباره چک کن.';
     }
@@ -143,9 +174,9 @@ export function buildMessage(d: Draft): string {
     `• زمان: ${clean(d.timeline, 80)}`,
     `• وضعیت: ${clean(d.readiness, 80)}`,
     `• نام: ${clean(d.name, 40)}`,
-    `• شماره تلفن: ${clean(d.phone, 40)}`,
+    `• شماره تلفن: ${formatPhone(d.phone)}`,
     `• آیدی تلگرام: ${clean(d.telegramId, 60)}`,
-    `• تماس: ${clean(d.contact, 120)} (${clean(d.channel, 20)})`,
+    `• تماس: ${d.channel === 'واتساپ' ? formatPhone(d.contact) : clean(d.contact, 120)} (${clean(d.channel, 20)})`,
   ];
   if (d.preferredTime) lines.push(`• زمان مناسب تماس: ${clean(d.preferredTime, 40)}`);
   lines.push('', '(این پیام از فرم سایت ساخته شده)');

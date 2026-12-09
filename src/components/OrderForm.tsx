@@ -12,6 +12,8 @@ import {
   buildMessage,
   clearDraft,
   emptyDraft,
+  formatPhone,
+  keepPhoneChars,
   loadDraft,
   saveDraft,
   telegramUrl,
@@ -322,10 +324,15 @@ export function OrderForm() {
                     inputMode="tel"
                     maxLength={20}
                     value={draft.phone}
-                    onChange={(e) => set('phone', e.target.value)}
+                    onChange={(e) => set('phone', keepPhoneChars(e.target.value))}
                     autoComplete="tel"
-                    placeholder="0912 000 0000"
+                    placeholder="0912 345 6789"
                   />
+                  {draft.phone.trim().length > 0 && (
+                    <span className="hint">
+                      برای تماس: <bdi dir="ltr">{formatPhone(draft.phone)}</bdi>
+                    </span>
+                  )}
                   {errors.phone && <span className="err">{errors.phone}</span>}
                 </label>
 
@@ -372,7 +379,12 @@ export function OrderForm() {
                     dir="ltr"
                     inputMode={draft.channel === 'واتساپ' ? 'tel' : 'text'}
                     value={draft.contact}
-                    onChange={(e) => set('contact', e.target.value)}
+                    onChange={(e) =>
+                      set(
+                        'contact',
+                        draft.channel === 'واتساپ' ? keepPhoneChars(e.target.value) : e.target.value,
+                      )
+                    }
                     placeholder={
                       draft.channel === 'ایمیل'
                         ? 'name@example.com'

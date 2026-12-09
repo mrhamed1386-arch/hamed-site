@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>عکاسی قاب | عکس عروسی و پرتره</title>
+    <link rel="stylesheet" href="/demo/demo.css" />
+    <style>
+      :root {
+        --peach: #f2a38a;
+        --cream: #f7e8d6;
+        --line: #3a2f2a;
+        --card: #1b1512;
+        --ink: #f8efe6;
+      }
+      body {
+        background:
+          radial-gradient(60% 40% at 80% 0%, rgba(242, 163, 138, 0.16), transparent 62%),
+          #100c0a;
+        color: var(--ink);
+      }
+      .top {
+        position: sticky;
+        top: 38px;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(16, 12, 10, 0.92);
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+      .brand i {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--peach);
+        color: var(--peach);
+        font-style: normal;
+      }
+      .wrap {
+        max-width: 1060px;
+        margin-inline: auto;
+        padding: 0 20px 40px;
+      }
+      .hero {
+        padding: 54px 0 30px;
+        text-align: center;
+      }
+      .hero h1 {
+        font-size: clamp(28px, 4.8vw, 44px);
+      }
+      .hero p {
+        margin: 12px auto 0;
+        max-width: 38rem;
+        color: #d8c6b9;
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .ph {
+        aspect-ratio: 3/4;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-size: 30px;
+        color: rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: transform 0.18s ease;
+      }
+      .ph:hover {
+        transform: translateY(-3px);
+      }
+      .ph.on {
+        border-color: var(--cream);
+      }
+      .packages {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 26px;
+      }
+      .pack {
+        padding: 18px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        cursor: pointer;
+      }
+      .pack.on {
+        border-color: var(--peach);
+        box-shadow: 0 0 0 1px var(--peach) inset;
+      }
+      .pack h3 {
+        font-size: 16px;
+      }
+      .pack ul {
+        margin: 10px 0 0;
+        padding-inline-start: 18px;
+        font-size: 13px;
+        color: #d8c6b9;
+      }
+      .pack .price {
+        margin-top: 12px;
+        font-weight: 800;
+        color: var(--peach);
+      }
+      .booking {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 30px;
+        padding: 22px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .booking h2 {
+        font-size: 18px;
+      }
+      .booking label {
+        display: block;
+        margin-top: 12px;
+        font-size: 12px;
+        color: #c5b2a5;
+      }
+      .booking input,
+      .booking select {
+        width: 100%;
+        margin-top: 5px;
+        padding: 9px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #140f0d;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        margin-top: 16px;
+        padding: 11px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--peach);
+        color: #2b1109;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .sum {
+        font-size: 13px;
+        color: #d8c6b9;
+        line-height: 2;
+      }
+      .sum b {
+        color: var(--cream);
+        font-size: 22px;
+        display: block;
+      }
+      .result {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #f7d9c9;
+        white-space: pre-line;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 32px;
+        padding-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12.5px;
+        color: #b7a396;
+      }
+      @media (max-width: 820px) {
+        .gallery {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .packages,
+        .booking {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span><b>نمونه نمایشی</b> — عکس‌ها و پکیج‌ها نمونه‌اند؛ رزرو واقعی ثبت نمی‌شود.</span>
+      <a href="/#work">بازگشت به سایت</a>
+    </div>
+
+    <header class="top">
+      <span class="brand"><i>ق</i> عکاسی قاب</span>
+      <a href="#book" style="font-size: 13px; color: var(--peach)">رزرو تاریخ</a>
+    </header>
+
+    <main class="wrap">
+      <div class="hero">
+        <h1>عکس‌هایی که بعد از ده سال هم دوستشان داری</h1>
+        <p>
+          پرتره، نامزدی و عروسی؛ نور طبیعی و رنگ آرام. یک نمونه را انتخاب کن تا سبک کار را ببینی.
+        </p>
+      </div>
+
+      <div class="gallery" id="gallery"></div>
+
+      <div class="packages" id="packages"></div>
+
+      <div class="booking" id="book">
+        <div>
+          <h2>رزرو تاریخ</h2>
+          <label for="date">تاریخ</label>
+          <input id="date" type="date" />
+          <label for="place">محل عکاسی</label>
+          <select id="place">
+            <option value="0">استودیو</option>
+            <option value="1500000">محل دلخواه شما (+۱٫۵ میلیون)</option>
+          </select>
+          <label for="people">تعداد نفرات</label>
+          <input id="people" type="number" min="1" max="20" value="2" />
+          <button class="btn" type="button" id="send">ثبت درخواست</button>
+          <p class="result" id="result"></p>
+        </div>
+        <div class="sum">
+          پکیج انتخابی
+          <b id="pkg-name">پرتره</b>
+          جمع تقریبی
+          <b id="total">۰ تومان</b>
+          <span id="detail"></span>
+        </div>
+      </div>
+
+      <footer>
+        <span>© عکاسی قاب — اصفهان</span>
+        <span>هر روز ۱۰ تا ۲۰ · رزرو: ۰۹۱۲ ۰۰۰ ۰۰۰۰</span>
+      </footer>
+    </main>
+
+    <script>
+      const SHOTS = [
+        { label: 'پرتره', color: 'linear-gradient(140deg,#f2a38a,#8f4a3a)' },
+        { label: 'نامزدی', color: 'linear-gradient(140deg,#e8c07d,#8a6234)' },
+        { label: 'عروسی', color: 'linear-gradient(140deg,#dcc4b0,#6b4a3d)' },
+        { label: 'خانوادگی', color: 'linear-gradient(140deg,#b7c9a8,#4a5c40)' },
+      ];
+      const PACKAGES = [
+        { name: 'پرتره', price: 2500000, items: ['۱ ساعت عکاسی', '۱۵ عکس ویرایش‌شده', 'تحویل ۵ روزه'] },
+        { name: 'نامزدی', price: 4800000, items: ['۳ ساعت عکاسی', '۴۰ عکس ویرایش‌شده', 'آلبوم دیجیتال'] },
+        { name: 'عروسی', price: 9500000, items: ['تمام روز', '۹۰ عکس ویرایش‌شده', 'آلبوم چاپی'] },
+      ];
+      const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      const money = (n) => fa(Math.round(n).toLocaleString('en-US')) + ' تومان';
+
+      let picked = PACKAGES[0];
+      const galleryEl = document.getElementById('gallery');
+      const packagesEl = document.getElementById('packages');
+      const resultEl = document.getElementById('result');
+
+      function renderGallery() {
+        galleryEl.innerHTML = '';
+        SHOTS.forEach((s) => {
+          const d = document.createElement('div');
+          d.className = 'ph';
+          d.style.background = s.color;
+          d.textContent = s.label;
+          galleryEl.append(d);
+        });
+      }
+
+      function renderPackages() {
+        packagesEl.innerHTML = '';
+        PACKAGES.forEach((p) => {
+          const el = document.createElement('article');
+          el.className = 'pack' + (p.name === picked.name ? ' on' : '');
+          el.innerHTML =
+            '<h3>' + p.name + '</h3><ul>' +
+            p.items.map((i) => '<li>' + i + '</li>').join('') +
+            '</ul><p class="price">' + money(p.price) + '</p>';
+          el.onclick = () => {
+            picked = p;
+            renderPackages();
+            renderTotal();
+          };
+          packagesEl.append(el);
+        });
+      }
+
+      function renderTotal() {
+        const place = Number(document.getElementById('place').value);
+        document.getElementById('pkg-name').textContent = picked.name;
+        document.getElementById('total').textContent = money(picked.price + place);
+        document.getElementById('detail').textContent =
+          'شامل ' + picked.items.length + ' مورد · ' + (place ? 'محل دلخواه' : 'استودیو');
+      }
+
+      document.getElementById('place').onchange = renderTotal;
+
+      document.getElementById('send').onclick = () => {
+        const date = document.getElementById('date').value;
+        if (!date) {
+          resultEl.textContent = 'اول تاریخ را انتخاب کن.';
+          return;
+        }
+        const people = document.getElementById('people').value;
+        resultEl.textContent =
+          'درخواستت ثبت شد.\nپکیج ' + picked.name + ' · ' + fa(people) + ' نفر\nبرای تأیید تاریخ تماس می‌گیریم.';
+      };
+
+      renderGallery();
+      renderPackages();
+      renderTotal();
+    </script>
+  </body>
+</html>
