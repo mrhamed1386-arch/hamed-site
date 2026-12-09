@@ -178,32 +178,6 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-school.png',
   },
   {
-    title: 'مشاور املاک «خانه‌یاب»',
-    kind: 'سایت جستجوی ملک',
-    blurb:
-      'آگهی‌ها با فیلتر معامله، محله، تعداد اتاق و قیمت؛ مشتری بدون تماس فقط گزینه‌های درست را می‌بیند.',
-    bullets: ['فیلتر چندشرطی', 'کارت آگهی با مشخصات', 'درخواست بازدید'],
-    tags: ['فیلتر', 'آگهی', 'املاک'],
-    tone: 'shop',
-    href: '/demo/estate/',
-    short: 'خانه‌یاب',
-    group: 'service',
-    image: '/images/demo-estate.png',
-  },
-  {
-    title: 'دفتر حقوقی «داد»',
-    kind: 'سایت خدمات حقوقی',
-    blurb:
-      'معرفی خدمات و یک برآوردگر سادهٔ هزینه؛ مشتری قبل از تماس می‌داند حدود هزینه چقدر است.',
-    bullets: ['معرفی خدمات', 'برآورد هزینهٔ تقریبی', 'درخواست مشاوره'],
-    tags: ['حقوقی', 'ماشین‌حساب', 'مشاوره'],
-    tone: 'clinic',
-    href: '/demo/lawyer/',
-    short: 'دفتر داد',
-    group: 'service',
-    image: '/images/demo-lawyer.png',
-  },
-  {
     title: 'عکاسی «قاب»',
     kind: 'سایت نمونه‌کار و رزرو',
     blurb:

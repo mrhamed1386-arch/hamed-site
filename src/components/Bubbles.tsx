@@ -1,4 +1,5 @@
-// آیکون‌های مربوط به کار سایت، روی یک قوس چیده شده‌اند و آرام شنا می‌کنند.
+// آیکون‌های مربوط به کار سایت، روی یک قوس چیده شده‌اند؛
+// هر کدام از یک زاویهٔ متفاوت وارد می‌شوند، آرام شنا می‌کنند و بیرون می‌روند.
 type IconName = 'laptop' | 'gamepad' | 'phone' | 'code' | 'cart' | 'cursor' | 'wifi' | 'cloud';
 
 const paths: Record<IconName, string> = {
@@ -20,17 +21,19 @@ const items: {
   size: number;
   delay: number;
   duration: number;
-  drift: number;
+  from: [number, number];
+  to: [number, number];
+  rot: [number, number];
 }[] = [
-  { icon: 'laptop', color: '#4f8cff', left: '3%', top: '11%', size: 56, delay: 0, duration: 9, drift: 22 },
-  { icon: 'wifi', color: '#2ec4b6', left: '14%', top: '14%', size: 38, delay: 1.4, duration: 11, drift: -18 },
-  { icon: 'code', color: '#a78bfa', left: '25%', top: '9%', size: 48, delay: 0.6, duration: 10, drift: 26 },
-  { icon: 'cursor', color: '#f6b73c', left: '36%', top: '13%', size: 34, delay: 2.2, duration: 12, drift: -16 },
-  { icon: 'cart', color: '#f472b6', left: '47%', top: '8%', size: 42, delay: 1, duration: 9.5, drift: 20 },
-  { icon: 'cloud', color: '#4ade80', left: '58%', top: '12%', size: 34, delay: 2.8, duration: 13, drift: -22 },
-  { icon: 'gamepad', color: '#4f8cff', left: '69%', top: '8%', size: 50, delay: 0.3, duration: 10.5, drift: 18 },
-  { icon: 'phone', color: '#2ec4b6', left: '80%', top: '13%', size: 38, delay: 1.8, duration: 12, drift: -20 },
-  { icon: 'code', color: '#a78bfa', left: '91%', top: '9%', size: 46, delay: 2.4, duration: 11, drift: 16 },
+  { icon: 'laptop', color: '#7d9fc4', left: '4%', top: '13%', size: 34, delay: 0, duration: 21, from: [-46, 34], to: [64, -38], rot: [-14, 10] },
+  { icon: 'wifi', color: '#6fa9a1', left: '15%', top: '9%', size: 24, delay: 3.6, duration: 18, from: [30, -40], to: [-52, 30], rot: [12, -9] },
+  { icon: 'code', color: '#9a90c0', left: '26%', top: '14%', size: 28, delay: 1.8, duration: 24, from: [-38, -34], to: [46, 44], rot: [-10, 14] },
+  { icon: 'cursor', color: '#c6a274', left: '38%', top: '8%', size: 21, delay: 6.2, duration: 19, from: [44, 22], to: [-30, -46], rot: [16, -8] },
+  { icon: 'cart', color: '#bd8a96', left: '49%', top: '15%', size: 26, delay: 2.7, duration: 22, from: [-30, 46], to: [52, -30], rot: [-12, 12] },
+  { icon: 'cloud', color: '#74a7b5', left: '60%', top: '9%', size: 23, delay: 5.1, duration: 20, from: [38, -36], to: [-44, 34], rot: [14, -11] },
+  { icon: 'gamepad', color: '#8f9bc7', left: '71%', top: '14%', size: 30, delay: 1.1, duration: 25, from: [-42, -30], to: [40, 48], rot: [-8, 13] },
+  { icon: 'phone', color: '#7fa8a3', left: '82%', top: '8%', size: 24, delay: 4.4, duration: 19.5, from: [28, 34], to: [-38, -32], rot: [11, -13] },
+  { icon: 'code', color: '#a58fae', left: '92%', top: '13%', size: 27, delay: 0.7, duration: 23, from: [-36, 40], to: [30, -36], rot: [-15, 9] },
 ];
 
 export function Bubbles() {
@@ -44,16 +47,20 @@ export function Bubbles() {
             {
               insetInlineStart: item.left,
               top: item.top,
-              width: `${item.size}px`,
-              height: `${item.size}px`,
-              animationDelay: `-${item.delay}s`,
-              animationDuration: `${item.duration}s`,
+              '--s': `${item.size}px`,
               '--tone': item.color,
-              '--drift': `${item.drift}px`,
+              '--dur': `${item.duration}s`,
+              '--delay': `-${item.delay}s`,
+              '--fx': `${item.from[0]}px`,
+              '--fy': `${item.from[1]}px`,
+              '--tx': `${item.to[0]}px`,
+              '--ty': `${item.to[1]}px`,
+              '--r0': `${item.rot[0]}deg`,
+              '--r1': `${item.rot[1]}deg`,
             } as React.CSSProperties
           }
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d={paths[item.icon]} />
           </svg>
         </span>

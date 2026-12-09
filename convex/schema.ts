@@ -25,6 +25,19 @@ export default defineSchema({
     .index('by_created', ['createdAt'])
     .index('by_status', ['status', 'createdAt']),
 
+  // نظرهای کاربران سایت. ایمیل و شماره فقط برای پیگیری در همین جدول می‌ماند
+  // و هیچ‌جا نمایش داده نمی‌شود؛ فقط نام، امتیاز و متن نظر عمومی است.
+  reviews: defineTable({
+    name: v.string(),
+    email: v.string(),
+    phone: v.string(),
+    rating: v.number(),
+    text: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_created', ['createdAt'])
+    .index('by_email', ['email', 'createdAt']),
+
   // رمز پنل مدیریت. فقط یک ردیف دارد و رمز به‌صورت درهم‌شده (هش) ذخیره می‌شود.
   adminAuth: defineTable({
     salt: v.string(),

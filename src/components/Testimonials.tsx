@@ -1,45 +1,285 @@
-// بازخوردها باید واقعی باشند. تا وقتی جملهٔ واقعی با اجازهٔ مشتری نداری،
-// همین آرایه را خالی بگذار. یک نمونهٔ ساختار (متن را با حرف واقعی عوض کن):
-// { text: '...', role: '...', tag: '...' },
-const reviews: { text: string; role: string; tag: string }[] = [];
+import { useEffect, useState } from 'react';
+import { loadReviews, reviewsReady, submitReview, type Review } from '../lib/reviews';
+
+const faNum = (n: number) => n.toLocaleString('fa-IR');
+
+function Stars({ value, size = 15 }: { value: number; size?: number }) {
+  return (
+    <span className="stars" aria-label={`${faNum(value)} از ۵`} style={{ fontSize: size }}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} className={n <= Math.round(value) ? 'star is-on' : 'star'} aria-hidden="true">
+          ★
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const EMPTY = { name: '', email: '', phone: '', text: '' };
 
 export function Testimonials() {
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [rating, setRating] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState<'saved' | 'duplicate' | 'failed' | 'off' | null>(null);
+
+  const refresh = async () => {
+    const rows = await loadReviews();
+    setReviews(rows);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (!reviewsReady) {
+      setLoading(false);
+      return;
+    }
+    void refresh();
+  }, []);
+
+  const count = reviews.length;
+  const average = count ? reviews.reduce((sum, r) => sum + r.rating, 0) / count : 0;
+  const bars = [5, 4, 3, 2, 1].map((n) => ({
+    n,
+    value: count ? Math.round((reviews.filter((r) => r.rating === n).length / count) * 100) : 0,
+  }));
+
+  const set = (key: keyof typeof EMPTY, value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: '' }));
+    setResult(null);
+  };
+
+  const send = async () => {
+    const e: Record<string, string> = {};
+    if (form.name.trim().length < 2) e.name = 'نام و فامیل را بنویس.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = 'ایمیل معتبر نیست.';
+    if (!/^[+]?[0-9]{10,14}$/.test(form.phone.replace(/[^\d+]/g, ''))) {
+      e.phone = 'شماره تماس معتبر نیست.';
+    }
+    if (!rating) e.rating = 'یک امتیاز از ۱ تا ۵ بده.';
+    if (form.text.trim().length < 10) e.text = 'حداقل ۱۰ حرف بنویس.';
+    setErrors(e);
+    if (Object.keys(e).length > 0) return;
+
+    setSending(true);
+    const res = await submitReview({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      rating,
+      text: form.text.trim(),
+    });
+    setSending(false);
+    setResult(res);
+    if (res === 'saved' || res === 'duplicate') {
+      setForm(EMPTY);
+      setRating(0);
+      setOpen(false);
+      if (res === 'saved') await refresh();
+    }
+  };
+
   return (
     <section className="section reviews-section" id="reviews">
       <div className="shell">
         <div className="head reveal">
-          <p className="eyebrow">بازخورد مشتری‌ها</p>
-          <h2 className="section-title">اینجا جای حرف واقعی مشتری است</h2>
+          <p className="eyebrow">نظر و امتیاز</p>
+          <h2 className="section-title">نظرت را بنویس، بقیه هم می‌بینند</h2>
           <p className="section-lead">
-            هنوز بازخوردی را با اجازهٔ صاحبش منتشر نکرده‌ام. هر جمله‌ای که اینجا می‌آید، واقعی است
-            و با نام خود مشتری.
+            هر کسی می‌تواند امتیاز بدهد و نظر بنویسد. فقط نام، امتیاز و متن نظر نمایش داده می‌شود؛
+            ایمیل و شماره تماس فقط در پایگاه‌داده می‌ماند و جایی دیده نمی‌شود.
           </p>
         </div>
 
-        {reviews.length === 0 ? (
-          <div className="review-empty reveal">
-            <p className="review-empty-title">هنوز بازخوردی منتشر نشده</p>
-            <p className="review-empty-text">
-              اگر با من کار کرده‌اید، یک جمله از تجربه‌تان بفرستید. با نام خودتان همین‌جا می‌گذارم.
-            </p>
-            <a className="review-empty-link" href="#contact">
-              راه‌های تماس
-            </a>
+        <div className="review-top reveal">
+          <div className="review-summary">
+            <div className="review-score">
+              <b>{count ? average.toLocaleString('fa-IR', { maximumFractionDigits: 1 }) : '—'}</b>
+              <Stars value={average} size={17} />
+              <span className="review-count">
+                {count ? `از ${faNum(count)} نظر` : 'هنوز نظری ثبت نشده'}
+              </span>
+            </div>
+            <div className="review-bars">
+              {bars.map((b) => (
+                <div className="review-bar" key={b.n}>
+                  <span className="bar-label">{faNum(b.n)}</span>
+                  <span className="bar-track">
+                    <i style={{ width: `${b.value}%` }} />
+                  </span>
+                  <span className="bar-value">{faNum(b.value)}٪</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="review-cta">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="review-form"
+            >
+              {open ? 'بستن فرم' : 'نوشتن نظر'}
+            </button>
+            {!reviewsReady && (
+              <p className="review-privacy">ثبت نظر الان روی این نسخه فعال نیست.</p>
+            )}
+          </div>
+        </div>
+
+        {open && (
+          <form
+            className="form-card review-form reveal"
+            id="review-form"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send();
+            }}
+          >
+            <div className="review-fields">
+              <label className={`field${errors.name ? ' has-error' : ''}`} htmlFor="rv-name">
+                <span>نام و فامیل</span>
+                <input
+                  id="rv-name"
+                  className="input"
+                  maxLength={40}
+                  value={form.name}
+                  onChange={(e) => set('name', e.target.value)}
+                  autoComplete="name"
+                  placeholder="مثلاً سارا محمدی"
+                />
+                {errors.name && <span className="err">{errors.name}</span>}
+              </label>
+
+              <label className={`field${errors.email ? ' has-error' : ''}`} htmlFor="rv-email">
+                <span>ایمیل</span>
+                <input
+                  id="rv-email"
+                  className="input"
+                  dir="ltr"
+                  inputMode="email"
+                  maxLength={120}
+                  value={form.email}
+                  onChange={(e) => set('email', e.target.value)}
+                  autoComplete="email"
+                  placeholder="name@example.com"
+                />
+                {errors.email && <span className="err">{errors.email}</span>}
+              </label>
+
+              <label className={`field${errors.phone ? ' has-error' : ''}`} htmlFor="rv-phone">
+                <span>شماره تماس</span>
+                <input
+                  id="rv-phone"
+                  className="input"
+                  dir="ltr"
+                  inputMode="tel"
+                  maxLength={20}
+                  value={form.phone}
+                  onChange={(e) => set('phone', e.target.value)}
+                  autoComplete="tel"
+                  placeholder="0912 345 6789"
+                />
+                {errors.phone && <span className="err">{errors.phone}</span>}
+              </label>
+            </div>
+
+            <div className={`field${errors.rating ? ' has-error' : ''}`}>
+              <span id="rv-rate-label">امتیاز تو</span>
+              <div className="rate-row" role="group" aria-labelledby="rv-rate-label">
+                {[5, 4, 3, 2, 1].map((n) => (
+                  <button
+                    type="button"
+                    key={n}
+                    className={`rate-btn${rating >= n ? ' is-on' : ''}`}
+                    aria-pressed={rating === n}
+                    aria-label={`${faNum(n)} ستاره`}
+                    onClick={() => {
+                      setRating(n);
+                      setErrors((e) => ({ ...e, rating: '' }));
+                      setResult(null);
+                    }}
+                  >
+                    ★
+                  </button>
+                ))}
+                <span className="rate-note">
+                  {rating ? `${faNum(rating)} از ۵` : 'یکی را انتخاب کن'}
+                </span>
+              </div>
+              {errors.rating && <span className="err">{errors.rating}</span>}
+            </div>
+
+            <label className={`field${errors.text ? ' has-error' : ''}`} htmlFor="rv-text">
+              <span>نظر تو</span>
+              <textarea
+                id="rv-text"
+                className="textarea"
+                maxLength={600}
+                value={form.text}
+                onChange={(e) => set('text', e.target.value)}
+                placeholder="چه چیزی خوب بود؟ چه چیزی می‌شد بهتر باشد؟"
+              />
+              <span className="counter">{faNum(form.text.trim().length)} / ۶۰۰</span>
+              {errors.text && <span className="err">{errors.text}</span>}
+            </label>
+
+            <div className="review-form-foot">
+              <button type="submit" className="btn btn-primary" disabled={sending}>
+                {sending ? 'در حال ثبت…' : 'ثبت نظر'}
+              </button>
+              <p className="review-privacy">
+                ایمیل و شماره فقط برای پیگیری در پایگاه‌داده ذخیره می‌شود و در سایت نمایش داده
+                نمی‌شود.
+              </p>
+            </div>
+
+            {result === 'failed' && (
+              <p className="err">ثبت نشد. یک بار دیگر تلاش کن.</p>
+            )}
+            {result === 'off' && <p className="err">ثبت نظر الان فعال نیست.</p>}
+          </form>
+        )}
+
+        {result === 'saved' && <p className="review-ok">نظرت ثبت شد و پایین فهرست دیده می‌شود.</p>}
+        {result === 'duplicate' && <p className="review-ok">همین نظر چند لحظه پیش ثبت شده بود.</p>}
+
+        {loading ? (
+          <p className="review-privacy">در حال خواندن نظرها…</p>
+        ) : reviews.length > 0 ? (
+          <div className="review-list">
+            {reviews.map((r, i) => (
+              <article className="review-item reveal" key={`${r.createdAt}-${i}`}>
+                <div className="review-item-head">
+                  <span className="review-avatar" aria-hidden="true">
+                    {r.name.trim().charAt(0)}
+                  </span>
+                  <div>
+                    <p className="review-name">{r.name}</p>
+                    <span className="review-date">
+                      {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(
+                        new Date(r.createdAt),
+                      )}
+                    </span>
+                  </div>
+                  <Stars value={r.rating} />
+                </div>
+                <p className="review-text">{r.text}</p>
+              </article>
+            ))}
           </div>
         ) : (
-          <div className="review-grid">
-            {reviews.map((r) => (
-              <figure className="review-card reveal" key={r.text}>
-                <span className="review-quote" aria-hidden="true">
-                  ”
-                </span>
-                <blockquote>{r.text}</blockquote>
-                <figcaption>
-                  <span className="review-role">{r.role}</span>
-                  <span className="tag">{r.tag}</span>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="review-empty reveal">
+            <p className="review-empty-title">هنوز نظری ثبت نشده</p>
+            <p className="review-empty-text">اولین نفر باش؛ نظرت با نام خودت همین‌جا می‌ماند.</p>
           </div>
         )}
       </div>
