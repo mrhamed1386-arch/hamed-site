@@ -335,9 +335,9 @@ export function AdminApp() {
 
             {isSetup && !setupReady && (
               <p className="adm-note">
-                کد نصب هنوز تنظیم نشده است. در داشبورد Convex، بخش Environment Variables، یک متغیر
-                به اسم <span dir="ltr">ADMIN_SETUP_CODE</span> با یک مقدار دلخواه (حداقل ۲۰ نویسه)
-                بگذار و این صفحه را دوباره باز کن.
+                کد نصب آماده نیست. در داشبورد Convex، بخش Environment Variables، یک متغیر به اسم{' '}
+                <span dir="ltr">ADMIN_SETUP_CODE</span> با یک کد دلخواه (حداقل ۱۶ نویسه) بگذار و این
+                صفحه را دوباره باز کن.
               </p>
             )}
 

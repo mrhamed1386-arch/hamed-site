@@ -107,6 +107,20 @@ export const newOrder = internalAction({
   },
 });
 
+// ---------- تست اتصال ربات ----------
+// با «npx convex run notify:test» یک پیام واقعی به تلگرام می‌رود
+// تا مطمئن شوی توکن و آیدی چت درست هستند.
+export const test = internalAction({
+  args: {},
+  handler: async () => {
+    if (!BOT_TOKEN() || !CHAT_ID()) {
+      return { sent: false, reason: 'TELEGRAM_BOT_TOKEN یا TELEGRAM_CHAT_ID تنظیم نشده است.' };
+    }
+    const sent = await sendTelegram('ربات وصل شد ✅\nاز این به بعد سفارش‌های جدید سایت همین‌جا می‌آید.');
+    return { sent, reason: sent ? '' : 'تلگرام پیام را قبول نکرد. توکن یا آیدی چت را چک کن.' };
+  },
+});
+
 // ---------- یادآوری روزانه ----------
 export const reminder = internalAction({
   args: {},

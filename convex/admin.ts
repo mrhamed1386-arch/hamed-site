@@ -25,13 +25,14 @@ function randomToken(): string {
 }
 
 // مقایسهٔ ثابت‌زمان تا از روی زمان پاسخ نتوان رمز را حدس زد.
+// طول هم در همان حلقه سنجیده می‌شود، تا طول کد لو نرود.
 function sameText(a: string, b: string): boolean {
   const enc = new TextEncoder();
   const x = enc.encode(a);
   const y = enc.encode(b);
-  if (x.length !== y.length) return false;
-  let diff = 0;
-  for (let i = 0; i < x.length; i += 1) diff |= x[i] ^ y[i];
+  const size = Math.max(x.length, y.length);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < size; i += 1) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
   return diff === 0;
 }
 
@@ -53,16 +54,14 @@ async function sha256(text: string): Promise<string> {
   return hex(new Uint8Array(digest));
 }
 
-// رمز را درهم می‌کنیم. PBKDF2 اول؛ اگر محیط پشتیبانی نکرد، SHA-256 یک‌مرحله‌ای.
-async function hashPassword(
-  password: string,
-  salt: string,
-): Promise<{ hash: string; method: string; iterations: number }> {
-  try {
-    return { hash: await pbkdf2(password, salt, ITERATIONS), method: 'pbkdf2', iterations: ITERATIONS };
-  } catch {
-    return { hash: await sha256(`${salt}:${password}`), method: 'sha256', iterations: 1 };
-  }
+// رمز را فقط با PBKDF2 درهم می‌کنیم. اگر سرور پشتیبانی نکند، خطا می‌دهیم؛
+// هیچ‌وقت رمز با روش ضعیف‌تر ذخیره نمی‌شود.
+async function hashPassword(password: string, salt: string) {
+  return {
+    hash: await pbkdf2(password, salt, ITERATIONS),
+    method: 'pbkdf2',
+    iterations: ITERATIONS,
+  };
 }
 
 type AuthRecord = { salt: string; hash: string; method: string; iterations: number };
@@ -106,7 +105,14 @@ async function requireSession(ctx: QueryCtx | MutationCtx, token: string) {
 }
 
 // کد نصب فقط از متغیر محیطی خوانده می‌شود؛ هیچ‌وقت در دیتابیس یا سایت نیست.
-const SETUP_CODE = () => process.env.ADMIN_SETUP_CODE ?? '';
+const SETUP_CODE = () => (process.env.ADMIN_SETUP_CODE ?? '').trim();
+// کد کوتاه با حدس زدن پیدا می‌شود؛ پس کمتر از این تعداد نویسه قبول نیست.
+const MIN_SETUP_CODE = 16;
+
+function shortSetupCode(): boolean {
+  const code = SETUP_CODE();
+  return Boolean(code) && code.length < MIN_SETUP_CODE;
+}
 
 // ---------- وضعیت اولیه ----------
 // پنل از این می‌فهمد رمز تنظیم شده یا نه.
@@ -114,7 +120,7 @@ export const publicStatus = query({
   args: {},
   handler: async (ctx) => {
     const auth = await ctx.db.query('adminAuth').first();
-    return { configured: Boolean(auth), setupReady: Boolean(SETUP_CODE()) };
+    return { configured: Boolean(auth), setupReady: Boolean(SETUP_CODE()) && !shortSetupCode() };
   },
 });
 
@@ -134,6 +140,12 @@ export const setup = mutation({
         ok: false as const,
         message:
           'برای امنیت، اول کد نصب (ADMIN_SETUP_CODE) را در داشبورد Convex بگذار. بعد از آن این فرم کار می‌کند.',
+      };
+    }
+    if (shortSetupCode()) {
+      return {
+        ok: false as const,
+        message: `کد نصب کوتاه است. در داشبورد Convex یک کد حداقل ${MIN_SETUP_CODE} نویسه بگذار.`,
       };
     }
 
@@ -184,7 +196,12 @@ export const setup = mutation({
       return { ok: false as const, message: 'رمز خیلی بلند است؛ کوتاه‌ترش کن.' };
     }
     const salt = randomToken();
-    const hashed = await hashPassword(password, salt);
+    let hashed: Awaited<ReturnType<typeof hashPassword>>;
+    try {
+      hashed = await hashPassword(password, salt);
+    } catch {
+      return { ok: false as const, message: 'درهم‌سازی رمز در این سرور ممکن نشد؛ بعداً دوباره امتحان کن.' };
+    }
     await ctx.db.insert('adminAuth', { salt, ...hashed, updatedAt: Date.now() });
     if (guard) await ctx.db.delete(guard._id);
     const token = await newSession(ctx);
@@ -276,7 +293,12 @@ export const changePassword = mutation({
     }
 
     const salt = randomToken();
-    const hashed = await hashPassword(args.next, salt);
+    let hashed: Awaited<ReturnType<typeof hashPassword>>;
+    try {
+      hashed = await hashPassword(args.next, salt);
+    } catch {
+      return { ok: false as const, message: 'درهم‌سازی رمز در این سرور ممکن نشد؛ بعداً دوباره امتحان کن.' };
+    }
     await ctx.db.patch(auth._id, { salt, ...hashed, updatedAt: Date.now() });
     // همهٔ نشست‌های قبلی باطل می‌شوند.
     const sessions = await ctx.db.query('adminSessions').take(50);
