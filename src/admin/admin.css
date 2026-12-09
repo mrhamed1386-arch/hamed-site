@@ -1,0 +1,455 @@
+/* پنل مدیریت: صفحهٔ /admin */
+.adm {
+  min-height: 100vh;
+  padding-block: 28px 56px;
+  background: var(--bg);
+}
+
+.adm-shell {
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.adm-center {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+}
+
+.adm h1 {
+  font-size: clamp(22px, 4vw, 28px);
+}
+
+.adm h2 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.adm-eyebrow {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.adm-muted {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.adm-card {
+  width: 100%;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.adm-login {
+  max-width: 420px;
+}
+
+.adm-login .adm-muted {
+  margin-bottom: 18px;
+}
+
+.adm-field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.adm-field > span {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.adm-input {
+  width: 100%;
+  min-height: 46px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.adm-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.adm-error {
+  color: var(--error);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.adm-note {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.adm-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.adm-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.adm-btn-primary {
+  background: linear-gradient(100deg, #245ee0 0%, #3a5ce8 52%, #5540db 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.adm-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(100deg, #1a4ec4 0%, #2f4fd6 52%, #4a35cc 100%);
+}
+
+.adm-btn-block {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.adm-btn-ghost {
+  border-color: var(--border-subtle);
+  font-weight: 500;
+  font-size: 13px;
+  min-height: 38px;
+  padding: 0 12px;
+}
+
+.adm-btn-tiny {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.adm-btn-danger {
+  color: var(--error);
+  border-color: rgba(255, 122, 122, 0.35);
+}
+
+.adm-link {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.adm-link:hover {
+  color: var(--text-primary);
+}
+
+/* ---------- سربرگ ---------- */
+.adm-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.adm-top-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- آمار ---------- */
+.adm-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 560px) {
+  .adm-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.adm-stat {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-stat span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.adm-stat b {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ---------- نوار ابزار ---------- */
+.adm-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.adm-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.adm-chip span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.adm-chip.is-active {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: rgba(91, 155, 255, 0.12);
+}
+
+.adm-search {
+  max-width: 260px;
+  min-height: 38px;
+  font-size: 13.5px;
+}
+
+/* ---------- کارت سفارش ---------- */
+.adm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-order {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border-inline-start: 3px solid var(--border-strong);
+}
+
+.adm-order.is-new {
+  border-inline-start-color: var(--accent);
+}
+
+.adm-order.is-contacted {
+  border-inline-start-color: var(--warn);
+}
+
+.adm-order.is-done {
+  border-inline-start-color: var(--mint);
+}
+
+.adm-order.is-ignored {
+  border-inline-start-color: var(--border-strong);
+  opacity: 0.72;
+}
+
+.adm-order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-who b {
+  font-size: 15.5px;
+}
+
+.adm-date {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.adm-badge {
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.adm-badge.is-new {
+  background: rgba(91, 155, 255, 0.14);
+  color: #bcd4ff;
+  border-color: rgba(91, 155, 255, 0.4);
+}
+
+.adm-badge.is-contacted {
+  background: rgba(245, 200, 107, 0.14);
+  color: #ffe0b8;
+  border-color: rgba(245, 200, 107, 0.4);
+}
+
+.adm-badge.is-done {
+  background: rgba(74, 227, 181, 0.14);
+  color: #b7f5e2;
+  border-color: rgba(74, 227, 181, 0.4);
+}
+
+.adm-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+@media (min-width: 620px) {
+  .adm-rows {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.adm-rows div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.adm-rows span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.adm-rows b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.adm-idea {
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.9;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adm-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.adm-contact-item {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 4px 11px;
+  color: var(--text-primary);
+}
+
+a.adm-contact-item:hover {
+  border-color: var(--accent);
+}
+
+.adm-mini {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.adm-order-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.adm-empty {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.adm-foot {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.adm-password {
+  margin-bottom: 16px;
+}

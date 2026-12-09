@@ -2,15 +2,18 @@
 // هیچ منطق سمت سروری (داده، لاگین، پرداخت) اینجا نیست؛ فقط فایل‌های آمادهٔ dist سرو می‌شوند.
 
 const SECURITY_HEADERS = {
-  // Content-Security-Policy: فقط منابع همین دامنه + inline (برای دموها لازم است).
+  // Content-Security-Policy: تنها جای تعریف این قانون. اسکریپت درون‌صفحه‌ای مجاز نیست؛
+  // اتصال شبکه فقط به همین دامنه و به دیتابیس خودمان باز است.
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://*.convex.cloud; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://bold-aardvark-900.convex.cloud; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
   // جلوگیری از MIME-sniffing
   'X-Content-Type-Options': 'nosniff',
   // جلوگیری از قرارگیری در iframe (Clickjacking)
   'X-Frame-Options': 'DENY',
   // کنترل اطلاعات referrer
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // فیلتر قدیمی XSS مرورگر لازم نیست و می‌تواند آسیب بزند.
+  'X-XSS-Protection': '0',
   // غیرفعال کردن قابلیت‌های حساس مرورگر
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
   // اجبار HTTPS

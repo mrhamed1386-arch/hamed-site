@@ -1,0 +1,108 @@
+import { ConvexHttpClient } from 'convex/browser';
+import type { FunctionReference } from 'convex/server';
+
+// آدرس پایگاه‌داده هنگام ساخت سایت خوانده می‌شود (متغیر VITE_CONVEX_URL).
+const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
+
+export const adminAvailable = Boolean(url);
+
+const ref = (name: string) => name as unknown as FunctionReference<any, any, any>;
+const QUERY = { status: ref('admin:publicStatus'), list: ref('admin:list') };
+const MUTATION = {
+  setup: ref('admin:setup'),
+  login: ref('admin:login'),
+  logout: ref('admin:logout'),
+  setStatus: ref('admin:setStatus'),
+  changePassword: ref('admin:changePassword'),
+};
+
+let client: ConvexHttpClient | null = null;
+
+function getClient(): ConvexHttpClient {
+  if (!url) throw new Error('off');
+  if (!client) client = new ConvexHttpClient(url);
+  return client;
+}
+
+const TIMEOUT_MS = 12000;
+
+function withTimeout<T>(work: Promise<T>): Promise<T> {
+  const timeout = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS),
+  );
+  return Promise.race([work, timeout]);
+}
+
+export type AdminOrder = {
+  id: string;
+  createdAt: number;
+  status: string;
+  type: string;
+  idea: string;
+  budget: string;
+  timeline: string;
+  readiness: string;
+  name: string;
+  phone: string;
+  telegramId: string;
+  channel: string;
+  contact: string;
+  preferredTime: string;
+};
+
+export type AuthResult = { ok: boolean; token?: string; message?: string };
+
+export async function fetchStatus(): Promise<{ configured: boolean; setupReady: boolean }> {
+  const result = (await withTimeout(getClient().query(QUERY.status, {}))) as {
+    configured: boolean;
+    setupReady: boolean;
+  };
+  return result;
+}
+
+export async function setupAdmin(password: string, code: string): Promise<AuthResult> {
+  const result = (await withTimeout(
+    getClient().mutation(MUTATION.setup, { password, code }),
+  )) as AuthResult;
+  return result;
+}
+
+export async function loginAdmin(password: string): Promise<AuthResult> {
+  const result = (await withTimeout(getClient().mutation(MUTATION.login, { password }))) as AuthResult;
+  return result;
+}
+
+export async function logoutAdmin(token: string): Promise<void> {
+  try {
+    await withTimeout(getClient().mutation(MUTATION.logout, { token }));
+  } catch {
+    /* خروج محلی هم کافی است */
+  }
+}
+
+export async function loadOrders(token: string): Promise<AdminOrder[]> {
+  const result = (await withTimeout(getClient().query(QUERY.list, { token }))) as AdminOrder[];
+  return result;
+}
+
+export async function updateStatus(
+  token: string,
+  id: string,
+  status: string,
+): Promise<{ ok: boolean; message?: string }> {
+  const result = (await withTimeout(
+    getClient().mutation(MUTATION.setStatus, { token, id, status }),
+  )) as { ok: boolean; message?: string };
+  return result;
+}
+
+export async function changePassword(
+  token: string,
+  current: string,
+  next: string,
+): Promise<AuthResult> {
+  const result = (await withTimeout(
+    getClient().mutation(MUTATION.changePassword, { token, current, next }),
+  )) as AuthResult;
+  return result;
+}

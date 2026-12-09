@@ -1,5 +1,23 @@
-import { mutation } from './_generated/server';
+import { mutation, query } from './_generated/server';
+import { internal } from './_generated/api';
 import { v } from 'convex/values';
+
+// راه‌های تماس مجاز؛ هر چیز دیگری به مقدار پیش‌فرض تبدیل می‌شود.
+const CHANNELS = ['تلگرام', 'واتساپ', 'ایمیل'];
+// سقف تعداد درخواست یک شماره در ۲۴ ساعت؛ جلوی پر شدن جدول با یک شماره را می‌گیرد.
+const MAX_PER_DAY = 5;
+// فاصله ضدتکرار: درخواست یکسان از یک شماره در این مدت دوباره ذخیره نمی‌شود.
+const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
+
+// شمارندهٔ عمومی: فقط یک «عدد» برمی‌گرداند، هیچ اطلاعاتی از مشتری‌ها نمی‌دهد.
+// سقف ۱۰۰۰ برای اینکه هزینهٔ این خواندن محدود بماند.
+export const publicCount = query({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query('orders').take(1000);
+    return rows.length;
+  },
+});
 
 // سقف طول هر فیلد؛ همان سقف‌های فرم سمت سایت.
 function clean(value: string, max: number): string {
@@ -39,20 +57,30 @@ export const create = mutation({
       preferredTime: clean(args.preferredTime, 40),
     };
 
+    // فقط مقادیر مجاز برای راه تماس ذخیره شود.
+    if (!CHANNELS.includes(order.channel)) order.channel = 'تلگرام';
+    if (!order.type) throw new Error('نوع پروژه مشخص نیست.');
+
     if (order.name.length < 2) throw new Error('نام خیلی کوتاه است.');
     if (!/^[+]?[0-9\u06F0-\u06F9\s-]{9,15}$/.test(order.phone)) {
       throw new Error('شماره تلفن معتبر نیست.');
     }
     if (order.idea.length < 10) throw new Error('توضیح پروژه خیلی کوتاه است.');
 
-    // جلوگیری از ثبت تکراری: اگر همین شماره در ۲ دقیقه گذشته ثبت شده، دوباره ذخیره نکن.
+    // جلوگیری از ثبت تکراری: اگر همین شماره در ۱۰ دقیقه گذشته ثبت شده، دوباره ذخیره نکن.
+    const since = Date.now() - 24 * 60 * 60 * 1000;
     const recent = await ctx.db
       .query('orders')
-      .withIndex('by_phone', (q) => q.eq('phone', order.phone))
+      .withIndex('by_phone', (q) => q.eq('phone', order.phone).gte('createdAt', since))
       .order('desc')
-      .first();
-    if (recent && Date.now() - recent.createdAt < 2 * 60 * 1000) {
-      return { id: recent._id, duplicate: true };
+      .collect();
+    const last = recent[0];
+    if (last && Date.now() - last.createdAt < DUPLICATE_WINDOW_MS) {
+      return { id: last._id, duplicate: true };
+    }
+    // سقف روزانه برای هر شماره.
+    if (recent.length >= MAX_PER_DAY) {
+      throw new Error('از این شماره درخواست زیادی ثبت شده؛ لطفاً بعداً تلاش کن.');
     }
 
     const id = await ctx.db.insert('orders', {
@@ -60,6 +88,10 @@ export const create = mutation({
       status: 'new',
       createdAt: Date.now(),
     });
+
+    // خبر دادن به صاحب سایت (تلگرام). اگر تنظیم نشده باشد، بی‌صدا رد می‌شود.
+    await ctx.scheduler.runAfter(0, internal.notify.newOrder, { orderId: id });
+
     return { id, duplicate: false };
   },
 });

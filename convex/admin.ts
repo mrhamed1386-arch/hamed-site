@@ -1,0 +1,329 @@
+import { mutation, query } from './_generated/server';
+import type { MutationCtx, QueryCtx } from './_generated/server';
+import { v } from 'convex/values';
+
+// ---------- تنظیمات ----------
+const SESSION_MS = 12 * 60 * 60 * 1000; // هر ورود ۱۲ ساعت کار می‌کند
+const MAX_FAILURES = 5; // بعد از ۵ رمز اشتباه
+const LOCK_MS = 10 * 60 * 1000; // ۱۰ دقیقه قفل می‌شود
+const ITERATIONS = 60000;
+const MIN_PASSWORD = 10;
+
+const STATUSES = ['new', 'contacted', 'done', 'ignored'] as const;
+
+// ---------- ابزارها ----------
+function hex(bytes: Uint8Array): string {
+  let out = '';
+  for (const b of bytes) out += b.toString(16).padStart(2, '0');
+  return out;
+}
+
+function randomToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return hex(bytes);
+}
+
+// مقایسهٔ ثابت‌زمان تا از روی زمان پاسخ نتوان رمز را حدس زد.
+function sameText(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i += 1) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
+async function pbkdf2(password: string, salt: string, iterations: number): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, [
+    'deriveBits',
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode(salt), iterations, hash: 'SHA-256' },
+    key,
+    256,
+  );
+  return hex(new Uint8Array(bits));
+}
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return hex(new Uint8Array(digest));
+}
+
+// رمز را درهم می‌کنیم. PBKDF2 اول؛ اگر محیط پشتیبانی نکرد، SHA-256 یک‌مرحله‌ای.
+async function hashPassword(
+  password: string,
+  salt: string,
+): Promise<{ hash: string; method: string; iterations: number }> {
+  try {
+    return { hash: await pbkdf2(password, salt, ITERATIONS), method: 'pbkdf2', iterations: ITERATIONS };
+  } catch {
+    return { hash: await sha256(`${salt}:${password}`), method: 'sha256', iterations: 1 };
+  }
+}
+
+type AuthRecord = { salt: string; hash: string; method: string; iterations: number };
+
+async function checkPassword(password: string, rec: AuthRecord): Promise<boolean> {
+  if (password.length > 200) return false;
+  const got =
+    rec.method === 'pbkdf2'
+      ? await pbkdf2(password, rec.salt, rec.iterations)
+      : await sha256(`${rec.salt}:${password}`);
+  return sameText(got, rec.hash);
+}
+
+async function newSession(ctx: MutationCtx): Promise<string> {
+  const token = randomToken();
+  const now = Date.now();
+  await ctx.db.insert('adminSessions', { token, createdAt: now, expiresAt: now + SESSION_MS });
+  // پاک کردن نشست‌های منقضی، تا جدول بزرگ نشود.
+  const old = await ctx.db.query('adminSessions').take(50);
+  for (const row of old) {
+    if (row.expiresAt <= now) await ctx.db.delete(row._id);
+  }
+  return token;
+}
+
+async function readSession(ctx: QueryCtx | MutationCtx, token: string) {
+  if (typeof token !== 'string' || token.length < 20 || token.length > 80) return null;
+  const row = await ctx.db
+    .query('adminSessions')
+    .withIndex('by_token', (q) => q.eq('token', token))
+    .unique();
+  if (!row) return null;
+  if (row.expiresAt <= Date.now()) return null;
+  return row;
+}
+
+async function requireSession(ctx: QueryCtx | MutationCtx, token: string) {
+  const session = await readSession(ctx, token);
+  if (!session) throw new Error('نشست منقضی شده؛ دوباره وارد شو.');
+  return session;
+}
+
+// کد نصب فقط از متغیر محیطی خوانده می‌شود؛ هیچ‌وقت در دیتابیس یا سایت نیست.
+const SETUP_CODE = () => process.env.ADMIN_SETUP_CODE ?? '';
+
+// ---------- وضعیت اولیه ----------
+// پنل از این می‌فهمد رمز تنظیم شده یا نه.
+export const publicStatus = query({
+  args: {},
+  handler: async (ctx) => {
+    const auth = await ctx.db.query('adminAuth').first();
+    return { configured: Boolean(auth), setupReady: Boolean(SETUP_CODE()) };
+  },
+});
+
+// ---------- تعیین رمز برای اولین بار ----------
+// بدون کد نصب، هیچ‌کس نمی‌تواند رمز اول را بگذارد.
+export const setup = mutation({
+  args: { password: v.string(), code: v.string() },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db.query('adminAuth').first();
+    if (existing) {
+      return { ok: false as const, message: 'رمز قبلاً تنظیم شده است. با همان رمز وارد شو.' };
+    }
+
+    const expected = SETUP_CODE();
+    if (!expected) {
+      return {
+        ok: false as const,
+        message:
+          'برای امنیت، اول کد نصب (ADMIN_SETUP_CODE) را در داشبورد Convex بگذار. بعد از آن این فرم کار می‌کند.',
+      };
+    }
+
+    // کد اشتباه هم مثل رمز اشتباه شمرده می‌شود؛ کسی نمی‌تواند کد را حدس بزند.
+    const now = Date.now();
+    const guard = await ctx.db
+      .query('loginGuard')
+      .withIndex('by_key', (q) => q.eq('key', 'setup'))
+      .first();
+
+    if (guard && guard.lockedUntil > now) {
+      const minutes = Math.ceil((guard.lockedUntil - now) / 60000);
+      return {
+        ok: false as const,
+        locked: true,
+        message: `به دلیل چند بار کد اشتباه، تعیین رمز ${minutes} دقیقه قفل است.`,
+      };
+    }
+
+    if (!sameText(args.code ?? '', expected)) {
+      const failures = (guard?.failures ?? 0) + 1;
+      const lockedUntil = failures >= MAX_FAILURES ? now + LOCK_MS : 0;
+      const nextFailures = lockedUntil ? 0 : failures;
+      if (guard) {
+        await ctx.db.patch(guard._id, { failures: nextFailures, lockedUntil, updatedAt: now });
+      } else {
+        await ctx.db.insert('loginGuard', {
+          key: 'setup',
+          failures: nextFailures,
+          lockedUntil,
+          updatedAt: now,
+        });
+      }
+      return {
+        ok: false as const,
+        locked: Boolean(lockedUntil),
+        message: lockedUntil
+          ? `کد نصب ${MAX_FAILURES} بار اشتباه بود؛ ۱۰ دقیقه بعد دوباره امتحان کن.`
+          : `کد نصب درست نیست. ${MAX_FAILURES - failures} تلاش دیگر مانده.`,
+      };
+    }
+
+    const password = args.password;
+    if (password.length < MIN_PASSWORD) {
+      return { ok: false as const, message: `رمز باید حداقل ${MIN_PASSWORD} نویسه باشد.` };
+    }
+    if (password.length > 200) {
+      return { ok: false as const, message: 'رمز خیلی بلند است؛ کوتاه‌ترش کن.' };
+    }
+    const salt = randomToken();
+    const hashed = await hashPassword(password, salt);
+    await ctx.db.insert('adminAuth', { salt, ...hashed, updatedAt: Date.now() });
+    if (guard) await ctx.db.delete(guard._id);
+    const token = await newSession(ctx);
+    return { ok: true as const, token };
+  },
+});
+
+// ---------- ورود ----------
+export const login = mutation({
+  args: { password: v.string() },
+  handler: async (ctx, args) => {
+    const auth = await ctx.db.query('adminAuth').first();
+    if (!auth) {
+      return { ok: false as const, message: 'هنوز رمزی تنظیم نشده است.' };
+    }
+
+    const now = Date.now();
+    const guard = await ctx.db
+      .query('loginGuard')
+      .withIndex('by_key', (q) => q.eq('key', 'global'))
+      .first();
+
+    if (guard && guard.lockedUntil > now) {
+      const minutes = Math.ceil((guard.lockedUntil - now) / 60000);
+      return {
+        ok: false as const,
+        locked: true,
+        message: `به دلیل چند بار رمز اشتباه، ورود ${minutes} دقیقه قفل است.`,
+      };
+    }
+
+    const ok = await checkPassword(args.password ?? '', auth);
+
+    if (!ok) {
+      const failures = (guard?.failures ?? 0) + 1;
+      const lockedUntil = failures >= MAX_FAILURES ? now + LOCK_MS : 0;
+      const nextFailures = lockedUntil ? 0 : failures;
+      if (guard) {
+        await ctx.db.patch(guard._id, { failures: nextFailures, lockedUntil, updatedAt: now });
+      } else {
+        await ctx.db.insert('loginGuard', {
+          key: 'global',
+          failures: nextFailures,
+          lockedUntil,
+          updatedAt: now,
+        });
+      }
+      return {
+        ok: false as const,
+        locked: Boolean(lockedUntil),
+        message: lockedUntil
+          ? `رمز ${MAX_FAILURES} بار اشتباه بود؛ ۱۰ دقیقه بعد دوباره امتحان کن.`
+          : `رمز اشتباه است. ${MAX_FAILURES - failures} تلاش دیگر مانده.`,
+      };
+    }
+
+    if (guard) await ctx.db.patch(guard._id, { failures: 0, lockedUntil: 0, updatedAt: now });
+    const token = await newSession(ctx);
+    return { ok: true as const, token };
+  },
+});
+
+// ---------- خروج ----------
+export const logout = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const session = await readSession(ctx, args.token);
+    if (session) await ctx.db.delete(session._id);
+    return { ok: true as const };
+  },
+});
+
+// ---------- تغییر رمز ----------
+export const changePassword = mutation({
+  args: { token: v.string(), current: v.string(), next: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const auth = await ctx.db.query('adminAuth').first();
+    if (!auth) return { ok: false as const, message: 'رمز پیدا نشد.' };
+
+    if (!(await checkPassword(args.current, auth))) {
+      return { ok: false as const, message: 'رمز فعلی درست نیست.' };
+    }
+    if (args.next.length < MIN_PASSWORD) {
+      return { ok: false as const, message: `رمز تازه باید حداقل ${MIN_PASSWORD} نویسه باشد.` };
+    }
+    if (args.next.length > 200) {
+      return { ok: false as const, message: 'رمز خیلی بلند است؛ کوتاه‌ترش کن.' };
+    }
+
+    const salt = randomToken();
+    const hashed = await hashPassword(args.next, salt);
+    await ctx.db.patch(auth._id, { salt, ...hashed, updatedAt: Date.now() });
+    // همهٔ نشست‌های قبلی باطل می‌شوند.
+    const sessions = await ctx.db.query('adminSessions').take(50);
+    for (const row of sessions) await ctx.db.delete(row._id);
+    const token = await newSession(ctx);
+    return { ok: true as const, token };
+  },
+});
+
+// ---------- خواندن سفارش‌ها ----------
+// فقط با توکن معتبر داده می‌دهد. هیچ خواندن عمومی روی این جدول نیست.
+export const list = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const rows = await ctx.db.query('orders').withIndex('by_created').order('desc').take(300);
+    return rows.map((row) => ({
+      id: row._id as string,
+      createdAt: row.createdAt,
+      status: row.status,
+      type: row.type,
+      idea: row.idea,
+      budget: row.budget,
+      timeline: row.timeline,
+      readiness: row.readiness,
+      name: row.name,
+      phone: row.phone,
+      telegramId: row.telegramId,
+      channel: row.channel,
+      contact: row.contact,
+      preferredTime: row.preferredTime,
+    }));
+  },
+});
+
+// ---------- تغییر وضعیت ----------
+export const setStatus = mutation({
+  args: { token: v.string(), id: v.id('orders'), status: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const status = args.status;
+    if (!(STATUSES as readonly string[]).includes(status)) {
+      return { ok: false as const, message: 'وضعیت نامعتبر است.' };
+    }
+    const row = await ctx.db.get(args.id);
+    if (!row) return { ok: false as const, message: 'این سفارش پیدا نشد.' };
+    await ctx.db.patch(row._id, { status });
+    return { ok: true as const };
+  },
+});

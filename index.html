@@ -12,40 +12,7 @@
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0B0E14" />
     <meta name="color-scheme" content="dark light" />
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('theme');
-          document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
-        } catch (e) {
-          document.documentElement.dataset.theme = 'dark';
-        }
-
-        // never reopen the page halfway down it: kill the browser's scroll restore
-        try {
-          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-        } catch (e) {}
-
-        // always start at the very top: drop any old #section and undo the
-        // anchor jump the browser does while the page is still loading
-        function toTop() {
-          try {
-            if (window.location.hash) {
-              history.replaceState(null, '', window.location.pathname + window.location.search);
-            }
-          } catch (e) {}
-          window.scrollTo(0, 0);
-        }
-
-        toTop();
-        document.addEventListener('DOMContentLoaded', toTop);
-        window.addEventListener('load', toTop);
-        window.addEventListener('pageshow', toTop);
-        setTimeout(toTop, 60);
-        setTimeout(toTop, 400);
-        setTimeout(toTop, 1200);
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />

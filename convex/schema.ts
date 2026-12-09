@@ -2,7 +2,7 @@ import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
 // یک جدول ساده برای درخواست‌هایی که از فرم سایت می‌آید.
-// هر ردیف یک سفارش/درخواست است و در داشبورد Convex دیده می‌شود.
+// هر ردیف یک سفارش/درخواست است.
 export default defineSchema({
   orders: defineTable({
     type: v.string(),
@@ -19,6 +19,31 @@ export default defineSchema({
     status: v.string(),
     createdAt: v.number(),
   })
-    .index('by_phone', ['phone'])
-    .index('by_created', ['createdAt']),
+    .index('by_phone', ['phone', 'createdAt'])
+    .index('by_created', ['createdAt'])
+    .index('by_status', ['status', 'createdAt']),
+
+  // رمز پنل مدیریت. فقط یک ردیف دارد و رمز به‌صورت درهم‌شده (هش) ذخیره می‌شود.
+  adminAuth: defineTable({
+    salt: v.string(),
+    hash: v.string(),
+    method: v.string(),
+    iterations: v.number(),
+    updatedAt: v.number(),
+  }),
+
+  // نشست‌های ورود پنل. هر ورود موفق یک توکن موقت می‌سازد.
+  adminSessions: defineTable({
+    token: v.string(),
+    createdAt: v.number(),
+    expiresAt: v.number(),
+  }).index('by_token', ['token']),
+
+  // شمارندهٔ تلاش‌های ناموفق ورود، برای جلوگیری از حدس زدن رمز.
+  loginGuard: defineTable({
+    key: v.string(),
+    failures: v.number(),
+    lockedUntil: v.number(),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
 });

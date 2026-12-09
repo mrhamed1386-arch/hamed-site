@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { caseStudies, site } from '../content';
 import { Check } from './Icons';
+import { OrderCount } from './OrderCount';
 
 export function Hero() {
   const demos = caseStudies.slice(0, 3);
@@ -53,6 +54,8 @@ export function Hero() {
             ۶ ماه پشتیبانی (قابل تمدید)
           </li>
         </ul>
+
+        <OrderCount />
 
         <div className="mockup" dir="ltr" role="region" aria-roledescription="carousel" aria-label="نمونه‌کارهای زنده">
           <div className="mockup-bar">

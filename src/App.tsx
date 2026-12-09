@@ -12,6 +12,7 @@ import { Contact } from './components/Contact';
 import { OrderForm } from './components/OrderForm';
 import { Footer } from './components/Footer';
 import { NotFound } from './components/NotFound';
+import { AdminApp } from './admin/AdminApp';
 
 function useReveal() {
   useEffect(() => {
@@ -37,7 +38,9 @@ function useReveal() {
 }
 
 export default function App() {
-  const isHome = window.location.pathname === '/' || window.location.pathname === '/index.html';
+  const path = window.location.pathname.replace(/\/+$/, '');
+  const isAdmin = path === '/admin';
+  const isHome = path === '' || path === '/index.html';
 
   useEffect(() => {
     // always land on the top of the page, never halfway down it
@@ -56,6 +59,10 @@ export default function App() {
   }, []);
 
   useReveal();
+
+  if (isAdmin) {
+    return <AdminApp />;
+  }
 
   if (!isHome) {
     return <NotFound />;
