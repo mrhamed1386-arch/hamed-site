@@ -4,13 +4,17 @@ import { Bubbles } from './components/Bubbles';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { Work } from './components/Work';
+import { AllWork } from './components/AllWork';
+import { Testimonials } from './components/Testimonials';
 import { About } from './components/About';
 import { Process } from './components/Process';
 import { Pricing } from './components/Pricing';
+import { Quote } from './components/Quote';
 import { Faq } from './components/Faq';
 import { Contact } from './components/Contact';
 import { OrderForm } from './components/OrderForm';
 import { Footer } from './components/Footer';
+import { FloatContact } from './components/FloatContact';
 import { NotFound } from './components/NotFound';
 import { AdminApp } from './admin/AdminApp';
 
@@ -40,6 +44,7 @@ function useReveal() {
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '');
   const isAdmin = path === '/admin';
+  const isAllWork = path === '/work';
   const isHome = path === '' || path === '/index.html';
 
   useEffect(() => {
@@ -64,6 +69,19 @@ export default function App() {
     return <AdminApp />;
   }
 
+  if (isAllWork) {
+    return (
+      <>
+        <a href="#main" className="skip-link">
+          رفتن به محتوا
+        </a>
+        <AllWork />
+        <Footer />
+        <FloatContact />
+      </>
+    );
+  }
+
   if (!isHome) {
     return <NotFound />;
   }
@@ -79,14 +97,17 @@ export default function App() {
         <Hero />
         <Services />
         <Work />
+        <Testimonials />
         <About />
         <Process />
         <Pricing />
+        <Quote />
         <Faq />
         <Contact />
         <OrderForm />
       </main>
       <Footer />
+      <FloatContact />
     </>
   );
 }

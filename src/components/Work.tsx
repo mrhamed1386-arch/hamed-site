@@ -30,6 +30,9 @@ export function Work() {
             هر کارت یک نمونه نمایشی است که واقعاً کار می‌کند. روی عکس یا «دیدن نمونه» بزن و مثل یک
             مشتری با آن ور برو — همان چیزی است که برای پروژه تو هم می‌سازم.
           </p>
+          <a className="btn btn-secondary" href="/work" style={{ marginTop: 18 }}>
+            دیدن همهٔ نمونه‌ها با فیلتر
+          </a>
         </div>
 
         <div className="case-list">

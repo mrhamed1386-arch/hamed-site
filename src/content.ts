@@ -82,6 +82,8 @@ export const services: {
 export type CaseStudy = {
   title: string;
   kind: string;
+  short: string;
+  group: 'shop' | 'service' | 'app' | 'bot';
   blurb: string;
   bullets: string[];
   tags: string[];
@@ -105,6 +107,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['فروشگاه', 'موبایل‌پسند', 'سبد خرید'],
     tone: 'shop',
     href: '/demo/shop/',
+    short: 'فروشگاه رستا',
+    group: 'shop',
     image: '/images/demo-shop.png',
     featured: true,
   },
@@ -117,6 +121,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['سایت خدمات', 'رزرو آنلاین', 'فرم'],
     tone: 'clinic',
     href: '/demo/clinic/',
+    short: 'کلینیک رز',
+    group: 'service',
     image: '/images/demo-clinic.png',
   },
   {
@@ -128,6 +134,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['اپ موبایل', 'رزرو', 'اشتراک'],
     tone: 'app',
     href: '/demo/app/',
+    short: 'اپ فیت‌لند',
+    group: 'app',
     image: '/images/demo-app.png',
   },
   {
@@ -139,6 +147,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['منو آنلاین', 'سبد خرید', 'سفارش'],
     tone: 'shop',
     href: '/demo/cafe/',
+    short: 'کافه تراس',
+    group: 'shop',
     image: '/images/demo-cafe.png',
   },
   {
@@ -150,6 +160,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['رزرو', 'خدمات', 'قیمت'],
     tone: 'clinic',
     href: '/demo/salon/',
+    short: 'سالن آرام',
+    group: 'service',
     image: '/images/demo-salon.png',
   },
   {
@@ -161,6 +173,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['آموزش', 'تعیین سطح', 'ثبت‌نام'],
     tone: 'app',
     href: '/demo/school/',
+    short: 'آموزشگاه مهر',
+    group: 'service',
     image: '/images/demo-school.png',
   },
   {
@@ -172,6 +186,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['فیلتر', 'آگهی', 'املاک'],
     tone: 'shop',
     href: '/demo/estate/',
+    short: 'خانه‌یاب',
+    group: 'service',
     image: '/images/demo-estate.png',
   },
   {
@@ -183,6 +199,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['حقوقی', 'ماشین‌حساب', 'مشاوره'],
     tone: 'clinic',
     href: '/demo/lawyer/',
+    short: 'دفتر داد',
+    group: 'service',
     image: '/images/demo-lawyer.png',
   },
   {
@@ -194,6 +212,8 @@ export const caseStudies: CaseStudy[] = [
     tags: ['گالری', 'پکیج', 'رزرو'],
     tone: 'app',
     href: '/demo/photo/',
+    short: 'عکاسی قاب',
+    group: 'service',
     image: '/images/demo-photo.png',
   },
   {
@@ -205,9 +225,19 @@ export const caseStudies: CaseStudy[] = [
     tags: ['ربات تلگرام', 'سفارش', 'پشتیبانی'],
     tone: 'bot',
     href: '/demo/bot/',
+    short: 'ربات کافه‌بار',
+    group: 'bot',
     image: '/images/demo-bot.png',
   },
 ];
+
+export const caseGroups = [
+  { key: 'all', label: 'همه' },
+  { key: 'shop', label: 'فروشگاه و فروش' },
+  { key: 'service', label: 'خدمات و رزرو' },
+  { key: 'app', label: 'اپلیکیشن' },
+  { key: 'bot', label: 'ربات' },
+] as const;
 
 export const processSteps = [
   {

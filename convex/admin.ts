@@ -330,6 +330,8 @@ export const list = query({
       channel: row.channel,
       contact: row.contact,
       preferredTime: row.preferredTime,
+      like: row.like ?? '',
+      contactedAt: row.contactedAt ?? 0,
     }));
   },
 });
@@ -345,7 +347,10 @@ export const setStatus = mutation({
     }
     const row = await ctx.db.get(args.id);
     if (!row) return { ok: false as const, message: 'این سفارش پیدا نشد.' };
-    await ctx.db.patch(row._id, { status });
+    // زمان اولین تماس نگه داشته می‌شود تا در پنل ببینی کِی زنگ زدی.
+    const contactedAt =
+      status === 'contacted' ? (row.contactedAt ?? Date.now()) : row.contactedAt;
+    await ctx.db.patch(row._id, { status, contactedAt });
     return { ok: true as const };
   },
 });

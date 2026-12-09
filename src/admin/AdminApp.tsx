@@ -55,6 +55,7 @@ function downloadCsv(rows: AdminOrder[]) {
     'شماره',
     'آیدی تلگرام',
     'نوع پروژه',
+    'نمونهٔ مشابه',
     'ایده',
     'بودجه',
     'زمان تحویل',
@@ -63,6 +64,7 @@ function downloadCsv(rows: AdminOrder[]) {
     'تماس',
     'ساعت مناسب',
     'وضعیت',
+    'زمان تماس',
   ];
 
   // اگر خانه‌ای با = یا + شروع شود، اکسل آن را فرمول می‌خواند؛ با ' بی‌اثر می‌شود.
@@ -81,6 +83,7 @@ function downloadCsv(rows: AdminOrder[]) {
         row.phone,
         row.telegramId,
         row.type,
+        row.like,
         row.idea,
         row.budget,
         row.timeline,
@@ -89,6 +92,7 @@ function downloadCsv(rows: AdminOrder[]) {
         row.contact,
         row.preferredTime,
         STATUS_LABEL[row.status] ?? row.status,
+        row.contactedAt ? faDate(row.contactedAt) : '',
       ]
         .map(cell)
         .join(','),
@@ -515,6 +519,12 @@ export function AdminApp() {
                     <span>آمادگی</span>
                     <b>{order.readiness}</b>
                   </div>
+                  {order.like && (
+                    <div>
+                      <span>نمونهٔ مشابه</span>
+                      <b>{order.like}</b>
+                    </div>
+                  )}
                 </div>
 
                 <p className="adm-idea">{order.idea}</p>
@@ -548,6 +558,9 @@ export function AdminApp() {
                   )}
                   {order.preferredTime && (
                     <span className="adm-contact-item">ساعت مناسب: {order.preferredTime}</span>
+                  )}
+                  {order.contactedAt > 0 && (
+                    <span className="adm-contact-item">تماس گرفته شد: {faDate(order.contactedAt)}</span>
                   )}
                 </div>
 

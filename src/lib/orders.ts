@@ -36,6 +36,7 @@ export async function saveOrder(draft: Draft): Promise<SaveResult> {
       channel: draft.channel,
       contact: draft.channel === 'واتساپ' ? normalizePhone(draft.contact) : draft.contact,
       preferredTime: draft.preferredTime,
+      like: draft.like,
     });
     const timeout = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error('timeout')), 8000),

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   budgetOptions,
+  caseStudies,
   contactChannels,
   preferredTimes,
   projectTypes,
@@ -49,7 +50,17 @@ function Option({
 }
 
 export function OrderForm() {
-  const [draft, setDraft] = useState<Draft>(() => loadDraft());
+  const [draft, setDraft] = useState<Draft>(() => {
+    const loaded = loadDraft();
+    // اگر کاربر از صفحهٔ نمونه‌ها با «مشابه این را می‌خواهم» آمده، همان نمونه انتخاب شود.
+    try {
+      const like = new URLSearchParams(window.location.search).get('like');
+      if (like && caseStudies.some((c) => c.short === like)) loaded.like = like;
+    } catch {
+      /* آدرس قابل خواندن نبود؛ مهم نیست */
+    }
+    return loaded;
+  });
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
@@ -230,6 +241,24 @@ export function OrderForm() {
                     ))}
                   </div>
                   {errors.type && <span className="err">{errors.type}</span>}
+                </div>
+
+                <div className="field">
+                  <span id="like-label">
+                    شبیه کدام نمونه باشد؟ <span className="hint">(اختیاری)</span>
+                  </span>
+                  <div className="options" role="group" aria-labelledby="like-label">
+                    {caseStudies.map((c) => (
+                      <Option
+                        key={c.short}
+                        active={draft.like === c.short}
+                        onClick={() => set('like', draft.like === c.short ? '' : c.short)}
+                      >
+                        {c.short}
+                      </Option>
+                    ))}
+                  </div>
+                  <span className="hint">هر کدام را می‌خواهی در پیام می‌نویسم تا بدانم منظورت چیست.</span>
                 </div>
 
                 <label className={`field${errors.idea ? ' has-error' : ''}`} htmlFor="idea">

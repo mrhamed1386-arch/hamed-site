@@ -48,6 +48,8 @@ export type AdminOrder = {
   channel: string;
   contact: string;
   preferredTime: string;
+  like: string;
+  contactedAt: number;
 };
 
 export type AuthResult = { ok: boolean; token?: string; message?: string };

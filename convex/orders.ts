@@ -55,6 +55,7 @@ export const create = mutation({
     channel: v.string(),
     contact: v.string(),
     preferredTime: v.string(),
+    like: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const order = {
@@ -69,6 +70,7 @@ export const create = mutation({
       channel: clean(args.channel, 20),
       contact: clean(args.contact, 120),
       preferredTime: clean(args.preferredTime, 40),
+      like: clean(args.like ?? '', 80),
     };
 
     // فقط مقادیر مجاز برای راه تماس ذخیره شود.

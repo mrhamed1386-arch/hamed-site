@@ -16,7 +16,9 @@ export default defineSchema({
     channel: v.string(),
     contact: v.string(),
     preferredTime: v.string(),
+    like: v.optional(v.string()),
     status: v.string(),
+    contactedAt: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index('by_phone', ['phone', 'createdAt'])

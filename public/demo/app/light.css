@@ -1,0 +1,37 @@
+/* لایت‌مود نمونهٔ اپ باشگاه فیت‌لند */
+html[data-theme='light'] body {
+  background:
+    radial-gradient(50% 40% at 80% 0%, rgba(167, 139, 255, 0.22), transparent 65%),
+    radial-gradient(40% 40% at 12% 20%, rgba(110, 201, 255, 0.18), transparent 65%),
+    #f5f7fd;
+  color: #14161f;
+}
+html[data-theme='light'] .copy p { color: #4f5669; }
+html[data-theme='light'] .copy ul { color: #2b3040; }
+html[data-theme='light'] .note { color: #5d6478; }
+html[data-theme='light'] .phone {
+  background: linear-gradient(160deg, #eef1f8, #d5dbea);
+  border-color: rgba(20, 22, 31, 0.08);
+  box-shadow: 0 30px 70px rgba(60, 70, 110, 0.25);
+}
+html[data-theme='light'] .screen { background: #f7f9fd; }
+html[data-theme='light'] .status { color: #6b7488; }
+html[data-theme='light'] .notch { background: #c7cddc; }
+html[data-theme='light'] .app-head .hi small,
+html[data-theme='light'] .section-label { color: #6b7488; }
+html[data-theme='light'] .day { background: #fff; border-color: #dfe4f0; color: #5a6478; }
+html[data-theme='light'] .day b { color: #14161f; }
+html[data-theme='light'] .day.on {
+  background: linear-gradient(160deg, rgba(167, 139, 255, 0.32), rgba(110, 201, 255, 0.22));
+  border-color: rgba(120, 90, 220, 0.55);
+  color: #2c2440;
+}
+html[data-theme='light'] .klass { background: #fff; border-color: #e2e7f2; }
+html[data-theme='light'] .klass p { color: #6b7488; }
+html[data-theme='light'] .klass button { color: #5a3fbf; border-color: rgba(120, 90, 220, 0.45); background: rgba(167, 139, 255, 0.14); }
+html[data-theme='light'] .klass button.done { color: #0f6b4d; background: rgba(126, 240, 194, 0.28); border-color: rgba(20, 150, 110, 0.45); }
+html[data-theme='light'] .klass button.full { color: #6b7488; border-color: #dfe4f0; background: transparent; }
+html[data-theme='light'] .my { background: rgba(167, 139, 255, 0.12); color: #2b2438; }
+html[data-theme='light'] .my b { color: #5a3fbf; }
+html[data-theme='light'] .flash { background: rgba(20, 150, 110, 0.14); color: #0f6b4d; }
+html[data-theme='light'] .tabbar { background: #fff; border-color: #e2e7f2; color: #6b7488; }

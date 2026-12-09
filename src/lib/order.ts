@@ -4,6 +4,7 @@ export type Channel = 'تلگرام' | 'واتساپ' | 'ایمیل';
 
 export type Draft = {
   type: string;
+  like: string;
   idea: string;
   budget: string;
   timeline: string;
@@ -18,6 +19,7 @@ export type Draft = {
 
 export const emptyDraft: Draft = {
   type: '',
+  like: '',
   idea: '',
   budget: '',
   timeline: '',
@@ -34,6 +36,7 @@ export const DRAFT_KEY = 'order-draft-v1';
 
 const DRAFT_KEYS: (keyof Draft)[] = [
   'type',
+  'like',
   'idea',
   'budget',
   'timeline',
@@ -169,6 +172,7 @@ export function buildMessage(d: Draft): string {
     intro,
     '',
     `• نوع: ${clean(d.type, 80)}`,
+    ...(d.like ? [`• شبیه نمونه: ${clean(d.like, 80)}`] : []),
     `• ایده: ${clean(d.idea, 620)}`,
     `• بودجه: ${clean(d.budget, 80)}`,
     `• زمان: ${clean(d.timeline, 80)}`,

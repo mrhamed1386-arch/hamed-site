@@ -62,6 +62,34 @@ img {
   opacity: 1;
 }
 
+/* برای صفحه‌هایی که هدر ندارند (اپ و ربات) */
+.theme-float {
+  position: fixed;
+  top: 48px;
+  inset-inline-start: 14px;
+  z-index: 60;
+  background: rgba(11, 14, 20, 0.72);
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme='light'] .theme-float {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(20, 30, 45, 0.2);
+  color: #1b2432;
+}
+
+html[data-theme='light'] .demo-banner {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #e2e6ef;
+  color: #4a5163;
+}
+
+html[data-theme='light'] .demo-banner a,
+html[data-theme='light'] .demo-banner b {
+  color: #0f7a5c;
+}
+
 .demo-banner {
   position: sticky;
   top: 0;
