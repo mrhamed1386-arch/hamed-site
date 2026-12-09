@@ -3368,79 +3368,128 @@ main {
   color: var(--text-secondary);
 }
 
+.review-empty {
+  max-width: 460px;
+  margin-inline: auto;
+  padding: 26px 24px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-subtle);
+  background: var(--surface-1);
+}
+
+.review-empty-title {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.review-empty-text {
+  margin: 8px 0 14px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--text-secondary);
+}
+
+.review-empty-link {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ---------- تماس شناور ---------- */
-.float-contact {
+/* یک ریل باریک و نیمه‌شفاف؛ آیکون‌ها کم‌رنگ‌اند و فقط با هاور پررنگ می‌شوند. */
+.quick-contact {
   position: fixed;
-  inset-inline-end: 16px;
-  bottom: 16px;
-  z-index: 60;
+  inset-inline-end: 18px;
+  bottom: 18px;
+  z-index: 70;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.float-btn {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  color: #ffffff;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  transition: transform var(--dur-fast) var(--ease);
-}
-
-.float-btn:hover {
-  transform: translateY(-2px);
-}
-
-.float-tg {
-  background: #2ea6e0;
-}
-
-.float-wa {
-  background: #25d366;
-  color: #07301a;
-}
-
-.float-label {
-  position: absolute;
-  inset-inline-end: calc(100% + 10px);
-  top: 50%;
-  padding: 4px 10px;
+  gap: 2px;
+  padding: 4px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--surface-2);
-  color: var(--text-primary);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  opacity: 0.72;
+  transition: opacity var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+.quick-contact:hover,
+.quick-contact:focus-within {
+  opacity: 1;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.qc-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.qc-tg:hover,
+.qc-tg:focus-visible {
+  color: #5ab4e6;
+  background: rgba(90, 180, 230, 0.13);
+}
+
+.qc-wa:hover,
+.qc-wa:focus-visible {
+  color: #57c483;
+  background: rgba(87, 196, 131, 0.13);
+}
+
+.qc-tip {
+  position: absolute;
+  inset-inline-end: calc(100% + 10px);
+  top: 50%;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 11.5px;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(-50%) translateX(6px);
+  transform: translateY(-50%) translateX(4px);
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
-.float-btn:hover .float-label,
-.float-btn:focus-visible .float-label {
+.qc-btn:hover .qc-tip,
+.qc-btn:focus-visible .qc-tip {
   opacity: 1;
   transform: translateY(-50%);
 }
 
 @media (max-width: 479px) {
-  .float-contact {
-    inset-inline-end: 12px;
-    bottom: 12px;
+  .quick-contact {
+    inset-inline-end: 10px;
+    bottom: 10px;
+    padding: 3px;
   }
 
-  .float-btn {
-    width: 46px;
-    height: 46px;
+  .qc-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .qc-tip {
+    display: none;
   }
 }
 
 @media print {
-  .float-contact {
+  .quick-contact {
     display: none;
   }
 }

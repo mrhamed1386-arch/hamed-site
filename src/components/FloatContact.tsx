@@ -1,29 +1,29 @@
 import { site } from '../content';
 import { TelegramIcon, WhatsAppIcon } from './Icons';
 
-// دکمه‌های شناور تماس سریع؛ در همهٔ صفحه‌های سایت دیده می‌شوند.
+// تماس سریع؛ یک ریل باریک و کم‌رنگ در گوشهٔ صفحه.
 export function FloatContact() {
   return (
-    <div className="float-contact" aria-label="تماس سریع">
+    <div className="quick-contact" aria-label="تماس سریع">
       <a
-        className="float-btn float-tg"
+        className="qc-btn qc-tg"
         href={site.telegramUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="پیام در تلگرام"
       >
-        <TelegramIcon size={22} />
-        <span className="float-label">تلگرام</span>
+        <TelegramIcon size={18} />
+        <span className="qc-tip">تلگرام</span>
       </a>
       <a
-        className="float-btn float-wa"
+        className="qc-btn qc-wa"
         href={site.whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="پیام در واتساپ"
       >
-        <WhatsAppIcon size={22} />
-        <span className="float-label">واتساپ</span>
+        <WhatsAppIcon size={18} />
+        <span className="qc-tip">واتساپ</span>
       </a>
     </div>
   );
