@@ -16,3 +16,7 @@ convex/_generated
 
 # test screenshots
 shot*.png
+
+# local backups and handoff archives
+backup-convex.zip
+site-code*.zip

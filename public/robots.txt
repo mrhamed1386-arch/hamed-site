@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
 
-Sitemap: https://site-d9e9hx.freebuff.site/sitemap.xml
+Sitemap: https://hamed.freebuff.site/sitemap.xml

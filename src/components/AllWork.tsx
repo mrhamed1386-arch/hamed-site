@@ -44,7 +44,7 @@ export function AllWork() {
           <div className="shell">
             <div className="head">
               <p className="eyebrow">همهٔ نمونه‌کارها</p>
-              <h2 className="section-title">هر نمونه، یک جا؛ خودت باز کن و امتحان کن</h2>
+              <h1 className="section-title">هر نمونه، یک جا؛ خودت باز کن و امتحان کن</h1>
               <p className="section-lead">
                 با فیلتر پایین، فقط دسته‌ای را ببین که به کار خودت نزدیک است. همهٔ صفحه‌ها واقعاً کار
                 می‌کنند و فرم‌ها و دکمه‌هایشان زنده‌اند.
