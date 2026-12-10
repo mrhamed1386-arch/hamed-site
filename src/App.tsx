@@ -9,6 +9,7 @@ import { Testimonials } from './components/Testimonials';
 import { About } from './components/About';
 import { Process } from './components/Process';
 import { Pricing } from './components/Pricing';
+import { SeoGuide } from './components/SeoGuide';
 import { Quote } from './components/Quote';
 import { Faq } from './components/Faq';
 import { Contact } from './components/Contact';
@@ -18,7 +19,18 @@ import { FloatContact } from './components/FloatContact';
 import { NotFound } from './components/NotFound';
 import { AdminApp } from './admin/AdminApp';
 import { caseStudies } from './content';
-import { applySeo, ADMIN_SEO, HOME_SEO, NOT_FOUND_SEO, SITE_URL, WORK_SEO } from './lib/seo';
+import {
+  absoluteUrl,
+  applySeo,
+  ADMIN_SEO,
+  breadcrumbNode,
+  faqPageNode,
+  HOME_SEO,
+  jsonLdGraph,
+  NOT_FOUND_SEO,
+  webPageNode,
+  WORK_SEO,
+} from './lib/seo';
 
 function useReveal() {
   useEffect(() => {
@@ -77,25 +89,29 @@ export default function App() {
       applySeo({
         ...WORK_SEO,
         path: '/work',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@type': 'CollectionPage',
-          name: WORK_SEO.title,
-          description: WORK_SEO.description,
-          url: `${SITE_URL}/work`,
-          inLanguage: 'fa-IR',
-          isPartOf: { '@type': 'WebSite', name: 'استودیو ساخت محصول', url: `${SITE_URL}/` },
-          mainEntity: {
+        jsonLd: jsonLdGraph(
+          webPageNode({
+            path: '/work',
+            title: WORK_SEO.title,
+            description: WORK_SEO.description,
+            type: 'CollectionPage',
+          }),
+          breadcrumbNode([
+            { name: 'خانه', path: '/' },
+            { name: 'نمونه‌کارها', path: '/work' },
+          ]),
+          {
             '@type': 'ItemList',
+            '@id': `${absoluteUrl('/work')}#works`,
             numberOfItems: caseStudies.length,
             itemListElement: caseStudies.map((item, index) => ({
               '@type': 'ListItem',
               position: index + 1,
               name: item.title,
-              url: `${SITE_URL}${item.href}`,
+              url: absoluteUrl(item.href),
             })),
           },
-        },
+        ),
       });
       return;
     }
@@ -104,11 +120,23 @@ export default function App() {
         ...NOT_FOUND_SEO,
         path: window.location.pathname,
         robots: 'noindex, nofollow',
+        jsonLd: jsonLdGraph(
+          webPageNode({
+            path: window.location.pathname,
+            title: NOT_FOUND_SEO.title,
+            description: NOT_FOUND_SEO.description,
+          }),
+        ),
       });
       return;
     }
-    // صفحهٔ اصلی داده ساختاریافته‌اش را از HTML اولیه می‌گیرد.
-    applySeo({ ...HOME_SEO, path: '/' });
+    // صفحهٔ اصلی: سازمان و سایت از HTML اولیه می‌آید، پرسش‌ها همین‌جا ساخته می‌شوند
+    // تا با متن دیده‌شده در صفحه یکی باشند.
+    applySeo({
+      ...HOME_SEO,
+      path: '/',
+      jsonLd: jsonLdGraph(faqPageNode('/')),
+    });
   }, [isAdmin, isAllWork, isHome]);
 
   if (isAdmin) {
@@ -147,6 +175,7 @@ export default function App() {
         <About />
         <Process />
         <Pricing />
+        <SeoGuide />
         <Quote />
         <Faq />
         <Contact />

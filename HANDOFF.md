@@ -127,3 +127,16 @@ npx convex import backup-convex.zip
 - پنل مدیریت: https://hamed.freebuff.site/admin
 - داشبورد دیتابیس: https://dashboard.convex.dev
 - ساخت یا مدیریت ربات تلگرام: https://t.me/BotFather
+
+## تغییر دامنه (آدرس نهایی)
+
+آدرس سایت فقط در یک جا تنظیم می‌شود: متغیر `VITE_SITE_URL`.
+همهٔ فایل‌ها (`index.html`، `sitemap.xml`، `robots.txt`، ۱۰ صفحهٔ دمو) توکن `%SITE_URL%` دارند و در زمان ساخت از همین متغیر پر می‌شوند.
+
+برای رفتن به دامنهٔ نهایی:
+
+```bash
+VITE_SITE_URL=https://www.hamedahmadi.com npm run build
+```
+
+بعد از ساخت، زیاد کردن دوبارهٔ استقرار کافی است. هیچ آدرس ثابتی در کد نمانده.

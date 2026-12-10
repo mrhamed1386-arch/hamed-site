@@ -8,7 +8,7 @@
       name="description"
       content="طراحی و ساخت سایت، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام؛ قیمت شفاف، تحویل مرحله‌ای و ۶ ماه پشتیبانی. نمونه‌کارها را ببین و سفارشت را ثبت کن."
     />
-    <link rel="canonical" href="https://hamed.freebuff.site/" />
+    <link rel="canonical" href="%SITE_URL%/" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="حامد احمدی" />
     <meta name="theme-color" content="#0B0E14" />
@@ -20,7 +20,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fa_IR" />
     <meta property="og:site_name" content="استودیو ساخت محصول" />
-    <meta property="og:url" content="https://hamed.freebuff.site/" />
+    <meta property="og:url" content="%SITE_URL%/" />
     <meta
       property="og:title"
       content="طراحی سایت، اپلیکیشن و ربات تلگرام | استودیو ساخت محصول"
@@ -29,7 +29,7 @@
       property="og:description"
       content="از یک سایت معرفی ساده تا اپلیکیشن با پنل مدیریت و ربات تلگرام — طراحی، ساخت و تحویل، همه توسط یک نفر."
     />
-    <meta property="og:image" content="https://hamed.freebuff.site/images/og-cover.png" />
+    <meta property="og:image" content="%SITE_URL%/images/og-cover.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -43,24 +43,50 @@
       name="twitter:description"
       content="از یک سایت معرفی ساده تا اپلیکیشن با پنل مدیریت و ربات تلگرام — همه توسط یک نفر."
     />
-    <meta name="twitter:image" content="https://hamed.freebuff.site/images/og-cover.png" />
-    <script type="application/ld+json">
+    <meta name="twitter:image" content="%SITE_URL%/images/og-cover.png" />
+    <meta name="twitter:image:alt" content="استودیو ساخت محصول — سایت، اپلیکیشن و ربات تلگرام" />
+    <!--
+      داده ساختاریافتهٔ پایه: سازمان، سایت و صفحهٔ اصلی.
+      پرسش‌ها در زمان نمایش صفحه از همان متنِ دیده‌شده ساخته می‌شوند (src/lib/seo.ts)
+      تا جواب گوگل با جواب کاربر یکی باشد.
+    -->
+    <script type="application/ld+json" id="site-jsonld">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "https://hamed.freebuff.site/#organization",
+            "@id": "%SITE_URL%/#organization",
             "name": "استودیو ساخت محصول",
-            "url": "https://hamed.freebuff.site/",
+            "alternateName": "حامد احمدی",
+            "url": "%SITE_URL%/",
             "description": "طراحی و ساخت سایت، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام.",
             "email": "mr.hamed1386@gmail.com",
             "telephone": "+989373336063",
+            "logo": {
+              "@type": "ImageObject",
+              "@id": "%SITE_URL%/#logo",
+              "url": "%SITE_URL%/images/hamed-avatar.jpg",
+              "width": 720,
+              "height": 720,
+              "caption": "استودیو ساخت محصول"
+            },
+            "image": { "@id": "%SITE_URL%/#logo" },
             "founder": {
               "@type": "Person",
+              "@id": "%SITE_URL%/#founder",
               "name": "حامد احمدی",
               "jobTitle": "طراح و برنامه‌نویس",
-              "url": "https://hamed.freebuff.site/#about"
+              "url": "%SITE_URL%/#about",
+              "image": "%SITE_URL%/images/hamed-avatar.jpg"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer service",
+              "telephone": "+989373336063",
+              "email": "mr.hamed1386@gmail.com",
+              "availableLanguage": ["fa"],
+              "areaServed": "IR"
             },
             "areaServed": { "@type": "Country", "name": "ایران" },
             "knowsLanguage": "fa-IR",
@@ -74,7 +100,8 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "طراحی سایت معرفی و شرکتی",
-                    "description": "سایت سریع، موبایل‌پسند و راست‌به‌چپ برای معرفی کسب‌وکار و گرفتن تماس."
+                    "description": "سایت سریع، موبایل‌پسند و راست‌به‌چپ برای معرفی کسب‌وکار و گرفتن تماس.",
+                    "provider": { "@id": "%SITE_URL%/#organization" }
                   }
                 },
                 {
@@ -82,7 +109,8 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "ساخت فروشگاه اینترنتی",
-                    "description": "فروشگاه با محصول، سبد خرید، پرداخت آنلاین و پنل مدیریت سفارش‌ها."
+                    "description": "فروشگاه با محصول، سبد خرید، پرداخت آنلاین و پنل مدیریت سفارش‌ها.",
+                    "provider": { "@id": "%SITE_URL%/#organization" }
                   }
                 },
                 {
@@ -90,7 +118,8 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "ساخت اپلیکیشن موبایل",
-                    "description": "اپلیکیشن اندروید و iOS با پنل مدیریت و نسخه وب در صورت نیاز."
+                    "description": "اپلیکیشن اندروید و iOS با پنل مدیریت و نسخه وب در صورت نیاز.",
+                    "provider": { "@id": "%SITE_URL%/#organization" }
                   }
                 },
                 {
@@ -98,7 +127,8 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "ساخت ربات تلگرام و واتساپ",
-                    "description": "ربات پاسخگو و سفارش‌گیر برای پشتیبانی و کارهای روزمره."
+                    "description": "ربات پاسخگو و سفارش‌گیر برای پشتیبانی و کارهای روزمره.",
+                    "provider": { "@id": "%SITE_URL%/#organization" }
                   }
                 },
                 {
@@ -106,7 +136,8 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "طراحی رابط کاربری",
-                    "description": "طراحی همه صفحه‌ها و مسیر کاربر پیش از کدنویسی."
+                    "description": "طراحی همه صفحه‌ها و مسیر کاربر پیش از کدنویسی.",
+                    "provider": { "@id": "%SITE_URL%/#organization" }
                   }
                 },
                 {
@@ -114,7 +145,8 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "نگهداری و پشتیبانی سایت",
-                    "description": "به‌روزرسانی، پشتیبان‌گیری، رفع اشکال و افزودن قابلیت‌های کوچک."
+                    "description": "به‌روزرسانی، پشتیبان‌گیری، رفع اشکال و افزودن قابلیت‌های کوچک.",
+                    "provider": { "@id": "%SITE_URL%/#organization" }
                   }
                 }
               ]
@@ -122,80 +154,28 @@
           },
           {
             "@type": "WebSite",
-            "@id": "https://hamed.freebuff.site/#website",
-            "url": "https://hamed.freebuff.site/",
+            "@id": "%SITE_URL%/#website",
+            "url": "%SITE_URL%/",
             "name": "استودیو ساخت محصول",
+            "description": "ساخت سایت، فروشگاه اینترنتی، اپلیکیشن و ربات تلگرام.",
             "inLanguage": "fa-IR",
-            "publisher": { "@id": "https://hamed.freebuff.site/#organization" }
+            "publisher": { "@id": "%SITE_URL%/#organization" }
           },
           {
             "@type": "WebPage",
-            "@id": "https://hamed.freebuff.site/#webpage",
-            "url": "https://hamed.freebuff.site/",
+            "@id": "%SITE_URL%/#webpage",
+            "url": "%SITE_URL%/",
             "name": "طراحی سایت، اپلیکیشن و ربات تلگرام | استودیو ساخت محصول",
             "description": "طراحی و ساخت سایت، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام؛ قیمت شفاف، تحویل مرحله‌ای و ۶ ماه پشتیبانی.",
-            "isPartOf": { "@id": "https://hamed.freebuff.site/#website" },
-            "about": { "@id": "https://hamed.freebuff.site/#organization" },
+            "isPartOf": { "@id": "%SITE_URL%/#website" },
+            "about": { "@id": "%SITE_URL%/#organization" },
             "inLanguage": "fa-IR",
             "primaryImageOfPage": {
               "@type": "ImageObject",
-              "url": "https://hamed.freebuff.site/images/og-cover.png"
+              "url": "%SITE_URL%/images/og-cover.png",
+              "width": 1200,
+              "height": 630
             }
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://hamed.freebuff.site/#faq",
-            "isPartOf": { "@id": "https://hamed.freebuff.site/#webpage" },
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "قیمت نهایی پروژه چطوری مشخص می‌شه؟",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "اول نیم ساعت حرف می‌زنیم، بعد یک پیشنهاد کتبی با محدوده کار، زمان و مبلغ می‌فرستم. تا آن را تأیید نکنی حتی یک تومان هم شروع نمی‌شود."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "ساخت سایت یا اپلیکیشن چقدر طول می‌کشد؟",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "سایت معرفی حدود ۲ هفته، فروشگاه ۴ تا ۶ هفته، اپلیکیشن ۶ تا ۱۰ هفته و ربات ۲ تا ۴ هفته. زمان دقیق در پیشنهاد نوشته می‌شود."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "اگر متن و عکس نداشته باشم چه می‌شود؟",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "متن و ساختار اولیه را من می‌نویسم و تو فقط اصلاحش می‌کنی. اگر عکس هم نداشتی، با تصویر تمیز و جایگزین شروع می‌کنیم."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "کد و مالکیت پروژه مال کیست؟",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "مال خودت است. کد، دامنه، سرور و حساب‌ها به اسم خودت تحویل داده می‌شود و هیچ قفلی روی پروژه نیست."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "پرداخت چطور است؟",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "مرحله‌ای: بخشی اول کار، بخشی موقع تحویل نسخه آزمایشی و بقیه موقع تحویل نهایی. همه‌چیز از قبل نوشته می‌شود."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "بعد از تحویل پشتیبانی وجود دارد؟",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "۶ ماه پشتیبانی (قابل تمدید) برای اشکال‌های کار خودم داری. بعد از آن هم می‌توان قرارداد نگهداری ماهانه بست."
-                }
-              }
-            ]
           }
         ]
       }
