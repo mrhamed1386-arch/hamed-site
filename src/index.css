@@ -2830,7 +2830,7 @@ main {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 100%;
+  bottom: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
@@ -2892,7 +2892,7 @@ main {
 /* اگر کاربر حرکت کمتر بخواهد، آیکون‌ها آرام‌تر می‌روند ولی همچنان حرکت می‌کنند. */
 @media (prefers-reduced-motion: reduce) {
   .tech-badge {
-    animation-duration: 90s !important;
+    animation-duration: 240s !important;
     opacity: 0.3;
   }
 }

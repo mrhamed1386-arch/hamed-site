@@ -46,19 +46,19 @@ const layout: {
   sway: number;
   op: number;
 }[] = [
-  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 36, delay: 0, sway: 30, op: 0.55 },
-  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 28, delay: 1.2, sway: 22, op: 0.5 },
-  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 40, delay: 0.6, sway: 34, op: 0.5 },
-  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 32, delay: 2.1, sway: 26, op: 0.48 },
-  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 36, delay: 1.0, sway: 28, op: 0.5 },
-  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 28, delay: 2.4, sway: 24, op: 0.5 },
-  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 44, delay: 0.4, sway: 32, op: 0.52 },
-  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 32, delay: 1.7, sway: 20, op: 0.5 },
-  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 40, delay: 0.3, sway: 30, op: 0.5 },
-  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 36, delay: 2.9, sway: 26, op: 0.52 },
-  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 28, delay: 1.2, sway: 22, op: 0.48 },
-  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 44, delay: 2.2, sway: 28, op: 0.5 },
-  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 36, delay: 0.9, sway: 24, op: 0.5 },
+  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 144, delay: 0, sway: 30, op: 0.55 },
+  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 112, delay: 1.2, sway: 22, op: 0.5 },
+  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 160, delay: 0.6, sway: 34, op: 0.5 },
+  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 128, delay: 2.1, sway: 26, op: 0.48 },
+  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 144, delay: 1.0, sway: 28, op: 0.5 },
+  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 112, delay: 2.4, sway: 24, op: 0.5 },
+  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 176, delay: 0.4, sway: 32, op: 0.52 },
+  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 128, delay: 1.7, sway: 20, op: 0.5 },
+  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 160, delay: 0.3, sway: 30, op: 0.5 },
+  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 144, delay: 2.9, sway: 26, op: 0.52 },
+  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 112, delay: 1.2, sway: 22, op: 0.48 },
+  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 176, delay: 2.2, sway: 28, op: 0.5 },
+  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 144, delay: 0.9, sway: 24, op: 0.5 },
 ];
 
 // عدد شبه‌تصادفی و ثابت برای چرخش هر آیکون.
@@ -72,22 +72,43 @@ export function Bubbles() {
   useEffect(() => {
     const el = orbitRef.current;
     if (!el) return;
-    const update = () => {
-      el.style.setProperty('--fall', `${el.offsetHeight}px`);
+    const measure = () => {
+      const parent = el.parentElement;
+      const h = Math.max(
+        el.offsetHeight,
+        el.scrollHeight,
+        parent ? parent.offsetHeight : 0,
+        parent ? parent.scrollHeight : 0,
+        document.documentElement.scrollHeight,
+        window.innerHeight * 2
+      );
+      el.style.setProperty('--fall', `${h}px`);
     };
-    update();
-    const ro = new ResizeObserver(update);
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    window.addEventListener('resize', update);
+    if (el.parentElement) ro.observe(el.parentElement);
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    const imgs = Array.from(document.images);
+    imgs.forEach((img) => {
+      if (!img.complete) img.addEventListener('load', measure, { once: true });
+    });
+    // إعادة قياس بعد تحميل المحتوى
+    const t = window.setTimeout(measure, 500);
+    const t2 = window.setTimeout(measure, 2000);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', update);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('load', measure);
+      window.clearTimeout(t);
+      window.clearTimeout(t2);
     };
   }, []);
 
   return (
-    <div className="tech-orbit" ref={orbitRef} aria-hidden="true" style={{ '--fall': '2000px' } as React.CSSProperties}>
-      {layout.map((item, index) => {
+    <div className="tech-orbit" ref={orbitRef} aria-hidden="true" style={{ '--fall': '8000px' } as React.CSSProperties}>
+      {[...layout, ...layout].map((item, index) => {
         const r0 = Math.round(wave(index + 2, 5) * 12);
         const r1 = Math.round(wave(index + 3, 6) * 18);
         const r2 = Math.round(wave(index + 4, 7) * 14);
@@ -103,7 +124,7 @@ export function Bubbles() {
                 '--s': `${item.size}px`,
                 '--tone': item.color,
                 '--dur': `${item.duration}s`,
-                '--delay': `-${item.delay}s`,
+                '--delay': `-${((index / 26) * item.duration).toFixed(1)}s`,
                 '--sway': `${item.sway}px`,
                 '--r0': `${r0}deg`,
                 '--r1': `${r1}deg`,
