@@ -2869,21 +2869,22 @@ main {
     opacity: var(--op, 0.55);
   }
   25% {
-    transform: translate3d(var(--sway, 24px), 200vh, 0) rotate(var(--r1, 8deg)) scale(1);
+    transform: translate3d(var(--sway, 24px), calc(var(--fall, 2000px) * 0.25), 0)
+      rotate(var(--r1, 8deg)) scale(1);
   }
   50% {
-    transform: translate3d(calc(var(--sway, 24px) * -0.5), 400vh, 0) rotate(var(--r2, -6deg))
-      scale(0.97);
+    transform: translate3d(calc(var(--sway, 24px) * -0.5), calc(var(--fall, 2000px) * 0.5), 0)
+      rotate(var(--r2, -6deg)) scale(0.97);
   }
   75% {
-    transform: translate3d(calc(var(--sway, 24px) * 0.7), 600vh, 0) rotate(var(--r3, 12deg))
-      scale(1.02);
+    transform: translate3d(calc(var(--sway, 24px) * 0.7), calc(var(--fall, 2000px) * 0.75), 0)
+      rotate(var(--r3, 12deg)) scale(1.02);
   }
   92% {
     opacity: var(--op, 0.55);
   }
   100% {
-    transform: translate3d(0, 820vh, 0) rotate(var(--r0, 0deg)) scale(0.9);
+    transform: translate3d(0, var(--fall, 2000px), 0) rotate(var(--r0, 0deg)) scale(0.9);
     opacity: 0;
   }
 }

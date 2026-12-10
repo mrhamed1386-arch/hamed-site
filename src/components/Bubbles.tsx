@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 // آیکون‌های مربوط به کار سایت. مثل برف از بالای صفحه می‌ریزند و تا پایین‌ترین بخش سایت می‌روند.
 // هر آیکون ستون افقی جدا دارد، پس همیشه از هم فاصله دارند.
 // مسیر افتادن (sway) و مدت زمان هر کدام متفاوت است.
@@ -44,19 +46,19 @@ const layout: {
   sway: number;
   op: number;
 }[] = [
-  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 23, delay: 0, sway: 30, op: 0.55 },
-  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 19, delay: 3.4, sway: 22, op: 0.5 },
-  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 27, delay: 1.7, sway: 34, op: 0.5 },
-  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 21, delay: 5.2, sway: 26, op: 0.48 },
-  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 25, delay: 2.6, sway: 28, op: 0.5 },
-  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 18, delay: 6.1, sway: 24, op: 0.5 },
-  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 29, delay: 1.1, sway: 32, op: 0.52 },
-  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 22, delay: 4.3, sway: 20, op: 0.5 },
-  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 26, delay: 0.8, sway: 30, op: 0.5 },
-  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 24, delay: 7.5, sway: 26, op: 0.52 },
-  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 20, delay: 3.1, sway: 22, op: 0.48 },
-  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 28, delay: 5.7, sway: 28, op: 0.5 },
-  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 23.5, delay: 2.2, sway: 24, op: 0.5 },
+  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 9, delay: 0, sway: 30, op: 0.55 },
+  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 7, delay: 1.2, sway: 22, op: 0.5 },
+  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 10, delay: 0.6, sway: 34, op: 0.5 },
+  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 8, delay: 2.1, sway: 26, op: 0.48 },
+  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 9, delay: 1.0, sway: 28, op: 0.5 },
+  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 7, delay: 2.4, sway: 24, op: 0.5 },
+  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 11, delay: 0.4, sway: 32, op: 0.52 },
+  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 8, delay: 1.7, sway: 20, op: 0.5 },
+  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 10, delay: 0.3, sway: 30, op: 0.5 },
+  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 9, delay: 2.9, sway: 26, op: 0.52 },
+  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 7, delay: 1.2, sway: 22, op: 0.48 },
+  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 11, delay: 2.2, sway: 28, op: 0.5 },
+  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 9, delay: 0.9, sway: 24, op: 0.5 },
 ];
 
 // عدد شبه‌تصادفی و ثابت برای چرخش هر آیکون.
@@ -65,8 +67,26 @@ function wave(seed: number, step: number): number {
 }
 
 export function Bubbles() {
+  const orbitRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = orbitRef.current;
+    if (!el) return;
+    const update = () => {
+      el.style.setProperty('--fall', `${el.offsetHeight}px`);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
   return (
-    <div className="tech-orbit" aria-hidden="true">
+    <div className="tech-orbit" ref={orbitRef} aria-hidden="true" style={{ '--fall': '2000px' } as React.CSSProperties}>
       {layout.map((item, index) => {
         const r0 = Math.round(wave(index + 2, 5) * 12);
         const r1 = Math.round(wave(index + 3, 6) * 18);
