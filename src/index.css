@@ -2889,11 +2889,11 @@ main {
   }
 }
 
-/* اگر کاربر حرکت کمتر بخواهد، آیکون‌ها ثابت می‌مانند و فقط کم‌رنگ دیده می‌شوند. */
+/* اگر کاربر حرکت کمتر بخواهد، آیکون‌ها آرام‌تر می‌روند ولی همچنان حرکت می‌کنند. */
 @media (prefers-reduced-motion: reduce) {
   .tech-badge {
-    animation: none;
-    opacity: 0.22;
+    animation-duration: 90s !important;
+    opacity: 0.3;
   }
 }
 

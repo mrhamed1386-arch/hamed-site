@@ -46,19 +46,19 @@ const layout: {
   sway: number;
   op: number;
 }[] = [
-  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 9, delay: 0, sway: 30, op: 0.55 },
-  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 7, delay: 1.2, sway: 22, op: 0.5 },
-  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 10, delay: 0.6, sway: 34, op: 0.5 },
-  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 8, delay: 2.1, sway: 26, op: 0.48 },
-  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 9, delay: 1.0, sway: 28, op: 0.5 },
-  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 7, delay: 2.4, sway: 24, op: 0.5 },
-  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 11, delay: 0.4, sway: 32, op: 0.52 },
-  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 8, delay: 1.7, sway: 20, op: 0.5 },
-  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 10, delay: 0.3, sway: 30, op: 0.5 },
-  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 9, delay: 2.9, sway: 26, op: 0.52 },
-  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 7, delay: 1.2, sway: 22, op: 0.48 },
-  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 11, delay: 2.2, sway: 28, op: 0.5 },
-  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 9, delay: 0.9, sway: 24, op: 0.5 },
+  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 36, delay: 0, sway: 30, op: 0.55 },
+  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 28, delay: 1.2, sway: 22, op: 0.5 },
+  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 40, delay: 0.6, sway: 34, op: 0.5 },
+  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 32, delay: 2.1, sway: 26, op: 0.48 },
+  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 36, delay: 1.0, sway: 28, op: 0.5 },
+  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 28, delay: 2.4, sway: 24, op: 0.5 },
+  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 44, delay: 0.4, sway: 32, op: 0.52 },
+  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 32, delay: 1.7, sway: 20, op: 0.5 },
+  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 40, delay: 0.3, sway: 30, op: 0.5 },
+  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 36, delay: 2.9, sway: 26, op: 0.52 },
+  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 28, delay: 1.2, sway: 22, op: 0.48 },
+  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 44, delay: 2.2, sway: 28, op: 0.5 },
+  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 36, delay: 0.9, sway: 24, op: 0.5 },
 ];
 
 // عدد شبه‌تصادفی و ثابت برای چرخش هر آیکون.
