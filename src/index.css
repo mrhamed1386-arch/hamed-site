@@ -2847,10 +2847,9 @@ main {
   background: color-mix(in srgb, var(--tone) 11%, transparent);
   border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 10%, transparent);
-  opacity: 0;
-  animation: tech-drift var(--dur, 20s) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--delay, 0s)
-    infinite;
-  will-change: transform, opacity;
+  opacity: 0.52;
+  animation: tech-wander var(--dur, 24s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform;
 }
 
 .tech-badge svg {
@@ -2858,39 +2857,35 @@ main {
   height: 50%;
 }
 
-/* ورود از یک گوشهٔ متفاوت، شناوری آرام، و خروج از گوشه‌ای دیگر. */
-@keyframes tech-drift {
+/* هر آیکون پنج نقطهٔ جدا دارد، پس مسیر هیچ دو آیکونی یکی نیست.
+   نقطهٔ آخر همان نقطهٔ اول است تا حرکت بی‌پرش تکرار شود. */
+@keyframes tech-wander {
   0% {
-    opacity: 0;
-    transform: translate3d(var(--fx, -30px), var(--fy, 20px), 0) rotate(var(--r0, -10deg))
-      scale(0.8);
+    transform: translate3d(var(--x1, 0), var(--y1, 0), 0) rotate(var(--r1, -8deg)) scale(0.96);
   }
 
-  14% {
-    opacity: 0.62;
+  20% {
+    transform: translate3d(var(--x2, 12px), var(--y2, -10px), 0) rotate(var(--r2, 5deg))
+      scale(1.02);
   }
 
-  32% {
-    opacity: 0.62;
-    transform: translate3d(0, 0, 0) rotate(calc(var(--r0, -10deg) * -0.35)) scale(1);
+  40% {
+    transform: translate3d(var(--x3, -14px), var(--y3, 8px), 0) rotate(var(--r3, 9deg))
+      scale(0.99);
   }
 
-  64% {
-    opacity: 0.55;
-    transform: translate3d(var(--tx, 30px), var(--ty, -20px), 0) rotate(var(--r1, 10deg))
+  60% {
+    transform: translate3d(var(--x4, 10px), var(--y4, 14px), 0) rotate(var(--r4, -6deg))
+      scale(1.03);
+  }
+
+  80% {
+    transform: translate3d(var(--x5, -8px), var(--y5, -12px), 0) rotate(var(--r5, 11deg))
       scale(0.98);
   }
 
-  84% {
-    opacity: 0;
-    transform: translate3d(calc(var(--tx, 30px) * 1.5), calc(var(--ty, -20px) * 1.5), 0)
-      rotate(var(--r1, 10deg)) scale(0.86);
-  }
-
   100% {
-    opacity: 0;
-    transform: translate3d(calc(var(--tx, 30px) * 1.5), calc(var(--ty, -20px) * 1.5), 0)
-      rotate(var(--r1, 10deg)) scale(0.86);
+    transform: translate3d(var(--x1, 0), var(--y1, 0), 0) rotate(var(--r1, -8deg)) scale(0.96);
   }
 }
 
@@ -2903,7 +2898,7 @@ main {
 
 @media (max-width: 720px) {
   .tech-orbit {
-    height: 460px;
+    height: 540px;
   }
 
   .tech-badge {
@@ -2911,10 +2906,41 @@ main {
     height: calc(var(--s, 26px) * 0.86);
   }
 
-  .tech-badge:nth-child(7),
-  .tech-badge:nth-child(8),
-  .tech-badge:nth-child(9) {
-    display: none;
+  /* روی موبایل دامنهٔ حرکت کمتر است تا فاصلهٔ آیکون‌ها حفظ شود. */
+  @keyframes tech-wander-sm {
+    0% {
+      transform: translate3d(calc(var(--x1, 0) * 0.5), calc(var(--y1, 0) * 0.5), 0)
+        rotate(var(--r1, -8deg)) scale(0.96);
+    }
+
+    20% {
+      transform: translate3d(calc(var(--x2, 12px) * 0.5), calc(var(--y2, -10px) * 0.5), 0)
+        rotate(var(--r2, 5deg)) scale(1.02);
+    }
+
+    40% {
+      transform: translate3d(calc(var(--x3, -14px) * 0.5), calc(var(--y3, 8px) * 0.5), 0)
+        rotate(var(--r3, 9deg)) scale(0.99);
+    }
+
+    60% {
+      transform: translate3d(calc(var(--x4, 10px) * 0.5), calc(var(--y4, 14px) * 0.5), 0)
+        rotate(var(--r4, -6deg)) scale(1.03);
+    }
+
+    80% {
+      transform: translate3d(calc(var(--x5, -8px) * 0.5), calc(var(--y5, -12px) * 0.5), 0)
+        rotate(var(--r5, 11deg)) scale(0.98);
+    }
+
+    100% {
+      transform: translate3d(calc(var(--x1, 0) * 0.5), calc(var(--y1, 0) * 0.5), 0)
+        rotate(var(--r1, -8deg)) scale(0.96);
+    }
+  }
+
+  .tech-badge {
+    animation-name: tech-wander-sm;
   }
 }
 

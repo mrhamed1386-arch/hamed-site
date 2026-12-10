@@ -111,6 +111,113 @@ export const newOrder = internalAction({
   },
 });
 
+// ---------- نظر تازه ----------
+// هر نظر تازه برای صاحب سایت پیام می‌فرستد تا بداند باید در پنل تأییدش کند.
+export const reviewById = internalQuery({
+  args: { reviewId: v.id('reviews') },
+  handler: async (ctx, args) => {
+    const row = await ctx.db.get(args.reviewId);
+    if (!row) return null;
+    return {
+      name: row.name,
+      rating: row.rating,
+      email: row.email,
+      phone: row.phone,
+      text: row.text,
+      createdAt: row.createdAt,
+    };
+  },
+});
+
+export const newReview = internalAction({
+  args: { reviewId: v.id('reviews') },
+  handler: async (ctx, args) => {
+    const review = await ctx.runQuery(internal.notify.reviewById, { reviewId: args.reviewId });
+    if (!review) return null;
+    const text = [
+      'نظر تازه از سایت',
+      '',
+      `نام: ${review.name}`,
+      `امتیاز: ${review.rating} از ۵`,
+      `ایمیل: ${review.email}`,
+      `شماره: ${review.phone}`,
+      '',
+      `نظر: ${review.text.slice(0, 400)}`,
+      '',
+      `زمان ثبت: ${faDate(review.createdAt)}`,
+      'این نظر در سایت نمایش داده نمی‌شود تا در پنل تأییدش کنی.',
+    ].join('\n');
+    const sent = await sendTelegram(text);
+    return { sent };
+  },
+});
+
+// ---------- تغییر وضعیت سفارش ----------
+const ORDER_STATUS: Record<string, string> = {
+  new: 'جدید',
+  contacted: 'تماس گرفته شد',
+  done: 'انجام شد',
+  ignored: 'رد شد',
+};
+
+export const orderStatus = internalAction({
+  args: { name: v.string(), phone: v.string(), type: v.string(), status: v.string() },
+  handler: async (_ctx, args) => {
+    const text = [
+      'وضعیت سفارش عوض شد',
+      '',
+      `نام: ${args.name}`,
+      `شماره: ${args.phone}`,
+      `نوع پروژه: ${args.type}`,
+      `وضعیت تازه: ${ORDER_STATUS[args.status] ?? args.status}`,
+      '',
+      'این سفارش در فهرست «بررسی شده» پنل است.',
+    ].join('\n');
+    const sent = await sendTelegram(text);
+    return { sent };
+  },
+});
+
+// ---------- تغییر وضعیت نظر ----------
+const REVIEW_STATUS: Record<string, string> = {
+  pending: 'در انتظار تأیید',
+  published: 'تأیید و نمایش',
+  hidden: 'پنهان',
+};
+
+export const reviewStatus = internalAction({
+  args: { name: v.string(), status: v.string() },
+  handler: async (_ctx, args) => {
+    const text = [
+      'وضعیت نظر عوض شد',
+      '',
+      `نام: ${args.name}`,
+      `وضعیت تازه: ${REVIEW_STATUS[args.status] ?? args.status}`,
+    ].join('\n');
+    const sent = await sendTelegram(text);
+    return { sent };
+  },
+});
+
+// ---------- حذف نظر ----------
+export const reviewDeleted = internalAction({
+  args: { name: v.string() },
+  handler: async (_ctx, args) => {
+    const sent = await sendTelegram(`یک نظر از دیتابیس حذف شد\n\nنام: ${args.name}`);
+    return { sent };
+  },
+});
+
+// ---------- ورود به پنل ----------
+// برای امنیت: اگر خودت وارد نشدی، بدانی یک نفر دیگر وارد شده است.
+export const adminLogin = internalAction({
+  args: { at: v.number() },
+  handler: async (_ctx, args) => {
+    const sent = await sendTelegram(`ورود به پنل مدیریت\n\nزمان: ${faDate(args.at)}`);
+    return { sent };
+  },
+});
+
 // ---------- تست اتصال ربات ----------
 // با «npx convex run notify:test» یک پیام واقعی به تلگرام می‌رود
 // تا مطمئن شوی توکن و آیدی چت درست هستند.

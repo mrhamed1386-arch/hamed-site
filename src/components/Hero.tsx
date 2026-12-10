@@ -76,7 +76,10 @@ export function Hero() {
                   <img
                     src={d.image}
                     alt={d.title}
+                    width={800}
+                    height={500}
                     loading="eager"
+                    decoding="async"
                     draggable={false}
                   />
                   <figcaption>

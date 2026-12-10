@@ -11,7 +11,14 @@ function Shot({ item, className = '' }: { item: CaseStudy; className?: string })
       rel="noopener noreferrer"
       aria-label={`دیدن نمونه ${item.title}`}
     >
-      <img src={item.image} alt={`نمای صفحه ${item.title}`} loading="lazy" />
+      <img
+        src={item.image}
+        alt={`نمای صفحه ${item.title}`}
+        width={800}
+        height={500}
+        loading="lazy"
+        decoding="async"
+      />
     </a>
   );
 }

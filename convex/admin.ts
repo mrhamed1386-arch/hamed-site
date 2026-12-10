@@ -1,5 +1,6 @@
 import { mutation, query } from './_generated/server';
 import type { MutationCtx, QueryCtx } from './_generated/server';
+import { internal } from './_generated/api';
 import { v } from 'convex/values';
 
 // ---------- تنظیمات ----------
@@ -260,6 +261,8 @@ export const login = mutation({
 
     if (guard) await ctx.db.patch(guard._id, { failures: 0, lockedUntil: 0, updatedAt: now });
     const token = await newSession(ctx);
+    // خبر ورود به پنل؛ اگر خودت نبودی، متوجه می‌شوی.
+    await ctx.scheduler.runAfter(0, internal.notify.adminLogin, { at: now });
     return { ok: true as const, token };
   },
 });
@@ -369,6 +372,10 @@ export const setReviewStatus = mutation({
     const row = await ctx.db.get(args.id);
     if (!row) return { ok: false as const, message: 'این نظر پیدا نشد.' };
     await ctx.db.patch(row._id, { status: args.status });
+    await ctx.scheduler.runAfter(0, internal.notify.reviewStatus, {
+      name: row.name,
+      status: args.status,
+    });
     return { ok: true as const };
   },
 });
@@ -381,6 +388,7 @@ export const deleteReview = mutation({
     const row = await ctx.db.get(args.id);
     if (!row) return { ok: false as const, message: 'این نظر پیدا نشد.' };
     await ctx.db.delete(row._id);
+    await ctx.scheduler.runAfter(0, internal.notify.reviewDeleted, { name: row.name });
     return { ok: true as const };
   },
 });
@@ -400,6 +408,12 @@ export const setStatus = mutation({
     const contactedAt =
       status === 'contacted' ? (row.contactedAt ?? Date.now()) : row.contactedAt;
     await ctx.db.patch(row._id, { status, contactedAt });
+    await ctx.scheduler.runAfter(0, internal.notify.orderStatus, {
+      name: row.name,
+      phone: row.phone,
+      type: row.type,
+      status,
+    });
     return { ok: true as const };
   },
 });

@@ -1,4 +1,5 @@
 import { mutation, query } from './_generated/server';
+import { internal } from './_generated/api';
 import { v } from 'convex/values';
 
 // سقف نظر هر ایمیل در ۲۴ ساعت؛ جلوی پر شدن جدول با یک کاربر را می‌گیرد.
@@ -81,7 +82,7 @@ export const create = mutation({
       return { duplicate: true };
     }
 
-    await ctx.db.insert('reviews', {
+    const id = await ctx.db.insert('reviews', {
       name,
       email,
       phone,
@@ -91,6 +92,10 @@ export const create = mutation({
       status: 'pending',
       createdAt: Date.now(),
     });
+
+    // پیام تلگرام برای صاحب سایت تا بداند نظر تازه‌ای آمده و باید تأییدش کند.
+    await ctx.scheduler.runAfter(0, internal.notify.newReview, { reviewId: id });
+
     return { duplicate: false };
   },
 });

@@ -502,3 +502,120 @@ a.adm-contact-item:hover {
 .adm-password {
   margin-bottom: 16px;
 }
+
+/* ---------- دو فهرست: بررسی نشده و بررسی شده ---------- */
+.adm-buckets {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 14px;
+  flex-wrap: wrap;
+}
+
+.adm-bucket {
+  flex: 1 1 170px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.adm-bucket:hover {
+  color: var(--text-primary);
+  border-color: var(--border-input);
+}
+
+.adm-bucket b {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.adm-bucket.is-active {
+  border-color: var(--accent, #5b9bff);
+  background: color-mix(in srgb, var(--accent, #5b9bff) 12%, var(--surface-1));
+  color: var(--text-primary);
+}
+
+.adm-bucket.is-active b {
+  background: var(--accent, #5b9bff);
+  color: #fff;
+}
+
+/* ---------- جدول اطلاعات هر ردیف ---------- */
+.adm-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin-top: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--border-subtle);
+}
+
+.adm-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  background: var(--surface-1);
+  min-width: 0;
+}
+
+.adm-facts span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+.adm-facts b,
+.adm-facts a {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.adm-facts a:hover {
+  color: var(--accent, #5b9bff);
+  text-decoration: underline;
+}
+
+.adm-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.02em;
+}
+
+.adm-dim {
+  color: var(--text-muted) !important;
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .adm-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm-facts > div {
+    padding: 8px 10px;
+  }
+
+  .adm-bucket {
+    flex: 1 1 100%;
+  }
+}

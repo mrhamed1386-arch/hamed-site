@@ -12,7 +12,7 @@ export const SITE_URL = (
 ).replace(/\/+$/, '');
 
 export const SITE_NAME = 'استودیو ساخت محصول';
-const DEFAULT_IMAGE = '/images/og-cover.png';
+const DEFAULT_IMAGE = '/images/og-cover.jpg';
 const IMAGE_WIDTH = 1200;
 const IMAGE_HEIGHT = 630;
 

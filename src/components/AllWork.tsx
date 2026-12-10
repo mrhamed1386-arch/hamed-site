@@ -77,7 +77,14 @@ export function AllWork() {
                     rel="noopener noreferrer"
                     aria-label={`دیدن نمونه ${c.title}`}
                   >
-                    <img src={c.image} alt={`نمای صفحه ${c.title}`} loading="lazy" />
+                    <img
+                      src={c.image}
+                      alt={`نمای صفحه ${c.title}`}
+                      width={800}
+                      height={500}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </a>
                   <div className="case-meta" style={{ marginTop: 14 }}>
                     <span className="badge">{c.kind}</span>

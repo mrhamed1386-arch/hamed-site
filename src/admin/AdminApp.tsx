@@ -55,6 +55,7 @@ function faDate(ts: number): string {
 function downloadCsv(rows: AdminOrder[]) {
   const head = [
     'تاریخ',
+    'شناسه',
     'نام',
     'شماره',
     'آیدی تلگرام',
@@ -83,6 +84,7 @@ function downloadCsv(rows: AdminOrder[]) {
     lines.push(
       [
         faDate(row.createdAt),
+        row.id,
         row.name,
         row.phone,
         row.telegramId,
@@ -131,6 +133,9 @@ export function AdminApp() {
   const [setupReady, setSetupReady] = useState(true);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
+  // دو فهرست پنل: کارهایی که هنوز دست نزدی، و کارهایی که بررسی شده‌اند.
+  const [bucket, setBucket] = useState<'open' | 'done'>('open');
+  const [reviewSearch, setReviewSearch] = useState('');
   const [showPasswordBox, setShowPasswordBox] = useState(false);
   const [copied, setCopied] = useState('');
 
@@ -264,6 +269,7 @@ export function AdminApp() {
 
   const changeStatus = async (order: AdminOrder, status: string) => {
     setOrders((prev) => prev.map((row) => (row.id === order.id ? { ...row, status } : row)));
+    // بعد از این کار، سفارش از فهرست «بررسی نشده» به «بررسی شده» می‌رود.
     try {
       const result = await updateStatus(token, order.id, status);
       if (!result.ok) {
@@ -343,16 +349,35 @@ export function AdminApp() {
     return base;
   }, [reviews]);
 
+  // سفارش «بررسی شده» یعنی یکی از سه کار روی آن انجام شده: تماس، انجام، رد.
   const visible = useMemo(() => {
     const q = search.trim();
     return orders.filter((row) => {
+      const checked = row.status !== 'new';
+      if (bucket === 'open' ? checked : !checked) return false;
       if (filter !== 'all' && row.status !== filter) return false;
       if (!q) return true;
-      return [row.name, row.phone, row.type, row.idea, row.telegramId, row.budget].some((value) =>
+      return [row.name, row.phone, row.type, row.idea, row.telegramId, row.budget, row.id].some(
+        (value) => (value ?? '').includes(q),
+      );
+    });
+  }, [orders, bucket, filter, search]);
+
+  // نظر «بررسی شده» یعنی تأیید یا پنهان شده؛ نظر تازه در انتظار بررسی است.
+  const visibleReviews = useMemo(() => {
+    const q = reviewSearch.trim();
+    return reviews.filter((row) => {
+      const checked = row.status === 'published' || row.status === 'hidden';
+      if (bucket === 'open' ? checked : !checked) return false;
+      if (!q) return true;
+      return [row.name, row.email, row.phone, row.text].some((value) =>
         (value ?? '').includes(q),
       );
     });
-  }, [orders, filter, search]);
+  }, [reviews, bucket, reviewSearch]);
+
+  const openOrders = orders.filter((row) => row.status === 'new').length;
+  const openReviews = reviews.filter((row) => row.status === 'pending' || !row.status).length;
 
   if (phase === 'off') {
     return (
@@ -511,6 +536,7 @@ export function AdminApp() {
           >
             سفارش‌ها
             <span>{faNum(orders.length)}</span>
+            {openOrders > 0 && <i className="adm-tab-dot">{faNum(openOrders)} بررسی نشده</i>}
           </button>
           <button
             type="button"
@@ -521,9 +547,7 @@ export function AdminApp() {
           >
             نظرها
             <span>{faNum(reviews.length)}</span>
-            {reviewCounts.pending > 0 && (
-              <i className="adm-tab-dot">{faNum(reviewCounts.pending)} منتظر تأیید</i>
-            )}
+            {openReviews > 0 && <i className="adm-tab-dot">{faNum(openReviews)} بررسی نشده</i>}
           </button>
         </div>
 
@@ -536,6 +560,33 @@ export function AdminApp() {
               <b>{faNum(counts[item.key] ?? 0)}</b>
             </div>
           ))}
+        </div>
+
+        <div className="adm-buckets" role="group" aria-label="دستهٔ بررسی">
+          <button
+            type="button"
+            className={`adm-bucket${bucket === 'open' ? ' is-active' : ''}`}
+            aria-pressed={bucket === 'open'}
+            onClick={() => {
+              setBucket('open');
+              setFilter('all');
+            }}
+          >
+            بررسی نشده
+            <b>{faNum(openOrders)}</b>
+          </button>
+          <button
+            type="button"
+            className={`adm-bucket${bucket === 'done' ? ' is-active' : ''}`}
+            aria-pressed={bucket === 'done'}
+            onClick={() => {
+              setBucket('done');
+              setFilter('all');
+            }}
+          >
+            بررسی شده
+            <b>{faNum(orders.length - openOrders)}</b>
+          </button>
         </div>
 
         {showPasswordBox && (
@@ -552,7 +603,9 @@ export function AdminApp() {
 
         <div className="adm-toolbar">
           <div className="adm-filters">
-            {FILTERS.map((item) => (
+            {FILTERS.filter((item) =>
+              bucket === 'open' ? item.key === 'all' || item.key === 'new' : item.key !== 'new',
+            ).map((item) => (
               <button
                 key={item.key}
                 type="button"
@@ -575,12 +628,14 @@ export function AdminApp() {
 
         {message && <p className="adm-note">{message}</p>}
 
-        {orders.length === 0 ? (
+        {visible.length === 0 ? (
           <p className="adm-empty">
-            هنوز هیچ سفارشی ثبت نشده. وقتی کسی فرم سایت را پر کند، همین‌جا می‌بینی.
+            {orders.length === 0
+              ? 'هنوز هیچ سفارشی ثبت نشده. وقتی کسی فرم سایت را پر کند، همین‌جا می‌بینی.'
+              : bucket === 'open'
+                ? 'همهٔ سفارش‌ها بررسی شده‌اند. سفارش تازه خودش همین‌جا می‌آید.'
+                : 'هنوز هیچ سفارشی بررسی نشده است.'}
           </p>
-        ) : visible.length === 0 ? (
-          <p className="adm-empty">با این فیلتر چیزی پیدا نشد.</p>
         ) : (
           <ul className="adm-list">
             {visible.map((order) => (
@@ -595,7 +650,50 @@ export function AdminApp() {
                   <span className="adm-date">{faDate(order.createdAt)}</span>
                 </div>
 
-                <div className="adm-rows">
+                {/* هر قلم با اسم خودش، تا شناسه و شماره و ایمیل با هم قاطی نشوند. */}
+                <div className="adm-facts">
+                  <div>
+                    <span>شناسه سفارش</span>
+                    <b className="adm-mono" dir="ltr">
+                      {order.id.slice(-8)}
+                    </b>
+                  </div>
+                  <div>
+                    <span>شماره تماس</span>
+                    <a
+                      className="adm-mono"
+                      dir="ltr"
+                      href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}
+                    >
+                      {order.phone}
+                    </a>
+                  </div>
+                  <div>
+                    <span>آیدی تلگرام</span>
+                    {order.telegramId ? (
+                      <a
+                        className="adm-mono"
+                        dir="ltr"
+                        href={`https://t.me/${order.telegramId.replace(/^@/, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {order.telegramId}
+                      </a>
+                    ) : (
+                      <b className="adm-dim">ندارد</b>
+                    )}
+                  </div>
+                  <div>
+                    <span>{order.channel === 'ایمیل' ? 'ایمیل' : 'راه تماس'}</span>
+                    {order.channel === 'ایمیل' && order.contact ? (
+                      <a className="adm-mono" dir="ltr" href={`mailto:${order.contact}`}>
+                        {order.contact}
+                      </a>
+                    ) : (
+                      <b>{order.contact ? `${order.channel} — ${order.contact}` : order.channel}</b>
+                    )}
+                  </div>
                   <div>
                     <span>نوع پروژه</span>
                     <b>{order.type}</b>
@@ -618,14 +716,23 @@ export function AdminApp() {
                       <b>{order.like}</b>
                     </div>
                   )}
+                  {order.preferredTime && (
+                    <div>
+                      <span>ساعت مناسب تماس</span>
+                      <b>{order.preferredTime}</b>
+                    </div>
+                  )}
+                  {order.contactedAt > 0 && (
+                    <div>
+                      <span>زمان اولین تماس</span>
+                      <b>{faDate(order.contactedAt)}</b>
+                    </div>
+                  )}
                 </div>
 
                 <p className="adm-idea">{order.idea}</p>
 
                 <div className="adm-contact">
-                  <a className="adm-contact-item" dir="ltr" href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}>
-                    {order.phone}
-                  </a>
                   <button
                     className="adm-mini"
                     type="button"
@@ -633,27 +740,14 @@ export function AdminApp() {
                   >
                     {copied === order.phone ? 'کپی شد' : 'کپی شماره'}
                   </button>
-                  {order.telegramId && (
-                    <a
-                      className="adm-contact-item"
-                      dir="ltr"
-                      href={`https://t.me/${order.telegramId.replace(/^@/, '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                  {order.channel === 'ایمیل' && order.contact && (
+                    <button
+                      className="adm-mini"
+                      type="button"
+                      onClick={() => void copyPhone(order.contact)}
                     >
-                      {order.telegramId}
-                    </a>
-                  )}
-                  {order.contact && (
-                    <span className="adm-contact-item" dir="ltr">
-                      {order.contact}
-                    </span>
-                  )}
-                  {order.preferredTime && (
-                    <span className="adm-contact-item">ساعت مناسب: {order.preferredTime}</span>
-                  )}
-                  {order.contactedAt > 0 && (
-                    <span className="adm-contact-item">تماس گرفته شد: {faDate(order.contactedAt)}</span>
+                      {copied === order.contact ? 'کپی شد' : 'کپی ایمیل'}
+                    </button>
                   )}
                 </div>
 
@@ -712,15 +806,50 @@ export function AdminApp() {
             </div>
 
             <p className="adm-note">
-              نظر تازه تا وقتی اینجا «تأیید و نمایش» را نزنی در سایت دیده نمی‌شود. ایمیل و شماره
-              فقط همین‌جا برای تو نمایش داده می‌شود.
+              نظر تازه تا وقتی اینجا «تأیید و نمایش» را نزنی در سایت دیده نمی‌شود. هر نظر تازه
+              پیام تلگرام هم دارد. ایمیل و شماره فقط همین‌جا برای تو نمایش داده می‌شود.
             </p>
 
-            {reviews.length === 0 ? (
-              <p className="adm-empty">هنوز نظری ثبت نشده است.</p>
+            <div className="adm-buckets" role="group" aria-label="دستهٔ بررسی نظرها">
+              <button
+                type="button"
+                className={`adm-bucket${bucket === 'open' ? ' is-active' : ''}`}
+                aria-pressed={bucket === 'open'}
+                onClick={() => setBucket('open')}
+              >
+                بررسی نشده
+                <b>{faNum(openReviews)}</b>
+              </button>
+              <button
+                type="button"
+                className={`adm-bucket${bucket === 'done' ? ' is-active' : ''}`}
+                aria-pressed={bucket === 'done'}
+                onClick={() => setBucket('done')}
+              >
+                بررسی شده
+                <b>{faNum(reviews.length - openReviews)}</b>
+              </button>
+            </div>
+
+            <input
+              className="adm-input adm-search"
+              type="search"
+              value={reviewSearch}
+              onChange={(event) => setReviewSearch(event.target.value)}
+              placeholder="جست‌وجو در نام، ایمیل، شماره یا متن…"
+            />
+
+            {visibleReviews.length === 0 ? (
+              <p className="adm-empty">
+                {reviews.length === 0
+                  ? 'هنوز نظری ثبت نشده است.'
+                  : bucket === 'open'
+                    ? 'همهٔ نظرها بررسی شده‌اند. نظر تازه خودش همین‌جا می‌آید.'
+                    : 'هنوز هیچ نظری بررسی نشده است.'}
+              </p>
             ) : (
               <ul className="adm-list">
-                {reviews.map((review) => (
+                {visibleReviews.map((review) => (
                   <li
                     className={`adm-order is-${
                       review.status === 'published'
@@ -759,17 +888,29 @@ export function AdminApp() {
 
                     <p className="adm-idea">{review.text}</p>
 
-                    <div className="adm-contact">
-                      <a className="adm-contact-item" dir="ltr" href={`mailto:${review.email}`}>
-                        {review.email}
-                      </a>
-                      <a
-                        className="adm-contact-item"
-                        dir="ltr"
-                        href={`tel:${review.phone.replace(/[^\d+]/g, '')}`}
-                      >
-                        {review.phone}
-                      </a>
+                    <div className="adm-facts">
+                      <div>
+                        <span>شناسه نظر</span>
+                        <b className="adm-mono" dir="ltr">
+                          {review.id.slice(-8)}
+                        </b>
+                      </div>
+                      <div>
+                        <span>ایمیل</span>
+                        <a className="adm-mono" dir="ltr" href={`mailto:${review.email}`}>
+                          {review.email}
+                        </a>
+                      </div>
+                      <div>
+                        <span>شماره تماس</span>
+                        <a
+                          className="adm-mono"
+                          dir="ltr"
+                          href={`tel:${review.phone.replace(/[^\d+]/g, '')}`}
+                        >
+                          {review.phone}
+                        </a>
+                      </div>
                     </div>
 
                     <div className="adm-order-actions">

@@ -109,7 +109,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/shop/',
     short: 'فروشگاه رستا',
     group: 'shop',
-    image: '/images/demo-shop.png',
+    image: '/images/demo-shop.webp',
     featured: true,
   },
   {
@@ -123,7 +123,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/clinic/',
     short: 'کلینیک رز',
     group: 'service',
-    image: '/images/demo-clinic.png',
+    image: '/images/demo-clinic.webp',
   },
   {
     title: 'اپ باشگاه «فیت‌لند»',
@@ -136,7 +136,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/app/',
     short: 'اپ فیت‌لند',
     group: 'app',
-    image: '/images/demo-app.png',
+    image: '/images/demo-app.webp',
   },
   {
     title: 'کافه «تراس»',
@@ -149,7 +149,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/cafe/',
     short: 'کافه تراس',
     group: 'shop',
-    image: '/images/demo-cafe.png',
+    image: '/images/demo-cafe.webp',
   },
   {
     title: 'سالن زیبایی «آرام»',
@@ -162,7 +162,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/salon/',
     short: 'سالن آرام',
     group: 'service',
-    image: '/images/demo-salon.png',
+    image: '/images/demo-salon.webp',
   },
   {
     title: 'آموزشگاه زبان «مهر»',
@@ -175,7 +175,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/school/',
     short: 'آموزشگاه مهر',
     group: 'service',
-    image: '/images/demo-school.png',
+    image: '/images/demo-school.webp',
   },
   {
     title: 'عکاسی «قاب»',
@@ -188,7 +188,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/photo/',
     short: 'عکاسی قاب',
     group: 'service',
-    image: '/images/demo-photo.png',
+    image: '/images/demo-photo.webp',
   },
   {
     title: 'ربات فروش «کافه‌بار»',
@@ -201,7 +201,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/bot/',
     short: 'ربات کافه‌بار',
     group: 'bot',
-    image: '/images/demo-bot.png',
+    image: '/images/demo-bot.webp',
   },
 ];
 

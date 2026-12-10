@@ -9,10 +9,10 @@ export function About() {
           <div className="reveal">
             <div className="about-photo">
               <img
-                src="/images/hamed-avatar.jpg"
+                src="/images/hamed-avatar.webp"
                 alt={`کاریکاتور ${site.ownerName}`}
-                width={720}
-                height={720}
+                width={640}
+                height={640}
                 loading="lazy"
               />
               <span className="photo-badge">خودم، نه یک تیم ناشناس</span>
