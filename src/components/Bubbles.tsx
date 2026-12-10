@@ -1,5 +1,6 @@
-// آیکون‌های مربوط به کار سایت. هر آیکون در یک خانهٔ جدا از جدول پخش می‌شود،
-// پس هیچ‌وقت روی هم نمی‌افتند. هر کدام مسیر شناوری جدا و مدت جدا دارد.
+// آیکون‌های مربوط به کار سایت. مثل برف از بالای صفحه می‌ریزند و تا پایین‌ترین بخش سایت می‌روند.
+// هر آیکون ستون افقی جدا دارد، پس همیشه از هم فاصله دارند.
+// مسیر افتادن (sway) و مدت زمان هر کدام متفاوت است.
 type IconName =
   | 'laptop'
   | 'gamepad'
@@ -31,36 +32,34 @@ const paths: Record<IconName, string> = {
   shield: 'M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM9 12l2 2 4-4',
 };
 
-// جای هر آیکون: ستون و ردیف در یک جدول ۴ در ۴.
-// فاصلهٔ کم (dx و dy) باعث می‌شود چیدمان طبیعی دیده شود، نه شبکه‌ای.
-// ۱۳ خانه از ۱۶ خانه استفاده می‌شود، پس همیشه یک خانه خالی بین‌شان هست.
+// هر آیکون در یک ستون افقی جدا قرار می‌گیرد تا روی هم نیفتند.
+// size ها ۲۰٪ بزرگ‌تر از نسخهٔ قبلی هستند.
 const layout: {
   icon: IconName;
   color: string;
-  col: number;
-  row: number;
-  dx: number;
-  dy: number;
+  x: number;
   size: number;
   duration: number;
   delay: number;
+  sway: number;
+  op: number;
 }[] = [
-  { icon: 'laptop', color: '#7d9fc4', col: 0, row: 0, dx: -1.4, dy: 1.6, size: 34, duration: 23, delay: 0 },
-  { icon: 'wifi', color: '#6fa9a1', col: 1, row: 0, dx: 1.8, dy: -1.2, size: 26, duration: 19, delay: 3.4 },
-  { icon: 'code', color: '#9a90c0', col: 2, row: 0, dx: -1.1, dy: 1.9, size: 30, duration: 27, delay: 1.7 },
-  { icon: 'cursor', color: '#c6a274', col: 3, row: 0, dx: 1.3, dy: -1.5, size: 24, duration: 21, delay: 5.2 },
-  { icon: 'cart', color: '#bd8a96', col: 0, row: 1, dx: 1.6, dy: 1.4, size: 28, duration: 25, delay: 2.6 },
-  { icon: 'cloud', color: '#74a7b5', col: 2, row: 1, dx: -1.9, dy: -1.3, size: 27, duration: 18, delay: 6.1 },
-  { icon: 'gamepad', color: '#8f9bc7', col: 3, row: 1, dx: 1.1, dy: 1.8, size: 32, duration: 29, delay: 1.1 },
-  { icon: 'phone', color: '#7fa8a3', col: 0, row: 2, dx: -1.2, dy: -1.7, size: 26, duration: 22, delay: 4.3 },
-  { icon: 'chat', color: '#a58fae', col: 1, row: 2, dx: 1.9, dy: 1.2, size: 30, duration: 26, delay: 0.8 },
-  { icon: 'rocket', color: '#84a9c9', col: 2, row: 2, dx: -1.6, dy: 1.7, size: 33, duration: 24, delay: 7.5 },
-  { icon: 'chart', color: '#8fb699', col: 3, row: 2, dx: 1.4, dy: -1.9, size: 25, duration: 20, delay: 3.1 },
-  { icon: 'pen', color: '#c9a98c', col: 1, row: 3, dx: -1.3, dy: 1.3, size: 28, duration: 28, delay: 5.7 },
-  { icon: 'shield', color: '#9aa8c4', col: 2, row: 3, dx: 1.7, dy: -1.4, size: 26, duration: 23.5, delay: 2.2 },
+  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 23, delay: 0, sway: 30, op: 0.55 },
+  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 19, delay: 3.4, sway: 22, op: 0.5 },
+  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 27, delay: 1.7, sway: 34, op: 0.5 },
+  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 21, delay: 5.2, sway: 26, op: 0.48 },
+  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 25, delay: 2.6, sway: 28, op: 0.5 },
+  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 18, delay: 6.1, sway: 24, op: 0.5 },
+  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 29, delay: 1.1, sway: 32, op: 0.52 },
+  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 22, delay: 4.3, sway: 20, op: 0.5 },
+  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 26, delay: 0.8, sway: 30, op: 0.5 },
+  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 24, delay: 7.5, sway: 26, op: 0.52 },
+  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 20, delay: 3.1, sway: 22, op: 0.48 },
+  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 28, delay: 5.7, sway: 28, op: 0.5 },
+  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 23.5, delay: 2.2, sway: 24, op: 0.5 },
 ];
 
-// عدد شبه‌تصادفی و ثابت: با هر بار باز شدن صفحه، همان مسیر قبلی ساخته می‌شود.
+// عدد شبه‌تصادفی و ثابت برای چرخش هر آیکون.
 function wave(seed: number, step: number): number {
   return Math.sin(seed * 2.37 + step * 1.71) * Math.cos(seed * 0.91 - step * 0.53);
 }
@@ -69,10 +68,10 @@ export function Bubbles() {
   return (
     <div className="tech-orbit" aria-hidden="true">
       {layout.map((item, index) => {
-        // دامنهٔ حرکت کوچک است تا آیکون‌ها هیچ‌وقت به هم نرسند.
-        const amp = 15 + (index % 4) * 3;
-        const point = (step: number, axis: number) =>
-          `${Math.round(wave(index + 1, step + axis) * amp)}px`;
+        const r0 = Math.round(wave(index + 2, 5) * 12);
+        const r1 = Math.round(wave(index + 3, 6) * 18);
+        const r2 = Math.round(wave(index + 4, 7) * 14);
+        const r3 = Math.round(wave(index + 5, 8) * 20);
 
         return (
           <span
@@ -80,27 +79,17 @@ export function Bubbles() {
             className="tech-badge"
             style={
               {
-                insetInlineStart: `${item.col * 25 + 12.5 + item.dx}%`,
-                top: `${item.row * 25 + 12.5 + item.dy}%`,
+                insetInlineStart: `${item.x}%`,
                 '--s': `${item.size}px`,
                 '--tone': item.color,
                 '--dur': `${item.duration}s`,
                 '--delay': `-${item.delay}s`,
-                '--x1': point(0, 0),
-                '--y1': point(0, 1),
-                '--x2': point(1, 0),
-                '--y2': point(1, 1),
-                '--x3': point(2, 0),
-                '--y3': point(2, 1),
-                '--x4': point(3, 0),
-                '--y4': point(3, 1),
-                '--x5': point(4, 0),
-                '--y5': point(4, 1),
-                '--r1': `${Math.round(wave(index + 2, 5) * 14)}deg`,
-                '--r2': `${Math.round(wave(index + 3, 6) * 12)}deg`,
-                '--r3': `${Math.round(wave(index + 4, 7) * 16)}deg`,
-                '--r4': `${Math.round(wave(index + 5, 8) * 13)}deg`,
-                '--r5': `${Math.round(wave(index + 6, 9) * 15)}deg`,
+                '--sway': `${item.sway}px`,
+                '--r0': `${r0}deg`,
+                '--r1': `${r1}deg`,
+                '--r2': `${r2}deg`,
+                '--r3': `${r3}deg`,
+                '--op': item.op,
               } as React.CSSProperties
             }
           >

@@ -2821,7 +2821,7 @@ body {
   }
 }
 
-/* ---------- floating site icons at the top of the page ---------- */
+/* ---------- floating site icons falling like snow across the whole page ---------- */
 main {
   position: relative;
 }
@@ -2830,7 +2830,7 @@ main {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 760px;
+  height: 100%;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
@@ -2838,109 +2838,68 @@ main {
 
 .tech-badge {
   position: absolute;
+  top: 0;
   display: grid;
   place-items: center;
   width: var(--s, 26px);
   height: var(--s, 26px);
   border-radius: 50%;
-  color: color-mix(in srgb, var(--tone) 70%, var(--text-secondary));
-  background: color-mix(in srgb, var(--tone) 11%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 10%, transparent);
-  opacity: 0.52;
-  animation: tech-wander var(--dur, 24s) ease-in-out var(--delay, 0s) infinite;
-  will-change: transform;
+  color: color-mix(in srgb, var(--tone) 78%, var(--text-secondary));
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 12%, transparent);
+  opacity: 0;
+  animation: tech-snow var(--dur, 24s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
 }
 
 .tech-badge svg {
-  width: 50%;
-  height: 50%;
+  width: 55%;
+  height: 55%;
 }
 
-/* هر آیکون پنج نقطهٔ جدا دارد، پس مسیر هیچ دو آیکونی یکی نیست.
-   نقطهٔ آخر همان نقطهٔ اول است تا حرکت بی‌پرش تکرار شود. */
-@keyframes tech-wander {
+/* برف: از بالای صفحه شروع می‌کند و تا پایین‌ترین بخش سایت می‌ریزد.
+   حرکت افقی (sway) برای هر آیکون متفاوت است تا مسیرها یکی نباشند. */
+@keyframes tech-snow {
   0% {
-    transform: translate3d(var(--x1, 0), var(--y1, 0), 0) rotate(var(--r1, -8deg)) scale(0.96);
+    transform: translate3d(0, -80px, 0) rotate(var(--r0, 0deg)) scale(0.95);
+    opacity: 0;
   }
-
-  20% {
-    transform: translate3d(var(--x2, 12px), var(--y2, -10px), 0) rotate(var(--r2, 5deg))
+  8% {
+    opacity: var(--op, 0.55);
+  }
+  25% {
+    transform: translate3d(var(--sway, 24px), 200vh, 0) rotate(var(--r1, 8deg)) scale(1);
+  }
+  50% {
+    transform: translate3d(calc(var(--sway, 24px) * -0.5), 400vh, 0) rotate(var(--r2, -6deg))
+      scale(0.97);
+  }
+  75% {
+    transform: translate3d(calc(var(--sway, 24px) * 0.7), 600vh, 0) rotate(var(--r3, 12deg))
       scale(1.02);
   }
-
-  40% {
-    transform: translate3d(var(--x3, -14px), var(--y3, 8px), 0) rotate(var(--r3, 9deg))
-      scale(0.99);
+  92% {
+    opacity: var(--op, 0.55);
   }
-
-  60% {
-    transform: translate3d(var(--x4, 10px), var(--y4, 14px), 0) rotate(var(--r4, -6deg))
-      scale(1.03);
-  }
-
-  80% {
-    transform: translate3d(var(--x5, -8px), var(--y5, -12px), 0) rotate(var(--r5, 11deg))
-      scale(0.98);
-  }
-
   100% {
-    transform: translate3d(var(--x1, 0), var(--y1, 0), 0) rotate(var(--r1, -8deg)) scale(0.96);
+    transform: translate3d(0, 820vh, 0) rotate(var(--r0, 0deg)) scale(0.9);
+    opacity: 0;
   }
 }
 
-/* اگر کاربر حرکت کمتر بخواهد، آیکون‌ها حذف نمی‌شوند؛ فقط آرام‌تر می‌روند. */
+/* اگر کاربر حرکت کمتر بخواهد، آیکون‌ها ثابت می‌مانند و فقط کم‌رنگ دیده می‌شوند. */
 @media (prefers-reduced-motion: reduce) {
   .tech-badge {
-    animation-duration: 90s !important;
+    animation: none;
+    opacity: 0.22;
   }
 }
 
 @media (max-width: 720px) {
-  .tech-orbit {
-    height: 540px;
-  }
-
   .tech-badge {
     width: calc(var(--s, 26px) * 0.86);
     height: calc(var(--s, 26px) * 0.86);
-  }
-
-  /* روی موبایل دامنهٔ حرکت کمتر است تا فاصلهٔ آیکون‌ها حفظ شود. */
-  @keyframes tech-wander-sm {
-    0% {
-      transform: translate3d(calc(var(--x1, 0) * 0.5), calc(var(--y1, 0) * 0.5), 0)
-        rotate(var(--r1, -8deg)) scale(0.96);
-    }
-
-    20% {
-      transform: translate3d(calc(var(--x2, 12px) * 0.5), calc(var(--y2, -10px) * 0.5), 0)
-        rotate(var(--r2, 5deg)) scale(1.02);
-    }
-
-    40% {
-      transform: translate3d(calc(var(--x3, -14px) * 0.5), calc(var(--y3, 8px) * 0.5), 0)
-        rotate(var(--r3, 9deg)) scale(0.99);
-    }
-
-    60% {
-      transform: translate3d(calc(var(--x4, 10px) * 0.5), calc(var(--y4, 14px) * 0.5), 0)
-        rotate(var(--r4, -6deg)) scale(1.03);
-    }
-
-    80% {
-      transform: translate3d(calc(var(--x5, -8px) * 0.5), calc(var(--y5, -12px) * 0.5), 0)
-        rotate(var(--r5, 11deg)) scale(0.98);
-    }
-
-    100% {
-      transform: translate3d(calc(var(--x1, 0) * 0.5), calc(var(--y1, 0) * 0.5), 0)
-        rotate(var(--r1, -8deg)) scale(0.96);
-    }
-  }
-
-  .tech-badge {
-    animation-name: tech-wander-sm;
   }
 }
 

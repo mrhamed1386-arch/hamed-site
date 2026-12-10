@@ -87,12 +87,12 @@ export function Testimonials() {
     <section className="section reviews-section" id="reviews">
       <div className="shell">
         <div className="head reveal">
-          <p className="eyebrow">نظر و امتیاز</p>
-          <h2 className="section-title">نظرت را بنویس، بقیه هم می‌بینند</h2>
+          <p className="eyebrow">بازخورد مشتری‌ها</p>
+          <h2 className="section-title">ممنون میشم اگه تجربه کار با مارو داشتید نظر خود را بنویسید و به رشد ما کمک کنید</h2>
           <p className="section-lead">
-            هر کسی می‌تواند امتیاز بدهد و نظر بنویسد. فقط نام، امتیاز و متن نظر نمایش داده
-            می‌شود؛ ایمیل و شماره تماس فقط در پایگاه‌داده می‌ماند و جایی دیده نمی‌شود. نظر تازه بعد
-            از تأیید در سایت نمایش داده می‌شود.
+            هر کسی می‌تواند امتیاز بدهد و بازخورد خود را بنویسد. فقط نام، امتیاز و متن نظر نمایش
+            داده می‌شود؛ ایمیل و شماره تماس تنها در پایگاه‌داده می‌ماند و هیچ‌جا دیده نمی‌شود. نظر
+            تازه پس از تأیید در سایت نمایش داده می‌شود.
           </p>
         </div>
 
@@ -126,7 +126,7 @@ export function Testimonials() {
               aria-expanded={open}
               aria-controls="review-form"
             >
-              {open ? 'بستن فرم' : 'نوشتن نظر'}
+              {open ? 'بستن فرم' : 'ثبت بازخورد'}
             </button>
             {!reviewsReady && (
               <p className="review-privacy">ثبت نظر الان روی این نسخه فعال نیست.</p>
@@ -280,8 +280,8 @@ export function Testimonials() {
           </div>
         ) : (
           <div className="review-empty reveal">
-            <p className="review-empty-title">هنوز نظری ثبت نشده</p>
-            <p className="review-empty-text">اولین نفر باش؛ نظرت با نام خودت همین‌جا می‌ماند.</p>
+            <p className="review-empty-title">هنوز بازخوردی ثبت نشده</p>
+            <p className="review-empty-text">اولین نفر باشید؛ بازخورد شما با نام خودتان همین‌جا می‌ماند.</p>
           </div>
         )}
       </div>
