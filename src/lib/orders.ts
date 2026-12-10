@@ -20,7 +20,7 @@ export const databaseReady = Boolean(url);
 export type SaveResult = 'saved' | 'duplicate' | 'failed' | 'off';
 
 // ذخیره درخواست روی سرور. هیچ‌وقت خطا پرتاب نمی‌کند تا ارسال پیام کاربر متوقف نشود.
-export async function saveOrder(draft: Draft): Promise<SaveResult> {
+export async function saveOrder(draft: Draft, honeypot = ''): Promise<SaveResult> {
   const c = getClient();
   if (!c) return 'off';
   try {
@@ -37,6 +37,7 @@ export async function saveOrder(draft: Draft): Promise<SaveResult> {
       contact: isPhoneChannel(draft.channel) ? normalizePhone(draft.contact) : draft.contact,
       preferredTime: draft.preferredTime,
       like: draft.like,
+      website: honeypot,
     });
     const timeout = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error('timeout')), 8000),

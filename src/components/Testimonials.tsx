@@ -22,6 +22,7 @@ export function Testimonials() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
+  const [hp, setHp] = useState('');
   const [rating, setRating] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
@@ -73,6 +74,7 @@ export function Testimonials() {
       phone: form.phone.trim(),
       rating,
       text: form.text.trim(),
+      website: hp,
     });
     setSending(false);
     setResult(res);
@@ -230,6 +232,21 @@ export function Testimonials() {
               />
               <span className="counter">{faNum(form.text.trim().length)} / ۶۰۰</span>
               {errors.text && <span className="err">{errors.text}</span>}
+            </label>
+
+            <label
+              aria-hidden="true"
+              style={{ position: 'absolute', left: -9999, opacity: 0, height: 0, width: 0, overflow: 'hidden' }}
+            >
+              وب‌سایت
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={hp}
+                onChange={(e) => setHp(e.target.value)}
+              />
             </label>
 
             <div className="review-form-foot">

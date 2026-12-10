@@ -52,8 +52,12 @@ export const create = mutation({
     phone: v.string(),
     rating: v.number(),
     text: v.string(),
+    // honeypot: اگر ربات این فیلد پنهان را پر کند، نظر ذخیره نمی‌شود.
+    website: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    // honeypot: ربات‌ها این فیلد پنهان را پر می‌کنند؛ در آن صورت بی‌صدا رد می‌شود.
+    if (args.website && args.website.trim() !== '') return { duplicate: true };
     const name = clean(args.name, 40);
     const email = clean(args.email, 120).toLowerCase();
     const phone = normalizePhone(args.phone);

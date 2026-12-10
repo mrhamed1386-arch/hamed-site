@@ -58,8 +58,14 @@ export const create = mutation({
     contact: v.string(),
     preferredTime: v.string(),
     like: v.optional(v.string()),
+    // honeypot: اگر ربات این فیلد پنهان را پر کند، سفارش ذخیره نمی‌شود.
+    website: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    // honeypot: ربات‌ها این فیلد پنهان را پر می‌کنند؛ در آن صورت بی‌صدا رد می‌شود.
+    if (args.website && String(args.website).trim() !== '') {
+      return { id: undefined, duplicate: true };
+    }
     const order = {
       type: clean(args.type, 80),
       idea: clean(args.idea, 620),

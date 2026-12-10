@@ -40,6 +40,7 @@ export type NewReview = {
   phone: string;
   rating: number;
   text: string;
+  website?: string;
 };
 
 export type ReviewResult = 'saved' | 'duplicate' | 'failed' | 'off';

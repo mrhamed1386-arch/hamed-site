@@ -72,6 +72,7 @@ export function OrderForm() {
   const [copied, setCopied] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<SaveResult | null>(null);
+  const [hp, setHp] = useState('');
 
   useEffect(() => {
     if (!done) saveDraft(draft);
@@ -105,7 +106,7 @@ export function OrderForm() {
     if (Object.keys(e).length > 0) return;
     if (databaseReady) {
       setSaving(true);
-      setSaved(await saveOrder(draft));
+      setSaved(await saveOrder(draft, hp));
       setSaving(false);
     } else {
       setSaved('off');
@@ -450,6 +451,21 @@ export function OrderForm() {
                 </div>
               </div>
             )}
+
+            <label
+              aria-hidden="true"
+              style={{ position: 'absolute', left: -9999, opacity: 0, height: 0, width: 0, overflow: 'hidden' }}
+            >
+              وب‌سایت
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={hp}
+                onChange={(e) => setHp(e.target.value)}
+              />
+            </label>
 
             <div className="form-actions">
               {step > 1 ? (
