@@ -25,6 +25,9 @@ export function Footer() {
                   {item.label}
                 </a>
               ))}
+              <a href="/#reviews">نظرها</a>
+              <a href="/#refer">معرفی به دوست</a>
+              <a href="/guide">راهنما</a>
             </div>
           </nav>
 

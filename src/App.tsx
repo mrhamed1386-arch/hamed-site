@@ -19,13 +19,16 @@ import { FloatContact } from './components/FloatContact';
 import { NotFound } from './components/NotFound';
 import { AdminApp } from './admin/AdminApp';
 import { ScrollFx } from './components/ScrollFx';
-import { caseStudies } from './content';
+import { Guide } from './components/Guide';
+import { Referral } from './components/Referral';
+import { caseStudies, guides } from './content';
 import {
   absoluteUrl,
   applySeo,
   ADMIN_SEO,
   breadcrumbNode,
   faqPageNode,
+  GUIDE_SEO,
   HOME_SEO,
   jsonLdGraph,
   NOT_FOUND_SEO,
@@ -60,6 +63,7 @@ export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '');
   const isAdmin = path === '/admin';
   const isAllWork = path === '/work';
+  const isGuide = path === '/guide';
   const isHome = path === '' || path === '/index.html';
 
   useEffect(() => {
@@ -116,6 +120,43 @@ export default function App() {
       });
       return;
     }
+    if (isGuide) {
+      applySeo({
+        ...GUIDE_SEO,
+        path: '/guide',
+        jsonLd: jsonLdGraph(
+          webPageNode({
+            path: '/guide',
+            title: GUIDE_SEO.title,
+            description: GUIDE_SEO.description,
+            type: 'CollectionPage',
+          }),
+          breadcrumbNode([
+            { name: 'خانه', path: '/' },
+            { name: 'راهنما', path: '/guide' },
+          ]),
+          {
+            '@type': 'ItemList',
+            '@id': `${absoluteUrl('/guide')}#articles`,
+            numberOfItems: guides.length,
+            itemListElement: guides.map((item, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              item: {
+                '@type': 'Article',
+                headline: item.title,
+                description: item.desc,
+                url: `${absoluteUrl('/guide')}#${item.slug}`,
+                inLanguage: 'fa-IR',
+                author: { '@id': `${absoluteUrl('/')}#founder` },
+                publisher: { '@id': `${absoluteUrl('/')}#organization` },
+              },
+            })),
+          },
+        ),
+      });
+      return;
+    }
     if (!isHome) {
       applySeo({
         ...NOT_FOUND_SEO,
@@ -138,7 +179,7 @@ export default function App() {
       path: '/',
       jsonLd: jsonLdGraph(faqPageNode('/')),
     });
-  }, [isAdmin, isAllWork, isHome]);
+  }, [isAdmin, isAllWork, isGuide, isHome]);
 
   if (isAdmin) {
     return <AdminApp />;
@@ -152,6 +193,20 @@ export default function App() {
         </a>
         <ScrollFx />
         <AllWork />
+        <Footer />
+        <FloatContact />
+      </>
+    );
+  }
+
+  if (isGuide) {
+    return (
+      <>
+        <a href="#main" className="skip-link">
+          رفتن به محتوا
+        </a>
+        <ScrollFx />
+        <Guide />
         <Footer />
         <FloatContact />
       </>
@@ -176,6 +231,7 @@ export default function App() {
         <Services />
         <Work />
         <Testimonials />
+        <Referral />
         <About />
         <Process />
         <Pricing />
