@@ -203,7 +203,14 @@ export function Contact() {
 
               {c.qr && (
                 <div className="qr-box">
-                  <img src={c.qr.src} alt={c.qr.alt} width={96} height={96} />
+                  <img
+                    src={c.qr.src}
+                    alt={c.qr.alt}
+                    width={96}
+                    height={96}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div>
                     <p className="qr-title">یا با دوربین گوشی اسکن کن</p>
                     <p className="qr-note">{c.qr.note}</p>

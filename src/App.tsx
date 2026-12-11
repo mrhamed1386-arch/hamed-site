@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Bubbles } from './components/Bubbles';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { Work } from './components/Work';
-import { AllWork } from './components/AllWork';
 import { Testimonials } from './components/Testimonials';
 import { About } from './components/About';
 import { Process } from './components/Process';
@@ -16,11 +15,14 @@ import { Contact } from './components/Contact';
 import { OrderForm } from './components/OrderForm';
 import { Footer } from './components/Footer';
 import { FloatContact } from './components/FloatContact';
-import { NotFound } from './components/NotFound';
-import { AdminApp } from './admin/AdminApp';
 import { ScrollFx } from './components/ScrollFx';
-import { Guide } from './components/Guide';
 import { Referral } from './components/Referral';
+
+// صفحه‌های کم‌بازدید با بارگذاری تنبل، تا بستهٔ اولیه سبک‌تر شود.
+const AllWork = lazy(() => import('./components/AllWork').then((m) => ({ default: m.AllWork })));
+const Guide = lazy(() => import('./components/Guide').then((m) => ({ default: m.Guide })));
+const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
+const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
 import { caseStudies, guides } from './content';
 import {
   absoluteUrl,
@@ -182,7 +184,11 @@ export default function App() {
   }, [isAdmin, isAllWork, isGuide, isHome]);
 
   if (isAdmin) {
-    return <AdminApp />;
+    return (
+      <Suspense fallback={null}>
+        <AdminApp />
+      </Suspense>
+    );
   }
 
   if (isAllWork) {
@@ -192,7 +198,9 @@ export default function App() {
           رفتن به محتوا
         </a>
         <ScrollFx />
-        <AllWork />
+        <Suspense fallback={null}>
+          <AllWork />
+        </Suspense>
         <Footer />
         <FloatContact />
       </>
@@ -206,7 +214,9 @@ export default function App() {
           رفتن به محتوا
         </a>
         <ScrollFx />
-        <Guide />
+        <Suspense fallback={null}>
+          <Guide />
+        </Suspense>
         <Footer />
         <FloatContact />
       </>
@@ -214,7 +224,11 @@ export default function App() {
   }
 
   if (!isHome) {
-    return <NotFound />;
+    return (
+      <Suspense fallback={null}>
+        <NotFound />
+      </Suspense>
+    );
   }
 
   return (

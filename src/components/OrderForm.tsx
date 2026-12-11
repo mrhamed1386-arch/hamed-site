@@ -339,6 +339,7 @@ export function OrderForm() {
                     id="name"
                     className="input"
                     maxLength={40}
+                    required
                     value={draft.name}
                     onChange={(e) => set('name', e.target.value)}
                     autoComplete="name"
@@ -352,6 +353,7 @@ export function OrderForm() {
                     id="phone"
                     className="input"
                     dir="ltr"
+                    required
                     inputMode="tel"
                     maxLength={20}
                     value={draft.phone}
@@ -412,6 +414,7 @@ export function OrderForm() {
                     id="contactInfo"
                     className="input"
                     dir="ltr"
+                    required
                     inputMode={isPhoneChannel(draft.channel) ? 'tel' : 'text'}
                     value={draft.contact}
                     onChange={(e) =>
