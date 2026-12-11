@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin/
+Disallow: /dl/
 
 Sitemap: %SITE_URL%/sitemap.xml

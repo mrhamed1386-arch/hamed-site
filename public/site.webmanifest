@@ -1,0 +1,25 @@
+{
+  "name": "استودیو ساخت محصول",
+  "short_name": "ساخت محصول",
+  "description": "طراحی و ساخت سایت، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B0E14",
+  "theme_color": "#0B0E14",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/hamed-avatar-square.jpg",
+      "type": "image/jpeg",
+      "sizes": "640x640"
+    }
+  ]
+}

@@ -93,11 +93,18 @@ export function WhatsAppIcon({ size = 20, className }: P) {
   );
 }
 
+// نشان ایتا: مربع نارنجی گرد با حرف e سفید، مثل آیکون خود برنامه.
 export function EitaaIcon({ size = 20, className }: P) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-      <path d="M3.5 12 20.5 4.5 14 20l-2.2-5.6L6 12.5Z" />
-      <path d="M11.8 14.4 20.5 4.5" />
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect width="24" height="24" rx="6.5" fill="currentColor" />
+      <path
+        d="M16.2 9.3a4.7 4.7 0 1 0 1.2 5M16.4 12.2H8"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

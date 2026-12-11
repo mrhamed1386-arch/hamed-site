@@ -2108,9 +2108,9 @@ body {
   --c2: #ff9ac6;
 }
 .contact-card--eitaa {
-  --tone: #5aa9ff;
-  --c1: #5aa9ff;
-  --c2: #4ae3b5;
+  --tone: #ff7634;
+  --c1: #ff7634;
+  --c2: #ffb066;
 }
 
 .contact-icon {
@@ -2298,6 +2298,7 @@ body {
 
 /* ---------- work screenshots ---------- */
 .thumb-img {
+  position: relative;
   display: block;
   overflow: hidden;
   border-radius: var(--radius-md);
@@ -3150,7 +3151,7 @@ main {
 }
 
 :root[data-theme='light'] .contact-card--eitaa {
-  --tone: #2f6bf0;
+  --tone: #d1620a;
 }
 
 :root[data-theme='light'] .contact-note {
@@ -3843,17 +3844,17 @@ main {
    scroll effects: progress bar, soft moving glow, parallax
    ========================================================== */
 main {
-  position: relative;
   isolation: isolate;
 }
 
+/* نوار پیشرفت؛ در ریشهٔ صفحه است تا روی هدر بماند. */
 .scroll-progress {
   position: fixed;
   inset-inline: 0;
   top: 0;
   height: 3px;
-  z-index: 130;
-  transform: scaleX(0);
+  z-index: 200;
+  transform: scaleX(var(--scroll-p, 0));
   transform-origin: right center;
   background: linear-gradient(90deg, #5b9bff, #8f7bff);
   pointer-events: none;
@@ -3878,14 +3879,9 @@ main {
     );
 }
 
-.thumb-img {
-  /* تصویر کمی بزرگ‌تر از کادر است تا پارالاکس لبهٔ خالی نسازد. */
-  position: relative;
-}
-
+/* تصویر کمی بزرگ‌تر از کادر است تا پارالاکس لبهٔ خالی نسازد. */
 .thumb-img img {
   transform: translate3d(0, var(--py, 0px), 0) scale(1.08);
-  will-change: transform;
 }
 
 /* ---------- آمار کوتاه زیر دکمه‌های صفحهٔ اول ---------- */
@@ -3920,36 +3916,17 @@ main {
   color: var(--text-muted);
 }
 
-/* ---------- دکمهٔ شناور سفارش، فقط در موبایل ---------- */
-.float-order {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .float-order {
-    position: fixed;
-    inset-inline-start: 14px;
-    inset-inline-end: 74px;
-    bottom: 18px;
-    z-index: 61;
-    display: grid;
-    place-items: center;
-    height: 48px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #5b9bff, #8f7bff);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  }
-}
-
 /* ---------- لوگوی تازه ---------- */
 .logo-mark {
   border: 0;
   padding: 0;
   border-radius: 8px;
   display: block;
+}
+
+/* در تم روشن نور پس‌زمینه ملایم‌تر است تا صفحه کدر نشود. */
+:root[data-theme='light'] .scroll-glow {
+  opacity: 0.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3959,14 +3936,5 @@ main {
 
   .thumb-img img {
     transform: none;
-    will-change: auto;
-  }
-}
-
-/* در موبایل دکمهٔ شناور سفارش پایین صفحه است؛ این فاصله می‌گذارد
-   تا آخرین بخش صفحه زیر آن پنهان نشود. */
-@media (max-width: 767px) {
-  body {
-    padding-bottom: 72px;
   }
 }

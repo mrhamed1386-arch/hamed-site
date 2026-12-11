@@ -167,9 +167,10 @@ export default function App() {
       <a href="#main" className="skip-link">
         رفتن به محتوا
       </a>
+      <ScrollFx />
       <Header />
       <main id="main">
-        <ScrollFx />
+        <div className="scroll-glow" aria-hidden="true" />
         <Bubbles />
         <Hero />
         <Services />

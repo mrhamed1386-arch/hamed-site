@@ -11,11 +11,18 @@
     <link rel="canonical" href="%SITE_URL%/" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="حامد احمدی" />
-    <meta name="theme-color" content="#0B0E14" />
+    <meta name="theme-color" content="#0B0E14" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
     <script src="/theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/images/hamed-avatar-square.jpg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" hreflang="fa-IR" href="%SITE_URL%/" />
+    <link rel="alternate" hreflang="x-default" href="%SITE_URL%/" />
+    <link rel="preload" as="image" href="/images/demo-shop.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://bold-aardvark-900.convex.cloud" crossorigin />
     <link rel="dns-prefetch" href="https://bold-aardvark-900.convex.cloud" />
     <link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin />
@@ -80,7 +87,16 @@
               "name": "حامد احمدی",
               "jobTitle": "طراح و برنامه‌نویس",
               "url": "%SITE_URL%/#about",
-              "image": "%SITE_URL%/images/hamed-avatar-logo.jpg"
+              "image": "%SITE_URL%/images/hamed-avatar-logo.jpg",
+              "knowsAbout": [
+                "طراحی سایت",
+                "فروشگاه اینترنتی",
+                "اپلیکیشن موبایل",
+                "ربات تلگرام",
+                "طراحی رابط کاربری",
+                "سئوی سایت"
+              ],
+              "sameAs": ["https://t.me/Hamed_DeVil", "https://wa.me/989373336063"]
             },
             "contactPoint": {
               "@type": "ContactPoint",
@@ -185,6 +201,28 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="max-width: 720px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.9">
+        <h1>استودیو ساخت محصول — سایت، اپلیکیشن و ربات</h1>
+        <p>
+          طراحی و ساخت سایت معرفی، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام. قیمت شفاف،
+          تحویل مرحله‌ای و ۶ ماه پشتیبانی.
+        </p>
+        <ul>
+          <li>سایت معرفی و شرکتی</li>
+          <li>فروشگاه اینترنتی با سبد خرید و پرداخت آنلاین</li>
+          <li>اپلیکیشن موبایل اندروید و iOS</li>
+          <li>ربات تلگرام و واتساپ</li>
+          <li>طراحی رابط کاربری</li>
+          <li>نگهداری و پشتیبانی سایت</li>
+        </ul>
+        <p>
+          تماس: <a href="tel:+989373336063">۰۹۳۷۳۳۳۶۰۶۳</a> ·
+          <a href="https://t.me/Hamed_DeVil">تلگرام</a> ·
+          <a href="mailto:mr.hamed1386@gmail.com">mr.hamed1386@gmail.com</a>
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
