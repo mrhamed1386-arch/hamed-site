@@ -131,6 +131,8 @@ export function Bubbles() {
           // هر نسخه کمی چپ یا راست می‌رود تا آیکون‌ها در عرض کامل صفحه پخش شوند،
           // نه فقط در یک خط عمودی.
           const x = Math.min(98, Math.max(1, item.x + wave(copy + index, 3) * 2.4));
+          // آیکون‌ها حالا پشت متن می‌مانند؛ در موبایل کم‌رنگ‌ترشان می‌کنیم تا خواندن متن راحت بماند.
+          const opacity = Math.min(0.9, item.op + 0.16);
 
           return (
             <span
@@ -148,7 +150,7 @@ export function Bubbles() {
                   '--r1': `${r1}deg`,
                   '--r2': `${r2}deg`,
                   '--r3': `${r3}deg`,
-                  '--op': Math.min(0.9, item.op + 0.16),
+                  '--op': Number((opacity * (mobile ? 0.35 : 0.62)).toFixed(3)),
                 } as React.CSSProperties
               }
             >

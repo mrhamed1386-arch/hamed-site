@@ -8,12 +8,7 @@ export function Footer() {
         <div className="footer-cards">
           <div className="footer-card footer-card--brand">
             <a href="/" className="footer-brand" aria-label={site.brand}>
-              <span className="logo-mark" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4AE3B5" strokeWidth="1.6">
-                  <rect x="3" y="5" width="18" height="14" rx="3" />
-                  <path d="M3 10h18" />
-                </svg>
-              </span>
+              <img className="logo-mark" src="/logo-mark.svg" alt="" width={28} height={28} />
               <span>
                 <span className="logo-name">{site.brand}</span>
                 <span className="logo-sub">{site.tagline}</span>

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { caseStudies, site } from '../content';
 import { Check } from './Icons';
 import { OrderCount } from './OrderCount';
+import { CountUp } from './CountUp';
 
 export function Hero() {
   const demos = caseStudies.slice(0, 3);
@@ -56,6 +57,27 @@ export function Hero() {
         </ul>
 
         <OrderCount />
+
+        <ul className="hero-stats">
+          <li>
+            <b>
+              <CountUp to={site.supportDays} />
+            </b>
+            <span>روز پشتیبانی</span>
+          </li>
+          <li>
+            <b>
+              <CountUp to={2} />
+            </b>
+            <span>ساعت تا اولین پاسخ</span>
+          </li>
+          <li>
+            <b>
+              <CountUp to={100} suffix="٪" />
+            </b>
+            <span>مالکیت کد و حساب</span>
+          </li>
+        </ul>
 
         <div className="mockup" dir="ltr" role="region" aria-roledescription="carousel" aria-label="نمونه‌کارهای زنده">
           <div className="mockup-bar">

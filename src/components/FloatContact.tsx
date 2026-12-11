@@ -4,7 +4,11 @@ import { TelegramIcon, WhatsAppIcon } from './Icons';
 // دکمه‌های شناور تماس سریع؛ در همهٔ صفحه‌های سایت دیده می‌شوند.
 export function FloatContact() {
   return (
-    <div className="float-contact" aria-label="تماس سریع">
+    <>
+      <a className="float-order" href="/#order">
+        ثبت سفارش
+      </a>
+      <div className="float-contact" aria-label="تماس سریع">
       <a
         className="float-btn float-tg"
         href={site.telegramUrl}
@@ -25,6 +29,7 @@ export function FloatContact() {
         <WhatsAppIcon size={22} />
         <span className="float-label">واتساپ</span>
       </a>
-    </div>
+      </div>
+    </>
   );
 }

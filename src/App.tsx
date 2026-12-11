@@ -18,6 +18,7 @@ import { Footer } from './components/Footer';
 import { FloatContact } from './components/FloatContact';
 import { NotFound } from './components/NotFound';
 import { AdminApp } from './admin/AdminApp';
+import { ScrollFx } from './components/ScrollFx';
 import { caseStudies } from './content';
 import {
   absoluteUrl,
@@ -149,6 +150,7 @@ export default function App() {
         <a href="#main" className="skip-link">
           رفتن به محتوا
         </a>
+        <ScrollFx />
         <AllWork />
         <Footer />
         <FloatContact />
@@ -167,6 +169,7 @@ export default function App() {
       </a>
       <Header />
       <main id="main">
+        <ScrollFx />
         <Bubbles />
         <Hero />
         <Services />

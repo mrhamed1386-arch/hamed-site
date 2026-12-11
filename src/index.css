@@ -2321,7 +2321,7 @@ body {
 }
 
 .thumb-img:hover img {
-  transform: scale(1.03);
+  transform: translate3d(0, var(--py, 0px), 0) scale(1.05);
 }
 
 .thumb-img[data-tone='shop'] {
@@ -2845,7 +2845,8 @@ main {
   bottom: -420px;
   overflow: hidden;
   pointer-events: none;
-  z-index: 0;
+  /* پشت همهٔ متن‌ها می‌ماند تا روی نوشته‌ها نیفتد. */
+  z-index: -1;
 }
 
 .tech-badge {
@@ -3836,4 +3837,136 @@ main {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* ==========================================================
+   scroll effects: progress bar, soft moving glow, parallax
+   ========================================================== */
+main {
+  position: relative;
+  isolation: isolate;
+}
+
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  z-index: 130;
+  transform: scaleX(0);
+  transform-origin: right center;
+  background: linear-gradient(90deg, #5b9bff, #8f7bff);
+  pointer-events: none;
+}
+
+/* دو نور رنگی که با اسکرول نرم جابه‌جا می‌شوند. */
+.scroll-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      46% 40% at calc(16% + var(--scroll-p, 0) * 42%) calc(20% + var(--scroll-p, 0) * 34%),
+      rgba(91, 155, 255, 0.16),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 38% at calc(84% - var(--scroll-p, 0) * 38%) calc(64% - var(--scroll-p, 0) * 28%),
+      rgba(143, 123, 255, 0.14),
+      transparent 70%
+    );
+}
+
+.thumb-img {
+  /* تصویر کمی بزرگ‌تر از کادر است تا پارالاکس لبهٔ خالی نسازد. */
+  position: relative;
+}
+
+.thumb-img img {
+  transform: translate3d(0, var(--py, 0px), 0) scale(1.08);
+  will-change: transform;
+}
+
+/* ---------- آمار کوتاه زیر دکمه‌های صفحهٔ اول ---------- */
+.hero-stats {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.hero-stats li {
+  min-width: 124px;
+  padding: 12px 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--surface-1);
+  text-align: center;
+}
+
+.hero-stats b {
+  display: block;
+  font-size: 23px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.hero-stats span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- دکمهٔ شناور سفارش، فقط در موبایل ---------- */
+.float-order {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .float-order {
+    position: fixed;
+    inset-inline-start: 14px;
+    inset-inline-end: 74px;
+    bottom: 18px;
+    z-index: 61;
+    display: grid;
+    place-items: center;
+    height: 48px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #5b9bff, #8f7bff);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ---------- لوگوی تازه ---------- */
+.logo-mark {
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-glow {
+    display: none;
+  }
+
+  .thumb-img img {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* در موبایل دکمهٔ شناور سفارش پایین صفحه است؛ این فاصله می‌گذارد
+   تا آخرین بخش صفحه زیر آن پنهان نشود. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 72px;
+  }
 }
