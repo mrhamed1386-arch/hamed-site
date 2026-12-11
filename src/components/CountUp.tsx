@@ -1,15 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 // عدد را از صفر تا مقدار نهایی می‌شمارد، فقط وقتی به چشم کاربر می‌رسد.
-export function CountUp({
-  to,
-  suffix = '',
-  duration = 900,
-}: {
-  to: number;
-  suffix?: string;
-  duration?: number;
-}) {
+export function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [value, setValue] = useState(0);
 
@@ -27,7 +19,7 @@ export function CountUp({
         io.disconnect();
         const start = performance.now();
         const step = (now: number) => {
-          const k = Math.min(1, (now - start) / duration);
+          const k = Math.min(1, (now - start) / 900);
           setValue(Math.round(to * (1 - Math.pow(1 - k, 3))));
           if (k < 1) raf = requestAnimationFrame(step);
         };
@@ -40,7 +32,7 @@ export function CountUp({
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [to, duration]);
+  }, [to]);
 
   return (
     <span ref={ref}>
