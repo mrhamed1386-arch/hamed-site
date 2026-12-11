@@ -58,6 +58,17 @@ export const create = mutation({
   handler: async (ctx, args) => {
     // honeypot: ربات‌ها این فیلد پنهان را پر می‌کنند؛ در آن صورت بی‌صدا رد می‌شود.
     if (args.website && args.website.trim() !== '') return { duplicate: true };
+
+    // محدودیت سادهٔ نرخ: جلوی ارسال انبوه در یک پنجرهٔ کوتاه را می‌گیرد.
+    const RL_WINDOW_MS = 5 * 60 * 1000;
+    const RL_MAX = 10;
+    const recentAll = await ctx.db
+      .query('reviews')
+      .withIndex('by_created', (q) => q.gte('createdAt', Date.now() - RL_WINDOW_MS))
+      .collect();
+    if (recentAll.length >= RL_MAX) {
+      throw new Error('درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.');
+    }
     const name = clean(args.name, 40);
     const email = clean(args.email, 120).toLowerCase();
     const phone = normalizePhone(args.phone);

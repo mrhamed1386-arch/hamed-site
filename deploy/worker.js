@@ -23,10 +23,14 @@ const SECURITY_HEADERS = {
   'Cross-Origin-Resource-Policy': 'same-origin',
 };
 
-function applySecurityHeaders(response) {
+function applySecurityHeaders(response, downloadName) {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     headers.set(name, value);
+  }
+  // فایل‌های پوشهٔ dl برای دانلود مستقیم در موبایل، نه نمایش در مرورگر.
+  if (downloadName) {
+    headers.set('Content-Disposition', `attachment; filename="${downloadName}"`);
   }
   return new Response(response.body, {
     status: response.status,
@@ -39,7 +43,9 @@ export default {
   async fetch(request, env) {
     try {
       const response = await env.ASSETS.fetch(request);
-      return applySecurityHeaders(response);
+      const path = new URL(request.url).pathname;
+      const downloadName = path.startsWith('/dl/') ? path.split('/').pop() : '';
+      return applySecurityHeaders(response, downloadName);
     } catch (err) {
       // هیچ جزئیات داخلی را به کاربر نشان نده.
       return new Response('Not Found', {

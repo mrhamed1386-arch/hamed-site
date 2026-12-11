@@ -66,6 +66,17 @@ export const create = mutation({
     if (args.website && String(args.website).trim() !== '') {
       return { id: undefined, duplicate: true };
     }
+
+    // محدودیت سادهٔ نرخ: جلوی ارسال انبوه در یک پنجرهٔ کوتاه را می‌گیرد.
+    const RL_WINDOW_MS = 5 * 60 * 1000;
+    const RL_MAX = 10;
+    const recentAll = await ctx.db
+      .query('orders')
+      .withIndex('by_created', (q) => q.gte('createdAt', Date.now() - RL_WINDOW_MS))
+      .collect();
+    if (recentAll.length >= RL_MAX) {
+      throw new Error('درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.');
+    }
     const order = {
       type: clean(args.type, 80),
       idea: clean(args.idea, 620),
