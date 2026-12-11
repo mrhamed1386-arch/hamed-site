@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // آیکون‌های مربوط به کار سایت. مثل برف از بالای صفحه می‌ریزند و تا پایین‌ترین بخش سایت می‌روند.
 // هر آیکون ستون افقی جدا دارد، پس همیشه از هم فاصله دارند.
-// مسیر افتادن (sway) و مدت زمان هر کدام متفاوت است.
+// از هر ستون چند نسخه تکرار می‌شود. نسخه‌ها با فاصلهٔ مساوی پشت سر هم می‌آیند،
+// پس وقتی یک نسخه به وسط صفحه می‌رسد، نسخهٔ بعدی از بالای صفحه شروع می‌کند.
+// نتیجه: در هر جای صفحه که کاربر باشد، چند آیکون در حال حرکت می‌بیند.
 type IconName =
   | 'laptop'
   | 'gamepad'
@@ -35,7 +37,6 @@ const paths: Record<IconName, string> = {
 };
 
 // هر آیکون در یک ستون افقی جدا قرار می‌گیرد تا روی هم نیفتند.
-// size ها ۲۰٪ بزرگ‌تر از نسخهٔ قبلی هستند.
 const layout: {
   icon: IconName;
   color: string;
@@ -45,20 +46,29 @@ const layout: {
   sway: number;
   op: number;
 }[] = [
-  { icon: 'laptop', color: '#6ec9ff', x: 4, size: 41, duration: 144, sway: 30, op: 0.55 },
-  { icon: 'wifi', color: '#4ae3b5', x: 12, size: 31, duration: 112, sway: 22, op: 0.5 },
-  { icon: 'code', color: '#8f7bff', x: 20, size: 36, duration: 160, sway: 34, op: 0.5 },
-  { icon: 'cursor', color: '#ffc46b', x: 28, size: 29, duration: 128, sway: 26, op: 0.48 },
-  { icon: 'cart', color: '#ff8f7a', x: 36, size: 34, duration: 144, sway: 28, op: 0.5 },
-  { icon: 'cloud', color: '#a78bff', x: 44, size: 32, duration: 112, sway: 24, op: 0.5 },
-  { icon: 'gamepad', color: '#ff9ac6', x: 52, size: 38, duration: 176, sway: 32, op: 0.52 },
-  { icon: 'phone', color: '#5b9bff', x: 60, size: 31, duration: 128, sway: 20, op: 0.5 },
-  { icon: 'chat', color: '#6ec9ff', x: 68, size: 36, duration: 160, sway: 30, op: 0.5 },
-  { icon: 'rocket', color: '#ffc46b', x: 76, size: 40, duration: 144, sway: 26, op: 0.52 },
-  { icon: 'chart', color: '#4ae3b5', x: 84, size: 30, duration: 112, sway: 22, op: 0.48 },
-  { icon: 'pen', color: '#ff8f7a', x: 92, size: 34, duration: 176, sway: 28, op: 0.5 },
-  { icon: 'shield', color: '#8f7bff', x: 98, size: 31, duration: 144, sway: 24, op: 0.5 },
+  { icon: 'laptop', color: '#6ec9ff', x: 3, size: 50, duration: 150, sway: 44, op: 0.68 },
+  { icon: 'wifi', color: '#4ae3b5', x: 9, size: 42, duration: 118, sway: 58, op: 0.62 },
+  { icon: 'code', color: '#8f7bff', x: 15, size: 48, duration: 168, sway: 50, op: 0.66 },
+  { icon: 'cursor', color: '#ffc46b', x: 21, size: 40, duration: 132, sway: 64, op: 0.6 },
+  { icon: 'cart', color: '#ff8f7a', x: 27, size: 46, duration: 150, sway: 54, op: 0.64 },
+  { icon: 'cloud', color: '#a78bff', x: 33, size: 44, duration: 118, sway: 60, op: 0.64 },
+  { icon: 'gamepad', color: '#ff9ac6', x: 39, size: 52, duration: 184, sway: 56, op: 0.68 },
+  { icon: 'phone', color: '#5b9bff', x: 45, size: 42, duration: 132, sway: 62, op: 0.62 },
+  { icon: 'chat', color: '#6ec9ff', x: 50, size: 48, duration: 168, sway: 54, op: 0.66 },
+  { icon: 'rocket', color: '#ffc46b', x: 55, size: 54, duration: 150, sway: 60, op: 0.7 },
+  { icon: 'chart', color: '#4ae3b5', x: 61, size: 42, duration: 118, sway: 58, op: 0.6 },
+  { icon: 'pen', color: '#ff8f7a', x: 67, size: 46, duration: 184, sway: 52, op: 0.64 },
+  { icon: 'shield', color: '#8f7bff', x: 73, size: 44, duration: 150, sway: 60, op: 0.64 },
+  { icon: 'phone', color: '#ff9ac6', x: 79, size: 48, duration: 132, sway: 56, op: 0.66 },
+  { icon: 'code', color: '#6ec9ff', x: 85, size: 42, duration: 168, sway: 62, op: 0.62 },
+  { icon: 'rocket', color: '#8f7bff', x: 91, size: 50, duration: 150, sway: 52, op: 0.68 },
+  { icon: 'gamepad', color: '#4ae3b5', x: 97, size: 44, duration: 184, sway: 46, op: 0.64 },
 ];
+
+// چند نسخه از هر ستون. صفحهٔ موبایل بلندتر است، پس آنجا نسخه‌های بیشتری می‌گذاریم.
+// روی موبایل تعداد کمتر است تا گوشی داغ نشود و حرکت روان بماند.
+const COPIES_DESKTOP = 16;
+const COPIES_MOBILE = 18;
 
 // عدد شبه‌تصادفی و ثابت برای چرخش هر آیکون.
 function wave(seed: number, step: number): number {
@@ -67,6 +77,18 @@ function wave(seed: number, step: number): number {
 
 export function Bubbles() {
   const orbitRef = useRef<HTMLDivElement>(null);
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 720px)').matches);
+  const copies = mobile ? COPIES_MOBILE : COPIES_DESKTOP;
+  // در موبایل ستون‌های یکی‌درمیان را می‌سازیم. عرض کم است، پس روی هم نمی‌افتند
+  // و نصف عنصرها حرکت می‌کنند؛ گوشی روان‌تر می‌ماند.
+  const columns = mobile ? layout.filter((_, i) => i % 2 === 0) : layout;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 720px)');
+    const onChange = () => setMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const el = orbitRef.current;
@@ -80,53 +102,69 @@ export function Bubbles() {
     ro.observe(el);
     window.addEventListener('resize', measure);
     const t = window.setTimeout(measure, 1000);
+    // ارتفاع صفحه روی موبایل بعد از آمدن عکس‌ها زیاد می‌شود. اندازه را هر چند وقت
+    // دوباره می‌گیریم تا آیکون‌ها تا انتهای صفحهٔ بلند موبایل هم پایین بروند.
+    const timer = window.setInterval(measure, 1500);
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', measure);
       window.clearTimeout(t);
+      window.clearInterval(timer);
     };
   }, []);
 
   return (
     <div className="tech-orbit" ref={orbitRef} aria-hidden="true" style={{ '--fall': '8000px' } as React.CSSProperties}>
-      {layout.map((item, index) => {
+      {columns.map((item, index) => {
         const r0 = Math.round(wave(index + 2, 5) * 12);
         const r1 = Math.round(wave(index + 3, 6) * 18);
         const r2 = Math.round(wave(index + 4, 7) * 14);
         const r3 = Math.round(wave(index + 5, 8) * 20);
 
-        return (
-          <span
-            key={`${item.icon}-${index}`}
-            className="tech-badge"
-            style={
-              {
-                insetInlineStart: `${item.x}%`,
-                '--s': `${item.size}px`,
-                '--tone': item.color,
-                '--dur': `${item.duration}s`,
-                '--delay': `-${((index / layout.length) * item.duration).toFixed(1)}s`,
-                '--sway': `${item.sway}px`,
-                '--r0': `${r0}deg`,
-                '--r1': `${r1}deg`,
-                '--r2': `${r2}deg`,
-                '--r3': `${r3}deg`,
-                '--op': item.op,
-              } as React.CSSProperties
-            }
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        return Array.from({ length: copies }, (_, copy) => {
+          // نسخه‌ها با فاصلهٔ مساوی روی مسیر پخش می‌شوند و ستون‌ها هم کمی جابه‌جا هستند
+          // تا آیکون‌ها موج‌وار بیایند، نه همه با هم.
+          const offset = (copy + index / columns.length) / copies;
+          // تأخیر را به‌صورت کسری از مدت حرکت می‌دهیم. اگر مدت روی موبایل بیشتر شود،
+          // فاصلهٔ نسخه‌ها هم خودکار زیاد می‌شود و آیکون‌ها در نصف صفحه گیر نمی‌کنند.
+          const delayN = offset.toFixed(4);
+          // هر نسخه کمی چپ یا راست می‌رود تا آیکون‌ها در عرض کامل صفحه پخش شوند،
+          // نه فقط در یک خط عمودی.
+          const x = Math.min(98, Math.max(1, item.x + wave(copy + index, 3) * 2.4));
+
+          return (
+            <span
+              key={`${item.icon}-${index}-${copy}`}
+              className="tech-badge"
+              style={
+                {
+                  insetInlineStart: `${x.toFixed(2)}%`,
+                  '--s': `${item.size}px`,
+                  '--tone': item.color,
+                  '--dur': `${item.duration}s`,
+                  '--delay-n': delayN,
+                  '--sway': `${item.sway}px`,
+                  '--r0': `${r0}deg`,
+                  '--r1': `${r1}deg`,
+                  '--r2': `${r2}deg`,
+                  '--r3': `${r3}deg`,
+                  '--op': Math.min(0.9, item.op + 0.16),
+                } as React.CSSProperties
+              }
             >
-              <path d={paths[item.icon]} />
-            </svg>
-          </span>
-        );
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={paths[item.icon]} />
+              </svg>
+            </span>
+          );
+        });
       })}
     </div>
   );

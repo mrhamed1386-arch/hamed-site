@@ -1849,6 +1849,17 @@ button {
   transform: none;
 }
 
+/* روی پردهٔ بزرگ (لپ‌تاپ و دسکتاپ) حرکت ورود کمی بیشتر و نرم‌تر است،
+   تا انیمیشن اسکرول روی نمایشگر بزرگ هم دیده شود. */
+@media (min-width: 1024px) {
+  .reveal {
+    transform: translateY(26px) scale(0.99);
+    transition:
+      opacity 640ms var(--ease-soft),
+      transform 760ms var(--ease-soft);
+  }
+}
+
 
 /* hero entrance fade */
 @keyframes hero-fade-up {
@@ -2830,7 +2841,8 @@ main {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  bottom: 0;
+  /* کمی از انتهای محتوا پایین‌تر می‌رود تا در پایین‌ترین بخش صفحه هم آیکون دیده شود. */
+  bottom: -420px;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
@@ -2844,18 +2856,23 @@ main {
   width: var(--s, 26px);
   height: var(--s, 26px);
   border-radius: 50%;
-  color: color-mix(in srgb, var(--tone) 78%, var(--text-secondary));
-  background: color-mix(in srgb, var(--tone) 13%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 12%, transparent);
+  color: color-mix(in srgb, var(--tone) 88%, #fff);
+  background: color-mix(in srgb, var(--tone) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 46%, transparent);
+  box-shadow:
+    0 6px 20px color-mix(in srgb, var(--tone) 26%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--tone) 16%, transparent);
   opacity: 0;
-  animation: tech-snow var(--dur, 24s) linear var(--delay, 0s) infinite;
+  /* مدت واقعی حرکت. روی موبایل ضرب می‌شود، و تأخیرها هم با همان مدت حساب می‌شوند. */
+  --dur-eff: var(--dur, 24s);
+  animation: tech-snow var(--dur-eff) linear infinite;
+  animation-delay: calc(var(--dur-eff) * var(--delay-n, 0) * -1);
   will-change: transform, opacity;
 }
 
 .tech-badge svg {
-  width: 55%;
-  height: 55%;
+  width: 58%;
+  height: 58%;
 }
 
 /* برف: از بالای صفحه شروع می‌کند و تا پایین‌ترین بخش سایت می‌ریزد.
@@ -2880,12 +2897,11 @@ main {
     transform: translate3d(calc(var(--sway, 24px) * 0.7), calc(var(--fall, 2000px) * 0.75), 0)
       rotate(var(--r3, 12deg)) scale(1.02);
   }
-  92% {
-    opacity: var(--op, 0.55);
-  }
+  /* تا آخرین پیکسل صفحه روشن می‌مانند و فقط بعد از خروج از کادر پنهان می‌شوند،
+     تا پایین صفحه هم خالی نشود. */
   100% {
     transform: translate3d(0, var(--fall, 2000px), 0) rotate(var(--r0, 0deg)) scale(0.9);
-    opacity: 0;
+    opacity: var(--op, 0.55);
   }
 }
 
@@ -2901,6 +2917,15 @@ main {
   .tech-badge {
     width: calc(var(--s, 26px) * 0.86);
     height: calc(var(--s, 26px) * 0.86);
+    /* روی موبایل آیکون‌ها آرام‌تر حرکت می‌کنند تا چشم را خسته نکنند. */
+    --dur-eff: calc(var(--dur, 24s) * 2.6);
+    /* حرکت افقی کمتر می‌شود تا آیکون‌ها در عرض کم موبایل جابه‌جا نشوند. */
+    --sway: 18px !important;
+  }
+
+  /* صفحهٔ موبایل بلندتر است؛ آیکون‌ها تا پایین فوتر هم ادامه دارند. */
+  .tech-orbit {
+    bottom: -900px;
   }
 }
 
