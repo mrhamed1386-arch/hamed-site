@@ -3157,6 +3157,11 @@ main {
   }
 }
 
+/* لیزر کارتی که بیرون از دید است متوقف می‌شود (ScrollFx این کلاس را می‌گذارد). */
+.price-wrap.fx-paused > .laser::before {
+  animation-play-state: paused;
+}
+
 /* بخش‌های پایین صفحه تا نزدیک شدن به دید کاربر رندر نمی‌شوند؛
    این کار اسکرول موبایل را روان‌تر می‌کند. */
 .section {
@@ -4056,17 +4061,26 @@ main {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(
-      46% 40% at calc(16% + var(--scroll-p, 0) * 42%) calc(20% + var(--scroll-p, 0) * 34%),
-      rgba(91, 155, 255, 0.16),
-      transparent 70%
-    ),
-    radial-gradient(
-      40% 38% at calc(84% - var(--scroll-p, 0) * 38%) calc(64% - var(--scroll-p, 0) * 28%),
-      rgba(143, 123, 255, 0.14),
-      transparent 70%
-    );
+}
+
+/* هر نور یک لایهٔ جدا و ثابت است و فقط جابه‌جا می‌شود؛
+   این کار رنگ‌آمیزی دوبارهٔ کل صفحه در هر فریم اسکرول را حذف می‌کند. */
+.scroll-glow::before,
+.scroll-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.scroll-glow::before {
+  background: radial-gradient(46% 40% at 16% 20%, rgba(91, 155, 255, 0.16), transparent 70%);
+  transform: translate3d(calc(var(--scroll-p, 0) * 42vw), calc(var(--scroll-p, 0) * 34vh), 0);
+}
+
+.scroll-glow::after {
+  background: radial-gradient(40% 38% at 84% 64%, rgba(143, 123, 255, 0.14), transparent 70%);
+  transform: translate3d(calc(var(--scroll-p, 0) * -38vw), calc(var(--scroll-p, 0) * -28vh), 0);
 }
 
 /* تصویر کمی بزرگ‌تر از کادر است تا پارالاکس لبهٔ خالی نسازد. */
