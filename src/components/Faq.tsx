@@ -10,7 +10,7 @@ export function Faq() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">سؤال‌های متداول</p>
-          <h2 className="section-title">چیزهایی که قبل از سفارش می‌پرسند</h2>
+          <h2 className="section-title">پرسش‌هایی که پیش از سفارش مطرح می‌شود</h2>
         </div>
 
         <div className="faq reveal">

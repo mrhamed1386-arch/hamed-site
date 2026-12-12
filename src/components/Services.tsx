@@ -7,8 +7,8 @@ export function Services() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">خدمات</p>
-          <h2 className="section-title">کاری که برایت انجام می‌دهم</h2>
-          <p className="section-lead">لازم نیست برای هر تکه سراغ یک نفر جدا بروی.</p>
+          <h2 className="section-title">خدماتی که ارائه می‌شود</h2>
+          <p className="section-lead">برای هر بخش، نیازی به مراجعه به فرد جداگانه نیست.</p>
         </div>
 
         <div className="grid-3">
@@ -25,9 +25,9 @@ export function Services() {
         </div>
 
         <p className="secondary reveal" style={{ marginTop: 32, fontSize: 15 }}>
-          مطمئن نیستی کدام را لازم داری؟{' '}
+          در انتخاب نوع خدمت تردید دارید؟{' '}
           <a href="#order" className="btn-ghost" style={{ paddingInline: 0 }}>
-            بنویس چه مشکلی داری، راه‌حل را من پیشنهاد می‌دهم.
+            مشکل خود را بنویسید تا راه‌حل پیشنهاد شود.
           </a>
         </p>
       </div>

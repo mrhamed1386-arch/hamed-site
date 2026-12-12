@@ -24,12 +24,12 @@ export function Hero() {
     <section className="hero" id="hero">
       <div className="shell hero-inner">
         <h1>
-          ایده‌ات رو بگو، <span className="grad-text">سایت و اپلیکیشنش</span> رو می‌سازم
+          ایدهٔ خود را بیان کنید؛ <span className="grad-text">سایت و اپلیکیشن</span> آن را می‌سازم
         </h1>
 
         <p className="hero-lead">
-          از یه صفحه ساده معرفی تا اپلیکیشن با پنل مدیریت و ربات تلگرام. همه‌ش رو خودم می‌سازم و تا
-          آخر پروژه جواب می‌دم — بدون واسطه و بدون اینکه وسط کار کسی عوض بشه.
+          از یک صفحهٔ معرفی ساده تا اپلیکیشن دارای پنل مدیریت و ربات تلگرام. تمام مراحل توسط یک نفر
+          انجام می‌شود و پاسخ‌گویی تا پایان پروژه ادامه دارد؛ بدون واسطه و بدون تغییر مجری در میانهٔ کار.
         </p>
 
         <div className="hero-actions">
@@ -37,7 +37,7 @@ export function Hero() {
             ثبت سفارش
           </a>
           <a href="#work" className="btn btn-secondary">
-            نمونه‌کارها رو ببین
+            مشاهدهٔ نمونه‌کارها
           </a>
         </div>
 
@@ -48,11 +48,11 @@ export function Hero() {
           </li>
           <li>
             <Check />
-            هر هفته یه نسخه برای دیدن
+            هر هفته یک نسخه برای بررسی
           </li>
           <li>
             <Check />
-            ۶ ماه پشتیبانی (قابل تمدید)
+            شش ماه پشتیبانی (قابل تمدید)
           </li>
         </ul>
 
@@ -115,7 +115,7 @@ export function Hero() {
               type="button"
               className="mockup-nav mockup-nav-prev"
               onClick={() => go(-1)}
-              aria-label="نمونه قبلی"
+              aria-label="نمونهٔ قبلی"
             >
               ‹
             </button>
@@ -123,7 +123,7 @@ export function Hero() {
               type="button"
               className="mockup-nav mockup-nav-next"
               onClick={() => go(1)}
-              aria-label="نمونه بعدی"
+              aria-label="نمونهٔ بعدی"
             >
               ›
             </button>

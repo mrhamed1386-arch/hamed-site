@@ -7,7 +7,7 @@ export function NotFound() {
         </p>
         <h1>این صفحه پیدا نشد</h1>
         <p className="secondary" style={{ marginTop: 12, maxWidth: 420, marginInline: 'auto' }}>
-          شاید لینک قدیمی است یا آدرس اشتباه تایپ شده. از این‌جا برگرد.
+          شاید پیوند قدیمی است یا آدرس اشتباه وارد شده است. از این‌جا بازگردید.
         </p>
         <div
           style={{

@@ -43,17 +43,17 @@ export function Quote() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">ماشین‌حساب قیمت</p>
-          <h2 className="section-title">قبل از تماس، حدود قیمت را ببین</h2>
+          <h2 className="section-title">پیش از تماس، حدود قیمت را مشاهده کنید</h2>
           <p className="section-lead">
-            سه انتخاب بکن و بازهٔ تقریبی را ببین. این عدد بر اساس پروژه‌های قبلی است، نه قیمت نهایی؛
-            عدد دقیق را بعد از گپ ۳۰ دقیقه‌ای در پیشنهاد کتبی می‌نویسم.
+            سه انتخاب انجام دهید و بازهٔ تقریبی را ببینید. این مبلغ بر اساس پروژه‌های قبلی برآورد شده است
+            و قیمت نهایی نیست؛ مبلغ دقیق پس از گفت‌وگوی سی دقیقه‌ای در پیشنهاد مکتوب ذکر می‌شود.
           </p>
         </div>
 
         <div className="quote-wrap reveal">
           <div className="quote-form">
             <div className="quote-field">
-              <span className="quote-label">۱. چه چیزی می‌خواهی؟</span>
+              <span className="quote-label">۱. چه چیزی مورد نیاز است؟</span>
               <div className="quote-options" role="group" aria-label="نوع پروژه">
                 {KINDS.map((k) => (
                   <button
@@ -87,7 +87,7 @@ export function Quote() {
             </div>
 
             <div className="quote-field">
-              <span className="quote-label">۳. چه چیزهایی لازم داری؟ (چندتا هم می‌شود)</span>
+              <span className="quote-label">۳. چه قابلیت‌هایی لازم است؟ (چند مورد نیز امکان‌پذیر است)</span>
               <div className="quote-options" role="group" aria-label="قابلیت‌های اضافه">
                 {EXTRAS.map((e) => (
                   <button
@@ -117,16 +117,16 @@ export function Quote() {
 
             <ul className="quote-list">
               <li>زمان تحویل تقریبی: {kind === 'app' ? '۶ تا ۱۰ هفته' : kind === 'shop' ? '۴ تا ۶ هفته' : '۲ تا ۴ هفته'}</li>
-              <li>شامل آموزش استفاده و ۶ ماه پشتیبانی</li>
-              <li>دامنه، سرور و درگاه به نام خودت</li>
+              <li>شامل آموزش استفاده و شش ماه پشتیبانی</li>
+              <li>دامنه، سرور و درگاه به نام شما</li>
             </ul>
 
             <a href="#order" className="btn btn-primary btn-block">
               ثبت سفارش با این برآورد
             </a>
             <p className="quote-note">
-              بازه با توجه به پیچیدگی کار کمی بالا و پایین می‌شود. هیچ هزینه‌ای قبل از تأیید پیشنهاد
-              کتبی شروع نمی‌شود.
+              بازهٔ قیمت بسته به پیچیدگی کار تغییر می‌کند. پیش از تأیید پیشنهاد مکتوب، هیچ هزینه‌ای آغاز
+              نمی‌شود.
             </p>
           </aside>
         </div>

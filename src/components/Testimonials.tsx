@@ -90,11 +90,11 @@ export function Testimonials() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">بازخورد مشتری‌ها</p>
-          <h2 className="section-title">ممنون میشم اگه تجربه کار با مارو داشتید نظر خود را بنویسید و به رشد ما کمک کنید</h2>
+          <h2 className="section-title">تجربهٔ همکاری خود را بنویسید و به بهبود ما کمک کنید</h2>
           <p className="section-lead">
-            هر کسی می‌تواند امتیاز بدهد و بازخورد خود را بنویسد. فقط نام، امتیاز و متن نظر نمایش
-            داده می‌شود؛ ایمیل و شماره تماس تنها در پایگاه‌داده می‌ماند و هیچ‌جا دیده نمی‌شود. نظر
-            تازه پس از تأیید در سایت نمایش داده می‌شود.
+            هر کاربر می‌تواند امتیاز و بازخورد ثبت کند. تنها نام، امتیاز و متن نظر نمایش داده می‌شود؛
+            ایمیل و شمارهٔ تماس فقط در پایگاه‌داده ذخیره می‌شود و نمایش داده نمی‌شود. نظر جدید پس از
+            تأیید در سایت منتشر می‌شود.
           </p>
         </div>
 
@@ -221,14 +221,14 @@ export function Testimonials() {
             </div>
 
             <label className={`field${errors.text ? ' has-error' : ''}`} htmlFor="rv-text">
-              <span>نظر تو</span>
+                              <span>نظر شما</span>
               <textarea
                 id="rv-text"
                 className="textarea"
                 maxLength={600}
                 value={form.text}
                 onChange={(e) => set('text', e.target.value)}
-                placeholder="چه چیزی خوب بود؟ چه چیزی می‌شد بهتر باشد؟"
+                placeholder="چه چیزی مناسب بود؟ چه چیزی می‌توانست بهتر باشد؟"
               />
               <span className="counter">{faNum(form.text.trim().length)} / ۶۰۰</span>
               {errors.text && <span className="err">{errors.text}</span>}
@@ -254,7 +254,7 @@ export function Testimonials() {
                 {sending ? 'در حال ثبت…' : 'ثبت نظر'}
               </button>
               <p className="review-privacy">
-                نظرت بعد از تأیید در سایت نمایش داده می‌شود. ایمیل و شماره فقط برای پیگیری در
+                نظر شما پس از تأیید در سایت نمایش داده می‌شود. ایمیل و شماره فقط برای پیگیری در
                 پایگاه‌داده ذخیره می‌شود و در سایت نمایش داده نمی‌شود.
               </p>
             </div>
@@ -267,7 +267,7 @@ export function Testimonials() {
         )}
 
         {result === 'saved' && (
-          <p className="review-ok">نظرت ثبت شد؛ بعد از تأیید همین‌جا نمایش داده می‌شود.</p>
+          <p className="review-ok">نظر شما ثبت شد؛ پس از تأیید همین‌جا نمایش داده می‌شود.</p>
         )}
         {result === 'duplicate' && <p className="review-ok">همین نظر چند لحظه پیش ثبت شده بود.</p>}
 
@@ -298,7 +298,7 @@ export function Testimonials() {
         ) : (
           <div className="review-empty reveal">
             <p className="review-empty-title">هنوز بازخوردی ثبت نشده</p>
-            <p className="review-empty-text">اولین نفر باشید؛ بازخورد شما با نام خودتان همین‌جا می‌ماند.</p>
+            <p className="review-empty-text">اولین نفر باشید؛ بازخورد شما با نام خودتان همین‌جا ثبت می‌شود.</p>
           </div>
         )}
       </div>

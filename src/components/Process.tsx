@@ -6,9 +6,9 @@ export function Process() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">فرایند</p>
-          <h2 className="section-title">از پیام اول تا تحویل، پنج قدم</h2>
+          <h2 className="section-title">از پیام اول تا تحویل، در پنج مرحله</h2>
           <p className="section-lead">
-            هیچ مرحله‌ای پنهان نیست؛ می‌دانی هر هفته چه اتفاقی می‌افتد.
+            هیچ مرحله‌ای پنهان نیست؛ در هر هفته از روند کار آگاه هستید.
           </p>
         </div>
 
@@ -28,7 +28,7 @@ export function Process() {
 
         <p className="reveal" style={{ marginTop: 36 }}>
           <a href="#order" className="btn btn-primary">
-            قدم اول فقط یک پیام است
+            قدم اول، ارسال یک پیام است
           </a>
         </p>
       </div>

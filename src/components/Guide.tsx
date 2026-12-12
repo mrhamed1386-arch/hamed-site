@@ -28,10 +28,10 @@ export function Guide() {
           <div className="shell">
             <div className="head">
               <p className="eyebrow">راهنما</p>
-              <h1 className="section-title">قبل از سفارش، این‌ها را بخوان</h1>
+              <h1 className="section-title">پیش از سفارش، این مطالب را مطالعه کنید</h1>
               <p className="section-lead">
-                سه نوشتهٔ کوتاه، بدون اصطلاح فنی. هر کدام به یک سؤال واقعی جواب می‌دهد که بیشتر
-                مشتری‌ها قبل از شروع می‌پرسند.
+                سه نوشتهٔ کوتاه، بدون اصطلاح فنی. هر کدام به یک پرسش واقعی پاسخ می‌دهد که بیشتر
+                مشتری‌ها پیش از شروع مطرح می‌کنند.
               </p>
             </div>
 

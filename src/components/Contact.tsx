@@ -37,7 +37,7 @@ const channels: Channel[] = [
     copyValue: `@${site.telegramUsername}`,
     copyLabel: 'کپی آیدی',
     href: site.telegramUrl,
-    hint: 'سریع‌ترین راه؛ معمولاً همان روز جواب می‌دهم.',
+    hint: 'سریع‌ترین روش؛ معمولاً همان روز پاسخ داده می‌شود.',
     Icon: TelegramIcon,
     qr: {
       src: site.telegramQr,
@@ -53,7 +53,7 @@ const channels: Channel[] = [
     copyValue: `+${site.whatsappNumber}`,
     copyLabel: 'کپی شماره',
     href: site.whatsappUrl,
-    hint: 'روی شماره یا آیدی بزن، یا کد را اسکن کن.',
+    hint: 'روی شماره یا شناسه کلیک کنید، یا کد را اسکن کنید.',
     Icon: WhatsAppIcon,
     extras: [
       {
@@ -76,7 +76,7 @@ const channels: Channel[] = [
     copyValue: `+${site.whatsappNumber}`,
     copyLabel: 'کپی شماره',
     href: `tel:+${site.whatsappNumber}`,
-    hint: 'اگر ترجیح می‌دهی زنگ بزنی، همین شماره را بگیر. در ساعات پاسخ‌گویی جواب می‌دهم.',
+    hint: 'در صورت تمایل به تماس تلفنی، همین شماره را بگیرید. در ساعات پاسخ‌گویی پاسخ داده می‌شود.',
     Icon: PhoneIcon,
   },
   {
@@ -87,7 +87,7 @@ const channels: Channel[] = [
     copyValue: `+${site.whatsappNumber}`,
     copyLabel: 'کپی شماره',
     href: site.eitaaWebUrl,
-    hint: 'با همون شمارهٔ واتساپ؛ اگه ایتا داری، با همین شماره یا جستجو پیدام کن.',
+    hint: 'با همان شمارهٔ واتساپ؛ در صورت استفاده از ایتا، با همین شماره یا جست‌وجو پیدا می‌شوید.',
     Icon: EitaaIcon,
   },
   {
@@ -97,7 +97,7 @@ const channels: Channel[] = [
     copyValue: site.email,
     copyLabel: 'کپی ایمیل',
     href: site.emailUrl,
-    hint: 'برای فایل، پیشنهاد همکاری یا توضیح طولانی.',
+    hint: 'برای ارسال فایل، پیشنهاد همکاری یا توضیحات طولانی.',
     Icon: MailIcon,
     qr: {
       src: site.emailQr,
@@ -125,10 +125,10 @@ export function Contact() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">ارتباط با ما</p>
-          <h2 className="section-title">هر جوری راحت‌تری پیام بده</h2>
+          <h2 className="section-title">از هر روشی که راحت‌تر است، پیام بدهید</h2>
           <p className="section-lead">
-            لازم نیست فرم پر کنی تا حرف بزنیم. هر کدام از این‌ها را که دوست داری انتخاب کن؛ پیام را
-            خودم می‌خوانم و جواب می‌دهم. روی لینک بزن یا کد را با دوربین گوشی اسکن کن.
+            برای گفت‌وگو نیازی به تکمیل فرم نیست. یکی از روش‌های زیر را انتخاب کنید؛ پیام را خودم
+            می‌خوانم و پاسخ می‌دهم. روی پیوند کلیک کنید یا کد را با دوربین گوشی اسکن کنید.
           </p>
         </div>
 
@@ -223,11 +223,11 @@ export function Contact() {
 
         <div className="contact-note reveal">
           <p>
-            <b>ساعت پاسخ‌گویی:</b> هر روز از ۱۰ صبح تا ۱۱ شب. اگر شب پیام بدهی، صبح اول وقت جواب
-            می‌گیری.
+            <b>ساعات پاسخ‌گویی:</b> هر روز از ۱۰ صبح تا ۱۱ شب. در صورت ارسال پیام در شب، صبح روز بعد
+            پاسخ داده می‌شود.
           </p>
           <a href="#order" className="btn btn-primary">
-            یا فرم سفارش را پر کن
+            یا فرم سفارش را تکمیل کنید
           </a>
         </div>
       </div>

@@ -30,7 +30,7 @@ import { Check } from './Icons';
 
 // متن آمادهٔ جواب که بعد از ثبت سفارش به مشتری نشان داده می‌شود.
 const CONFIRM_TEXT =
-  'سفارش شما ثبت شد و به دست من رسید. در اولین فرصت آن را می‌بینم. اگر تأیید شد، از راه تماسی که انتخاب کرده‌اید با شما تماس گرفته می‌شود.';
+  'سفارش شما ثبت و دریافت شد. در اولین فرصت بررسی می‌شود. در صورت تأیید، از راه تماس انتخاب‌شده با شما تماس گرفته می‌شود.';
 
 function Option({
   active,
@@ -125,30 +125,30 @@ export function OrderForm() {
               <Check size={26} />
             </span>
             <h2 className="section-title">
-              {delivered ? 'سفارش تو ثبت شد' : 'ثبت خودکار انجام نشد'}
+              {delivered ? 'سفارش شما ثبت شد' : 'ثبت خودکار انجام نشد'}
             </h2>
             <p className="secondary">
               {delivered
-                ? 'لازم نیست دوباره پیامی بفرستی؛ درخواستت همین حالا به دست من رسید.'
-                : 'به پایگاه‌داده وصل نشدم. با یکی از دکمه‌های زیر پیام را بفرست تا از دست نرود.'}
+                ? 'لازم نیست دوباره پیامی بفرستید؛ درخواست شما همین حالا دریافت شد.'
+                : 'اتصال به پایگاه‌داده برقرار نشد. با یکی از دکمه‌های زیر پیام را ارسال کنید تا از دست نرود.'}
             </p>
 
             <div className="done-step">
-              <p className="done-step-title">۱. پیش‌نوشته‌ای که برای من فرستاده شد</p>
+              <p className="done-step-title">۱. پیش‌نویس ارسال‌شده</p>
               <pre className="msg" aria-label="متن سفارش ارسال‌شده">
                 {message}
               </pre>
             </div>
 
             <div className="done-step">
-              <p className="done-step-title">۲. جواب من</p>
+              <p className="done-step-title">۲. پاسخ من</p>
               <p className="done-reply">{CONFIRM_TEXT}</p>
             </div>
 
             {delivered ? (
               <p className="muted" style={{ fontSize: 13 }}>
-                جواب اولیه {site.responseTime} در ساعات کاری. اگر تأیید شد، از راه تماسی که
-                انتخاب کردی با تو تماس می‌گیرم.
+                پاسخ اولیه {site.responseTime} در ساعات کاری. در صورت تأیید، از راه تماس
+                انتخاب‌شده با شما تماس گرفته می‌شود.
               </p>
             ) : (
               <div className="success-actions">
@@ -195,7 +195,7 @@ export function OrderForm() {
                 setSaved(null);
               }}
             >
-              پر کردن یک درخواست دیگر
+              ثبت درخواست دیگر
             </button>
           </div>
         </div>
@@ -208,8 +208,8 @@ export function OrderForm() {
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">ثبت سفارش</p>
-          <h2 className="section-title">قدم اول: همین‌جا بنویس چه می‌خواهی</h2>
-          <p className="section-lead">سه مرحله کوتاه، حدود یک دقیقه. جواب اولیه را در {site.responseTime} می‌دهم.</p>
+          <h2 className="section-title">مرحلهٔ اول: نیاز خود را همین‌جا بنویسید</h2>
+          <p className="section-lead">سه مرحلهٔ کوتاه، حدود یک دقیقه. پاسخ اولیه در {site.responseTime} ارائه می‌شود.</p>
         </div>
 
         <div className="order-grid">
@@ -234,7 +234,7 @@ export function OrderForm() {
             {step === 1 && (
               <div>
                 <div className={`field${errors.type ? ' has-error' : ''}`}>
-                  <span id="type-label">چه می‌خواهی بسازی؟</span>
+                  <span id="type-label">چه می‌خواهید بسازید؟</span>
                   <div className="options" role="group" aria-labelledby="type-label">
                     {projectTypes.map((t) => (
                       <Option key={t} active={draft.type === t} onClick={() => set('type', t)}>
@@ -260,12 +260,12 @@ export function OrderForm() {
                       </Option>
                     ))}
                   </div>
-                  <span className="hint">هر کدام را می‌خواهی در پیام می‌نویسم تا بدانم منظورت چیست.</span>
+                  <span className="hint">گزینهٔ انتخابی در پیام ذکر می‌شود تا منظور مشخص باشد.</span>
                 </div>
 
                 <label className={`field${errors.idea ? ' has-error' : ''}`} htmlFor="idea">
                   <span>
-                    ایده‌ات را توضیح بده <span className="hint">(دو جمله هم کافی است)</span>
+                    ایدهٔ خود را توضیح دهید <span className="hint">(دو جمله کافی است)</span>
                   </span>
                   <textarea
                     id="idea"
@@ -273,7 +273,7 @@ export function OrderForm() {
                     maxLength={620}
                     value={draft.idea}
                     onChange={(e) => set('idea', e.target.value)}
-                    placeholder="مثلاً می‌خواهم محصولاتم را آنلاین بفروشم؛ الان همه‌چیز در دایرکت است."
+                    placeholder="مثلاً قصد دارم محصولات را به‌صورت آنلاین بفروشم؛ در حال حاضر همه‌چیز در دایرکت انجام می‌شود."
                   />
                   <span className="counter">
                     {draft.idea.trim().length.toLocaleString('fa-IR')} / ۶۰۰
@@ -286,7 +286,7 @@ export function OrderForm() {
             {step === 2 && (
               <div>
                 <div className={`field${errors.budget ? ' has-error' : ''}`}>
-                  <span id="budget-label">بازه بودجه</span>
+                  <span id="budget-label">بازهٔ بودجه</span>
                   <div className="options" role="group" aria-labelledby="budget-label">
                     {budgetOptions.map((b) => (
                       <Option key={b} active={draft.budget === b} onClick={() => set('budget', b)}>
@@ -370,7 +370,7 @@ export function OrderForm() {
                 </label>
 
                 <label className={`field${errors.telegramId ? ' has-error' : ''}`} htmlFor="telegramId">
-                  <span>آیدی تلگرام</span>
+                  <span>شناسهٔ تلگرام</span>
                   <input
                     id="telegramId"
                     className="input"
@@ -480,37 +480,37 @@ export function OrderForm() {
                     setStep((s) => s - 1);
                   }}
                 >
-                  مرحله قبل
+                  مرحلهٔ قبل
                 </button>
               ) : (
                 <span />
               )}
               <button type="submit" className="btn btn-primary" disabled={saving}>
-                {step < 3 ? 'مرحله بعد' : saving ? 'در حال ثبت…' : 'ساخت پیام سفارش'}
+                {step < 3 ? 'مرحلهٔ بعد' : saving ? 'در حال ثبت…' : 'ساخت پیام سفارش'}
               </button>
             </div>
           </form>
 
           <aside className="aside-note reveal">
-            <h3>بعد از این فرم چه می‌شود؟</h3>
+            <h3>پس از این فرم چه اتفاقی می‌افتد؟</h3>
             <ol className="aside-list">
               <li>
                 <span className="n">۱</span>
-                <span>درخواستت همین‌جا ثبت می‌شود و به دست من می‌رسد؛ لازم نیست جایی دیگر بفرستی.</span>
+                <span>درخواست شما همین‌جا ثبت و دریافت می‌شود؛ نیازی به ارسال مجدد نیست.</span>
               </li>
               <li>
                 <span className="n">۲</span>
-                <span>در {site.responseTime} سفارشت را می‌بینم و بررسی می‌کنم.</span>
+                <span>در {site.responseTime} سفارش شما بررسی می‌شود.</span>
               </li>
               <li>
                 <span className="n">۳</span>
-                <span>اگر تأیید شد، از راه تماسی که انتخاب کردی با تو تماس می‌گیرم.</span>
+                <span>در صورت تأیید، از راه تماس انتخاب‌شده با شما تماس گرفته می‌شود.</span>
               </li>
             </ol>
             <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>
               {databaseReady
-                ? 'درخواستت در سرور ثبت می‌شود تا گم نشود. پیش‌نویس فرم فقط در مرورگر خودت می‌ماند و جای دیگری نمی‌رود.'
-                : 'ثبت خودکار در سرور الان فعال نیست. بعد از ساخت پیام، آن را از تلگرام یا واتساپ بفرست تا دیده شود. پیش‌نویس فرم فقط در مرورگر خودت می‌ماند.'}
+                ? 'درخواست شما در سرور ثبت می‌شود تا از دست نرود. پیش‌نویس فرم فقط در مرورگر شما ذخیره می‌شود.'
+                : 'ثبت خودکار در سرور در حال حاضر فعال نیست. پس از ساخت پیام، آن را از تلگرام یا واتساپ ارسال کنید. پیش‌نویس فرم فقط در مرورگر شما ذخیره می‌شود.'}
             </p>
           </aside>
         </div>
