@@ -57,13 +57,13 @@ export function Testimonials() {
 
   const send = async () => {
     const e: Record<string, string> = {};
-    if (form.name.trim().length < 2) e.name = 'نام و فامیل را بنویس.';
+    if (form.name.trim().length < 2) e.name = 'نام و نام خانوادگی را وارد کنید.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = 'ایمیل معتبر نیست.';
     if (!/^[+]?[0-9]{10,14}$/.test(form.phone.replace(/[^\d+]/g, ''))) {
       e.phone = 'شماره تماس معتبر نیست.';
     }
-    if (!rating) e.rating = 'یک امتیاز از ۱ تا ۵ بده.';
-    if (form.text.trim().length < 10) e.text = 'حداقل ۱۰ حرف بنویس.';
+    if (!rating) e.rating = 'یک امتیاز از ۱ تا ۵ انتخاب کنید.';
+    if (form.text.trim().length < 10) e.text = 'حداقل ۱۰ نویسه وارد کنید.';
     setErrors(e);
     if (Object.keys(e).length > 0) return;
 
@@ -195,7 +195,7 @@ export function Testimonials() {
             </div>
 
             <div className={`field${errors.rating ? ' has-error' : ''}`}>
-              <span id="rv-rate-label">امتیاز تو</span>
+              <span id="rv-rate-label">امتیاز شما</span>
               <div className="rate-row" role="group" aria-labelledby="rv-rate-label">
                 {[5, 4, 3, 2, 1].map((n) => (
                   <button
@@ -214,7 +214,7 @@ export function Testimonials() {
                   </button>
                 ))}
                 <span className="rate-note">
-                  {rating ? `${faNum(rating)} از ۵` : 'یکی را انتخاب کن'}
+                  {rating ? `${faNum(rating)} از ۵` : 'یکی را انتخاب کنید'}
                 </span>
               </div>
               {errors.rating && <span className="err">{errors.rating}</span>}
@@ -260,7 +260,7 @@ export function Testimonials() {
             </div>
 
             {result === 'failed' && (
-              <p className="err">ثبت نشد. یک بار دیگر تلاش کن.</p>
+              <p className="err">ثبت نشد. یک بار دیگر تلاش کنید.</p>
             )}
             {result === 'off' && <p className="err">ثبت نظر الان فعال نیست.</p>}
           </form>

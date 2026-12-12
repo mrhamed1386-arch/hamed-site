@@ -127,15 +127,15 @@ export type Errors = Partial<Record<keyof Draft, string>>;
 export function validateStep(step: number, d: Draft): Errors {
   const e: Errors = {};
   if (step === 1) {
-    if (!d.type) e.type = 'نوع پروژه را انتخاب کن تا بدانم از کجا شروع کنیم.';
+    if (!d.type) e.type = 'نوع پروژه را انتخاب کنید تا مشخص شود از کجا شروع می‌شود.';
     const len = d.idea.trim().length;
-    if (len < 10) e.idea = 'کمی بیشتر توضیح بده؛ حتی دو جمله کافی است.';
+    if (len < 10) e.idea = 'توضیح بیشتری ارائه دهید؛ حتی دو جمله کافی است.';
     if (len > 600) e.idea = 'توضیح کوتاه‌تر بنویس (حداکثر ۶۰۰ نویسه)؛ جزئیات را در گفت‌وگو می‌گوییم.';
   }
   if (step === 2) {
-    if (!d.budget) e.budget = 'یکی از بازه‌ها را انتخاب کن؛ گزینه «نمی‌دانم» هم هست.';
-    if (!d.timeline) e.timeline = 'زمان تقریبی تحویل را انتخاب کن.';
-    if (!d.readiness) e.readiness = 'مشخص کن آماده شروعی یا فقط برآورد می‌خواهی.';
+    if (!d.budget) e.budget = 'یکی از بازه‌ها را انتخاب کنید؛ گزینهٔ «نمی‌دانم» نیز موجود است.';
+    if (!d.timeline) e.timeline = 'زمان تقریبی تحویل را انتخاب کنید.';
+    if (!d.readiness) e.readiness = 'مشخص کنید آمادهٔ شروع هستید یا فقط برآورد می‌خواهید.';
   }
   if (step === 3) {
     if (d.name.trim().length < 2) e.name = 'اسمت را بنویس تا بدانم چطور صدایت کنم.';
@@ -147,7 +147,7 @@ export function validateStep(step: number, d: Draft): Errors {
     const tg = d.telegramId.trim();
     if (!tg) e.telegramId = 'آیدی تلگرامت را بنویس (مثلاً @username) تا بتوانم پیام بدهم.';
     else if (!/^@?[a-zA-Z0-9_]{4,32}$/.test(tg))
-      e.telegramId = 'آیدی تلگرام معتبر به نظر نمی‌رسد؛ دوباره چک کن.';
+      e.telegramId = 'شناسهٔ تلگرام معتبر به نظر نمی‌رسد؛ دوباره بررسی کنید.';
     const c = d.contact.trim();
     if (c) {
       const ok =
@@ -156,7 +156,7 @@ export function validateStep(step: number, d: Draft): Errors {
           : isPhoneChannel(d.channel)
             ? /^[+]?[0-9]{10,14}$/.test(normalizePhone(c))
             : /^@?[a-zA-Z0-9_]{4,32}$/.test(c);
-      if (!ok) e.contact = 'این آیدی یا شماره معتبر به نظر نمی‌رسد؛ دوباره چک کن.';
+      if (!ok) e.contact = 'این شناسه یا شماره معتبر به نظر نمی‌رسد؛ دوباره بررسی کنید.';
     }
   }
   return e;

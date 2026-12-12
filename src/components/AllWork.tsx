@@ -70,7 +70,7 @@ export function AllWork() {
                     href={c.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`دیدن نمونه ${c.title}`}
+                    aria-label={`مشاهدهٔ نمونه ${c.title}`}
                   >
                     <img
                       src={c.image}
@@ -83,7 +83,7 @@ export function AllWork() {
                   </a>
                   <div className="case-meta" style={{ marginTop: 14 }}>
                     <span className="badge">{c.kind}</span>
-                    <span className="badge badge-muted">نمونه نمایشی</span>
+                    <span className="badge badge-muted">نمونهٔ نمایشی</span>
                   </div>
                   <h3>{c.title}</h3>
                   <p>{c.blurb}</p>
@@ -96,10 +96,10 @@ export function AllWork() {
                   </div>
                   <div className="case-foot">
                     <a href={c.href} className="btn-ghost" target="_blank" rel="noopener noreferrer">
-                      دیدن نمونه <Arrow size={16} />
+                      مشاهدهٔ نمونه <Arrow size={16} />
                     </a>
                     <a href={`/?like=${encodeURIComponent(c.short)}#order`} className="btn-ghost">
-                      مشابه این را می‌خواهم
+                      نمونهٔ مشابه این را می‌خواهم
                     </a>
                   </div>
                 </article>
@@ -107,8 +107,8 @@ export function AllWork() {
             </div>
 
             <p className="work-note">
-              نمونه‌های بیشتری هم دارم که به‌خاطر قرارداد مشتری نمی‌توانم عمومی نشان بدهم؛ در گفت‌وگو
-              نشانت می‌دهم.
+              نمونه‌های بیشتری نیز وجود دارد که به دلیل قرارداد با مشتری به‌صورت عمومی نمایش داده
+              نمی‌شود؛ در گفت‌وگو ارائه می‌شود.
             </p>
           </div>
         </section>

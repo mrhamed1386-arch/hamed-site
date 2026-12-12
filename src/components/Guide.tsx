@@ -74,7 +74,7 @@ export function Guide() {
 
             <div className="guide-cta reveal">
               <p>
-                سؤالت جواب نگرفت؟ یک پیام بفرست؛ بدون هزینه و بدون تعهد جواب می‌دهم.
+                پرسش شما بی‌پاسخ نماند؟ یک پیام ارسال کنید؛ بدون هزینه و بدون تعهد پاسخ داده می‌شود.
               </p>
               <div className="refer-actions">
                 <a className="btn btn-primary" href="/#order">
@@ -86,7 +86,7 @@ export function Guide() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  پرسیدن در تلگرام
+                  پرسش در تلگرام
                 </a>
               </div>
             </div>

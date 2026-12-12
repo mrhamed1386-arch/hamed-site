@@ -96,7 +96,7 @@ export function OrderForm() {
       await navigator.clipboard.writeText(message);
       setCopied('متن سفارش کپی شد.');
     } catch {
-      setCopied('کپی خودکار ممکن نشد؛ متن را از کادر بالا انتخاب و کپی کن.');
+      setCopied('کپی خودکار ممکن نشد؛ متن را از کادر بالا انتخاب و کپی کنید.');
     }
   };
 
