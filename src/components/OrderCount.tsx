@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { ConvexHttpClient } from 'convex/browser';
 import type { FunctionReference } from 'convex/server';
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
@@ -12,11 +11,14 @@ export function OrderCount() {
   useEffect(() => {
     if (!url) return;
     let alive = true;
-    const client = new ConvexHttpClient(url);
-    client
-      .query(COUNT, {})
-      .then((value) => {
-        if (alive && typeof value === 'number' && value > 0) setCount(value);
+    // کتابخانهٔ Convex بعد از نمایش اولیه بارگذاری می‌شود تا بستهٔ اصلی سبک‌تر بماند.
+    void import('convex/browser')
+      .then(({ ConvexHttpClient }) => {
+        if (!alive) return;
+        const client = new ConvexHttpClient(url);
+        return client.query(COUNT, {}).then((value) => {
+          if (alive && typeof value === 'number' && value > 0) setCount(value);
+        });
       })
       .catch(() => {
         /* بی‌صدا رد شود؛ شمارنده چیزی را خراب نمی‌کند */

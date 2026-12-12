@@ -2874,7 +2874,6 @@ main {
   --dur-eff: var(--dur, 24s);
   animation: tech-snow var(--dur-eff) linear infinite;
   animation-delay: calc(var(--dur-eff) * var(--delay-n, 0) * -1);
-  will-change: transform, opacity;
 }
 
 .tech-badge svg {
@@ -3007,8 +3006,24 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .price-card .laser::before,
   .price-card .laser::after {
-    animation-duration: 18s;
+    animation: none;
   }
+}
+
+/* روی موبایل و دستگاه‌های لمسی، چرخش گرادیان محو روی سه کارت قیمت سنگین است.
+   لیزر می‌ماند، اما ثابت نمایش داده می‌شود تا هنگام اسکرول لگ ایجاد نشود. */
+@media (max-width: 720px), (hover: none) {
+  .price-card .laser::before,
+  .price-card .laser::after {
+    animation: none;
+  }
+}
+
+/* بخش‌های پایین صفحه تا نزدیک شدن به دید کاربر رندر نمی‌شوند؛
+   این کار اسکرول موبایل را روان‌تر می‌کند. */
+.section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 /* ==========================================================

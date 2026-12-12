@@ -100,16 +100,15 @@ export function Bubbles() {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    // ارتفاع صفحه بعد از آمدن عکس‌ها زیاد می‌شود؛ به‌جای اندازه‌گیری دوره‌ای،
+    // تغییر ارتفاع بدنه را می‌بینیم تا کار اضافه در هر ثانیه انجام نشود.
+    ro.observe(document.body);
     window.addEventListener('resize', measure);
     const t = window.setTimeout(measure, 1000);
-    // ارتفاع صفحه روی موبایل بعد از آمدن عکس‌ها زیاد می‌شود. اندازه را هر چند وقت
-    // دوباره می‌گیریم تا آیکون‌ها تا انتهای صفحهٔ بلند موبایل هم پایین بروند.
-    const timer = window.setInterval(measure, 1500);
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', measure);
       window.clearTimeout(t);
-      window.clearInterval(timer);
     };
   }, []);
 
