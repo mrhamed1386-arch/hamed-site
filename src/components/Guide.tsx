@@ -10,12 +10,7 @@ export function Guide() {
         <div className="shell">
           <div className="header-inner">
             <a href="/" className="logo" aria-label={site.brand}>
-              <span className="logo-mark" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b9bff" strokeWidth="1.6">
-                  <rect x="3" y="5" width="18" height="14" rx="3" />
-                  <path d="M3 10h18" />
-                </svg>
-              </span>
+              <img className="logo-mark" src="/logo-ha.svg" alt="" width={38} height={38} />
               <span>
                 <span className="logo-name">{site.brand}</span>
                 <span className="logo-sub">{site.tagline}</span>
