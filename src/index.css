@@ -2633,7 +2633,9 @@ body {
 }
 
 /* ---------- theme v3: soft fades + richer colour ---------- */
-/* soft colour wash behind each section */
+/* نور نرم پشت هر بخش. فقط دو رنگ سرد از پالت برند استفاده می‌شود؛
+   رنگ‌های گرم با پس‌زمینهٔ آبی-بنفش ترکیب می‌شدند و خاکستری-قهوه‌ای
+   دیده می‌شدند. این نورها خیلی کم‌رنگ‌اند و فقط عمق می‌دهند. */
 .section {
   isolation: isolate;
 }
@@ -2647,32 +2649,42 @@ body {
   background: var(--section-glow, none);
 }
 
+/* نورها وسط بخش می‌نشینند و به لبهٔ بالا یا پایین بخش نمی‌رسند.
+   قبلاً به لبه چسبیده بودند و لبهٔ کادر بخش یک خط افقی تیز می‌ساخت. */
 #services {
-  --section-glow: radial-gradient(58% 44% at 10% 2%, rgba(91, 155, 255, 0.1), transparent 70%);
+  --section-glow: radial-gradient(42% 22% at 20% 26%, rgba(91, 155, 255, 0.12), transparent 70%);
 }
 
 #work {
-  --section-glow: radial-gradient(56% 42% at 90% 4%, rgba(255, 196, 107, 0.1), transparent 70%);
+  --section-glow: radial-gradient(42% 22% at 80% 26%, rgba(91, 155, 255, 0.1), transparent 70%);
 }
 
 #process {
-  --section-glow: radial-gradient(54% 40% at 50% 0%, rgba(110, 201, 255, 0.09), transparent 72%);
+  --section-glow: radial-gradient(40% 22% at 50% 26%, rgba(110, 201, 255, 0.1), transparent 72%);
 }
 
 #pricing {
-  --section-glow: radial-gradient(60% 44% at 50% 4%, rgba(167, 139, 255, 0.12), transparent 72%);
+  --section-glow: radial-gradient(44% 24% at 50% 26%, rgba(167, 139, 255, 0.12), transparent 72%);
 }
 
 #about {
-  --section-glow: radial-gradient(50% 40% at 18% 8%, rgba(255, 154, 198, 0.09), transparent 72%);
+  --section-glow: radial-gradient(40% 22% at 22% 26%, rgba(91, 155, 255, 0.1), transparent 72%);
 }
 
 #faq {
-  --section-glow: radial-gradient(54% 40% at 82% 4%, rgba(110, 201, 255, 0.1), transparent 72%);
+  --section-glow: radial-gradient(40% 22% at 78% 26%, rgba(110, 201, 255, 0.1), transparent 72%);
 }
 
 #contact {
-  --section-glow: radial-gradient(58% 44% at 50% 6%, rgba(255, 143, 122, 0.1), transparent 72%);
+  --section-glow: radial-gradient(44% 24% at 50% 26%, rgba(167, 139, 255, 0.11), transparent 72%);
+}
+
+/* در گوشی عرض کم است و نور بخش‌ها نزدیک آیکون‌ها می‌نشیند؛ کم‌رنگ‌ترشان می‌کنیم
+   تا پس‌زمینه یکدست بماند و لکه‌های روشن دیده نشود. */
+@media (max-width: 720px) {
+  .section::before {
+    opacity: 0.55;
+  }
 }
 
 /* service cards: coloured top edge + hover glow */
@@ -2720,6 +2732,24 @@ body {
 }
 #services .card:nth-child(6) {
   --card-tone: #ff9ac6;
+}
+
+/* در تم روشن خط بالای کارت‌های خدمات شش رنگ گرم و سرد داشت (کهربایی، صورتی،
+   مرجانی) و روی پس‌زمینهٔ آبی روشن لکه‌دار و قاطی دیده می‌شد.
+   در تم روشن فقط سه رنگ سرد می‌ماند: آبی، بنفش، سبزآبی. */
+:root[data-theme='light'] #services .card:nth-child(1),
+:root[data-theme='light'] #services .card:nth-child(4) {
+  --card-tone: #2f6bf0;
+}
+
+:root[data-theme='light'] #services .card:nth-child(2),
+:root[data-theme='light'] #services .card:nth-child(5) {
+  --card-tone: #7a5cff;
+}
+
+:root[data-theme='light'] #services .card:nth-child(3),
+:root[data-theme='light'] #services .card:nth-child(6) {
+  --card-tone: #1f9d8a;
 }
 
 /* process steps: one colour per step */
@@ -4053,6 +4083,8 @@ main {
   transform-origin: right center;
   background: linear-gradient(90deg, #5b9bff, #8f7bff);
   pointer-events: none;
+  /* نوار روی لایهٔ گرافیکی خودش می‌ماند؛ اسکرول فقط همین لایه را جابه‌جا می‌کند. */
+  will-change: transform;
 }
 
 /* دو نور رنگی که با اسکرول نرم جابه‌جا می‌شوند. */
@@ -4064,22 +4096,34 @@ main {
 }
 
 /* هر نور یک لایهٔ جدا و ثابت است و فقط جابه‌جا می‌شود؛
-   این کار رنگ‌آمیزی دوبارهٔ کل صفحه در هر فریم اسکرول را حذف می‌کند. */
+   این کار رنگ‌آمیزی دوبارهٔ کل صفحه در هر فریم اسکرول را حذف می‌کند.
+   اندازهٔ هر لایه کوچک‌تر از صفحه است (نه تمام صفحه) تا گوشی و لپ‌تاپ
+   در هر فریم مساحت کمتری را ترکیب کنند و اسکرول روان بماند. */
+.scroll-glow {
+  overflow: hidden;
+}
+
 .scroll-glow::before,
 .scroll-glow::after {
   content: '';
   position: absolute;
-  inset: 0;
+  width: 68vmax;
+  height: 68vmax;
+  border-radius: 50%;
   will-change: transform;
 }
 
 .scroll-glow::before {
-  background: radial-gradient(46% 40% at 16% 20%, rgba(91, 155, 255, 0.16), transparent 70%);
+  top: -16vmax;
+  inset-inline-start: -16vmax;
+  background: radial-gradient(closest-side, rgba(91, 155, 255, 0.16), transparent 78%);
   transform: translate3d(calc(var(--scroll-p, 0) * 42vw), calc(var(--scroll-p, 0) * 34vh), 0);
 }
 
 .scroll-glow::after {
-  background: radial-gradient(40% 38% at 84% 64%, rgba(143, 123, 255, 0.14), transparent 70%);
+  bottom: -16vmax;
+  inset-inline-end: -16vmax;
+  background: radial-gradient(closest-side, rgba(143, 123, 255, 0.14), transparent 78%);
   transform: translate3d(calc(var(--scroll-p, 0) * -38vw), calc(var(--scroll-p, 0) * -28vh), 0);
 }
 
@@ -4159,9 +4203,24 @@ main {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
+/* در تم روشن خط رنگی بالای کارت‌های تماس پررنگ و گرم است و با پس‌زمینهٔ آبی
+   روشن قاطی می‌شود؛ کم‌رنگ‌ترش می‌کنیم تا فقط نشانهٔ هر پیام‌رسان بماند. */
+:root[data-theme='light'] .contact-card::before {
+  opacity: 0.45;
+}
+
 /* در تم روشن نور پس‌زمینه ملایم‌تر است تا صفحه کدر نشود. */
 :root[data-theme='light'] .scroll-glow {
   opacity: 0.5;
+}
+
+/* روی گوشی این لایهٔ ثابت با نور بخش‌ها و آیکون‌ها روی هم می‌افتاد و پس‌زمینه
+   لکه‌لکه دیده می‌شد؛ ضمناً هر فریم اسکرول یک لایهٔ تمام‌صفحه را جابه‌جا می‌کرد.
+   در گوشی حذف می‌شود؛ نور بخش‌ها و آیکون‌ها می‌مانند. */
+@media (max-width: 720px) {
+  .scroll-glow {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

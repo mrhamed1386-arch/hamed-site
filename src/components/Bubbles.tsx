@@ -46,23 +46,25 @@ const layout: {
   sway: number;
   op: number;
 }[] = [
-  { icon: 'laptop', color: '#6ec9ff', x: 3, size: 50, duration: 150, sway: 44, op: 0.68 },
-  { icon: 'wifi', color: '#4ae3b5', x: 9, size: 42, duration: 118, sway: 58, op: 0.62 },
-  { icon: 'code', color: '#8f7bff', x: 15, size: 48, duration: 168, sway: 50, op: 0.66 },
-  { icon: 'cursor', color: '#ffc46b', x: 21, size: 40, duration: 132, sway: 64, op: 0.6 },
-  { icon: 'cart', color: '#ff8f7a', x: 27, size: 46, duration: 150, sway: 54, op: 0.64 },
-  { icon: 'cloud', color: '#a78bff', x: 33, size: 44, duration: 118, sway: 60, op: 0.64 },
-  { icon: 'gamepad', color: '#ff9ac6', x: 39, size: 52, duration: 184, sway: 56, op: 0.68 },
-  { icon: 'phone', color: '#5b9bff', x: 45, size: 42, duration: 132, sway: 62, op: 0.62 },
-  { icon: 'chat', color: '#6ec9ff', x: 50, size: 48, duration: 168, sway: 54, op: 0.66 },
-  { icon: 'rocket', color: '#ffc46b', x: 55, size: 54, duration: 150, sway: 60, op: 0.7 },
-  { icon: 'chart', color: '#4ae3b5', x: 61, size: 42, duration: 118, sway: 58, op: 0.6 },
-  { icon: 'pen', color: '#ff8f7a', x: 67, size: 46, duration: 184, sway: 52, op: 0.64 },
-  { icon: 'shield', color: '#8f7bff', x: 73, size: 44, duration: 150, sway: 60, op: 0.64 },
-  { icon: 'phone', color: '#ff9ac6', x: 79, size: 48, duration: 132, sway: 56, op: 0.66 },
-  { icon: 'code', color: '#6ec9ff', x: 85, size: 42, duration: 168, sway: 62, op: 0.62 },
-  { icon: 'rocket', color: '#8f7bff', x: 91, size: 50, duration: 150, sway: 52, op: 0.68 },
-  { icon: 'gamepad', color: '#4ae3b5', x: 97, size: 44, duration: 184, sway: 46, op: 0.64 },
+  // فقط سه رنگ سرد از پالت برند. رنگ‌های گرم (نارنجی، صورتی، قرمز)
+  // با پس‌زمینهٔ آبی-بنفش قاطی می‌شدند و صفحه گل‌آلود دیده می‌شد.
+  { icon: 'laptop', color: '#6ec9ff', x: 3, size: 50, duration: 150, sway: 44, op: 0.6 },
+  { icon: 'wifi', color: '#4ae3b5', x: 9, size: 42, duration: 118, sway: 58, op: 0.56 },
+  { icon: 'code', color: '#8f7bff', x: 15, size: 48, duration: 168, sway: 50, op: 0.58 },
+  { icon: 'cursor', color: '#6ec9ff', x: 21, size: 40, duration: 132, sway: 64, op: 0.54 },
+  { icon: 'cart', color: '#8f7bff', x: 27, size: 46, duration: 150, sway: 54, op: 0.58 },
+  { icon: 'cloud', color: '#8f7bff', x: 33, size: 44, duration: 118, sway: 60, op: 0.58 },
+  { icon: 'gamepad', color: '#4ae3b5', x: 39, size: 52, duration: 184, sway: 56, op: 0.6 },
+  { icon: 'phone', color: '#6ec9ff', x: 45, size: 42, duration: 132, sway: 62, op: 0.56 },
+  { icon: 'chat', color: '#6ec9ff', x: 50, size: 48, duration: 168, sway: 54, op: 0.58 },
+  { icon: 'rocket', color: '#8f7bff', x: 55, size: 54, duration: 150, sway: 60, op: 0.62 },
+  { icon: 'chart', color: '#4ae3b5', x: 61, size: 42, duration: 118, sway: 58, op: 0.54 },
+  { icon: 'pen', color: '#6ec9ff', x: 67, size: 46, duration: 184, sway: 52, op: 0.58 },
+  { icon: 'shield', color: '#8f7bff', x: 73, size: 44, duration: 150, sway: 60, op: 0.58 },
+  { icon: 'phone', color: '#4ae3b5', x: 79, size: 48, duration: 132, sway: 56, op: 0.58 },
+  { icon: 'code', color: '#8f7bff', x: 85, size: 42, duration: 168, sway: 62, op: 0.56 },
+  { icon: 'rocket', color: '#6ec9ff', x: 91, size: 50, duration: 150, sway: 52, op: 0.6 },
+  { icon: 'gamepad', color: '#4ae3b5', x: 97, size: 44, duration: 184, sway: 46, op: 0.58 },
 ];
 
 // حداقل چند نسخه از هر ستون.
@@ -71,7 +73,8 @@ const COPIES_MOBILE = 2;
 
 // بیشترین فاصلهٔ عمودی بین دو آیکون یک ستون. لایه به اندازهٔ صفحهٔ دید است،
 // پس در هر لحظه چند آیکون در حال حرکت دیده می‌شود و جای خالی نمی‌ماند.
-const GAP_DESKTOP = 460;
+// عدد بزرگ یعنی در صفحه‌های بلند هم تعداد نسخه‌ها کم می‌ماند.
+const GAP_DESKTOP = 900;
 // در موبایل آیکون‌ها کم‌ترند؛ فاصلهٔ بزرگ‌تر آن‌ها را یکنواخت در کل صفحه پخش می‌کند.
 const GAP_MOBILE = 300;
 
@@ -88,9 +91,10 @@ export function Bubbles() {
   const baseCopies = mobile ? COPIES_MOBILE : COPIES_DESKTOP;
   const gap = mobile ? GAP_MOBILE : GAP_DESKTOP;
   const copies = Math.max(baseCopies, Math.ceil(layerHeight / gap));
-  // در موبایل چهار ستون با بیشترین فاصلهٔ افقی ممکن ساخته می‌شود (نزدیک لبه‌ها).
-  // تعداد آیکون‌های در حال حرکت کم‌تر می‌شود و فاصلهٔ آن‌ها یکسان می‌ماند.
-  const columns = mobile ? layout.filter((_, i) => i % 5 === 0) : layout;
+  // ستون‌ها با بیشترین فاصلهٔ افقی ممکن انتخاب می‌شوند: ۶ ستون در دسکتاپ و
+  // ۴ ستون در موبایل. تعداد آیکون‌های در حال حرکت نصف شده و فاصله‌شان یکسان مانده.
+  const columnStep = mobile ? 5 : 3;
+  const columns = layout.filter((_, i) => i % columnStep === 0);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 720px)');
@@ -158,7 +162,7 @@ export function Bubbles() {
                   '--r1': `${r1}deg`,
                   '--r2': `${r2}deg`,
                   '--r3': `${r3}deg`,
-                  '--op': Number((opacity * (mobile ? 0.35 : 0.62)).toFixed(3)),
+                  '--op': Number((opacity * (mobile ? 0.26 : 0.5)).toFixed(3)),
                 } as React.CSSProperties
               }
             >
