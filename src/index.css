@@ -335,7 +335,12 @@ button {
   }
 
   .logo-name {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
   }
 
   .site-header .shell {
@@ -3962,6 +3967,13 @@ main {
 .footer-brand .logo-mark {
   width: 32px;
   height: 32px;
+}
+
+@media (max-width: 360px) {
+  .site-header .logo-mark {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .about-heading {
