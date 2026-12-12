@@ -58,6 +58,8 @@ export const create = mutation({
     contact: v.string(),
     preferredTime: v.string(),
     like: v.optional(v.string()),
+    // کد ارجاع: اگر مشتری از پیوند شخصی یک معرف آمده باشد.
+    referralCode: v.optional(v.string()),
     // honeypot: اگر ربات این فیلد پنهان را پر کند، سفارش ذخیره نمی‌شود.
     website: v.optional(v.string()),
   },
@@ -67,9 +69,10 @@ export const create = mutation({
       return { id: undefined, duplicate: true };
     }
 
-    // محدودیت سادهٔ نرخ: جلوی ارسال انبوه در یک پنجرهٔ کوتاه را می‌گیرد.
+    // محدودیت نرخ: جلوی ارسال انبوه در یک پنجرهٔ کوتاه را می‌گیرد.
+    // عدد بالا است تا چند مشتری همزمان را متوقف نکند؛ سقف هر شماره جداگانه است.
     const RL_WINDOW_MS = 5 * 60 * 1000;
-    const RL_MAX = 10;
+    const RL_MAX = 200;
     const recentAll = await ctx.db
       .query('orders')
       .withIndex('by_created', (q) => q.gte('createdAt', Date.now() - RL_WINDOW_MS))
@@ -90,7 +93,19 @@ export const create = mutation({
       contact: clean(args.contact, 120),
       preferredTime: clean(args.preferredTime, 40),
       like: clean(args.like ?? '', 80),
+      referralCode: clean(args.referralCode ?? '', 20),
     };
+
+    // اگر کد ارجاع معتبر باشد، نام معرف را از جدول referrals می‌خوانیم.
+    let referredBy = '';
+    if (order.referralCode) {
+      const refRow = await ctx.db
+        .query('referrals')
+        .withIndex('by_code', (q) => q.eq('code', order.referralCode))
+        .first();
+      if (refRow) referredBy = refRow.inviterName;
+      else order.referralCode = '';
+    }
 
     // فقط مقادیر مجاز برای راه تماس ذخیره شود.
     if (!CHANNELS.includes(order.channel)) order.channel = 'تلگرام';
@@ -121,6 +136,8 @@ export const create = mutation({
 
     const id = await ctx.db.insert('orders', {
       ...order,
+      referralCode: order.referralCode || undefined,
+      referredBy: referredBy || undefined,
       status: 'new',
       createdAt: Date.now(),
     });

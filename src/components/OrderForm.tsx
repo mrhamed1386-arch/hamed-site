@@ -25,8 +25,13 @@ import {
   type Draft,
   type Errors,
 } from '../lib/order';
-import { databaseReady, saveOrder, type SaveResult } from '../lib/orders';
+import type { SaveResult } from '../lib/orders';
+import { clearStoredReferralCode, getStoredReferralCode, storeReferralCode } from '../lib/referrals';
 import { Check } from './Icons';
+
+// فرم سفارش پایین صفحه است؛ کد اتصال به پایگاه‌داده فقط هنگام ارسال بارگذاری می‌شود
+// تا باز شدن اولیهٔ سایت سبک‌تر بماند.
+const databaseReady = Boolean(import.meta.env.VITE_CONVEX_URL);
 
 // متن آمادهٔ جواب که بعد از ثبت سفارش به مشتری نشان داده می‌شود.
 const CONFIRM_TEXT =
@@ -61,6 +66,15 @@ export function OrderForm() {
     try {
       const like = new URLSearchParams(window.location.search).get('like');
       if (like && caseStudies.some((c) => c.short === like)) loaded.like = like;
+      // کد ارجاع: اگر از پیوند شخصی یک معرف آمده، کد را ذخیره و در فرم ثبت می‌کنیم.
+      const ref = new URLSearchParams(window.location.search).get('ref');
+      if (ref) {
+        loaded.referralCode = ref.trim().toUpperCase().slice(0, 20);
+        storeReferralCode(loaded.referralCode);
+      } else {
+        const stored = getStoredReferralCode();
+        if (stored && !loaded.referralCode) loaded.referralCode = stored;
+      }
     } catch {
       /* آدرس قابل خواندن نبود؛ مهم نیست */
     }
@@ -104,14 +118,19 @@ export function OrderForm() {
     const e = validateStep(3, draft);
     setErrors(e);
     if (Object.keys(e).length > 0) return;
+    let result: SaveResult = 'off';
     if (databaseReady) {
       setSaving(true);
-      setSaved(await saveOrder(draft, hp));
+      const { saveOrder } = await import('../lib/orders');
+      result = await saveOrder(draft, hp);
+      setSaved(result);
       setSaving(false);
     } else {
       setSaved('off');
     }
     clearDraft();
+    // پس از ثبت موفق سفارش، کد ارجاع ذخیره‌شده پاک می‌شود.
+    if (result === 'saved' || result === 'duplicate') clearStoredReferralCode();
     setDone(true);
   };
 

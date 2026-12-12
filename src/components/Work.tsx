@@ -11,14 +11,18 @@ function Shot({ item, className = '' }: { item: CaseStudy; className?: string })
       rel="noopener noreferrer"
       aria-label={`دیدن نمونه ${item.title}`}
     >
-      <img
-        src={item.image}
-        alt={`نمای صفحه ${item.title}`}
-        width={800}
-        height={500}
-        loading="lazy"
-        decoding="async"
-      />
+      <picture>
+        <source srcSet={item.image} type="image/avif" />
+        <source srcSet={item.image.replace(/\.avif$/, '.webp')} type="image/webp" />
+        <img
+          src={item.image.replace(/\.avif$/, '.webp')}
+          alt={`نمای صفحه ${item.title}`}
+          width={800}
+          height={500}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     </a>
   );
 }
@@ -78,8 +82,8 @@ export function Work() {
 
           <div className="grid-3">
             {rest.map((c) => (
-              <article className="card work-card reveal" key={c.title} data-tone={c.tone}>
-                <Shot item={c} />
+              <article className={`card work-card work-card--${c.group} reveal`} key={c.title} data-tone={c.tone}>
+                <Shot item={c} className={`thumb-img--${c.group}`} />
                 <div className="case-meta" style={{ marginTop: 14 }}>
                   <span className="badge">{c.kind}</span>
                   <span className="badge badge-muted">نمونهٔ نمایشی</span>

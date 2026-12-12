@@ -1316,18 +1316,24 @@ button {
 }
 
 .faq-a {
-  overflow: hidden;
-  max-height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    max-height var(--dur-base) var(--ease-soft),
+    grid-template-rows var(--dur-base) var(--ease-soft),
     opacity var(--dur-fast) var(--ease-soft);
 }
 
+.faq-a-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .faq-a.is-open {
+  grid-template-rows: 1fr;
   opacity: 1;
   transition:
-    max-height var(--dur-base) var(--ease-soft),
+    grid-template-rows var(--dur-base) var(--ease-soft),
     opacity var(--dur-base) var(--ease-soft) 80ms;
 }
 
@@ -2037,6 +2043,135 @@ body {
   font-size: 13px;
   color: var(--text-muted);
   text-align: center;
+}
+
+/* ---------- هر دستهٔ نمونه‌کار ظاهر خودش را دارد تا همه یک‌شکل نباشند ---------- */
+.work-card {
+  overflow: hidden;
+}
+
+.work-card--shop {
+  background: linear-gradient(180deg, rgba(255, 196, 107, 0.1), var(--surface-1) 58%);
+}
+
+.work-card--service {
+  background: linear-gradient(180deg, rgba(74, 227, 181, 0.1), var(--surface-1) 58%);
+}
+
+.work-card--app {
+  background: linear-gradient(180deg, rgba(167, 139, 255, 0.13), var(--surface-1) 58%);
+}
+
+.work-card--bot {
+  background: linear-gradient(180deg, rgba(110, 201, 255, 0.13), var(--surface-1) 58%);
+}
+
+/* فروشگاه: تصویر داخل قاب مرورگر */
+.thumb-img--shop {
+  padding-top: 22px;
+}
+
+.thumb-img--shop::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background-color: var(--surface-2);
+  border-bottom: 1px solid var(--border-subtle);
+  background-image:
+    radial-gradient(circle, #ff8f7a 3px, transparent 3.6px),
+    radial-gradient(circle, #ffc46b 3px, transparent 3.6px),
+    radial-gradient(circle, #4ae3b5 3px, transparent 3.6px);
+  background-repeat: no-repeat;
+  background-position:
+    12px 50%,
+    26px 50%,
+    40px 50%;
+  background-size: 8px 8px;
+  z-index: 2;
+}
+
+/* اپلیکیشن: تصویر داخل قاب گوشی */
+.thumb-img--app {
+  padding: 10px;
+  border-radius: 26px;
+  background: #0a0d14;
+  border-color: rgba(167, 139, 255, 0.35);
+}
+
+.thumb-img--app img {
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+}
+
+.thumb-img--app::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* ربات: تصویر داخل حباب چت */
+.thumb-img--bot {
+  padding: 8px;
+  border-radius: 22px 22px 22px 6px;
+  background: linear-gradient(180deg, rgba(110, 201, 255, 0.18), rgba(12, 16, 26, 0.94));
+  border-color: rgba(110, 201, 255, 0.32);
+}
+
+.thumb-img--bot img {
+  aspect-ratio: 1 / 1;
+  border-radius: 16px 16px 16px 2px;
+}
+
+/* خدمات: تصویر عریض‌تر */
+.thumb-img--service img {
+  aspect-ratio: 3 / 2;
+}
+
+.about-subtitle {
+  margin-top: 26px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.about-skills {
+  display: grid;
+  gap: 8px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-skills li {
+  position: relative;
+  padding-inline-start: 20px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.about-skills li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (min-width: 720px) {
+  .about-skills {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .price-card.is-featured {
@@ -2925,7 +3060,7 @@ main {
     width: calc(var(--s, 26px) * 0.86);
     height: calc(var(--s, 26px) * 0.86);
     /* روی موبایل آیکون‌ها آرام‌تر حرکت می‌کنند تا چشم را خسته نکنند. */
-    --dur-eff: calc(var(--dur, 24s) * 2.6);
+    --dur-eff: calc(var(--dur, 24s) * 3.4);
     /* حرکت افقی کمتر می‌شود تا آیکون‌ها در عرض کم موبایل جابه‌جا نشوند. */
     --sway: 18px !important;
   }
@@ -2999,12 +3134,6 @@ main {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .price-wrap > .laser::before {
-    animation: none;
-  }
-}
-
 /* روی موبایل لیزر آرام‌تر می‌چرخد تا چشم را خسته نکند. */
 @media (max-width: 720px) {
   .price-wrap > .laser::before {
@@ -3013,6 +3142,18 @@ main {
 
   .price-wrap.is-featured > .laser::before {
     animation-duration: 5.6s;
+  }
+}
+
+/* اگر کاربر حرکت کمتر بخواهد (این تنظیم روی دسکتاپ هم وجود دارد، مثلاً خاموش‌بودن
+   «افکت‌های پویا» در ویندوز)، لیزر خاموش نمی‌شود و فقط بسیار آرام می‌چرخد. */
+@media (prefers-reduced-motion: reduce) {
+  .price-wrap > .laser::before {
+    animation-duration: 34s;
+  }
+
+  .price-wrap.is-featured > .laser::before {
+    animation-duration: 28s;
   }
 }
 

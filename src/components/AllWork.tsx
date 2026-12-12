@@ -63,23 +63,27 @@ export function AllWork() {
 
             <div className="grid-3 work-all">
               {list.map((c) => (
-                <article className="card work-card" key={c.title} data-tone={c.tone}>
+                <article className={`card work-card work-card--${c.group}`} key={c.title} data-tone={c.tone}>
                   <a
-                    className="thumb-img"
+                    className={`thumb-img thumb-img--${c.group}`}
                     data-tone={c.tone}
                     href={c.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`مشاهدهٔ نمونه ${c.title}`}
                   >
-                    <img
-                      src={c.image}
-                      alt={`نمای صفحه ${c.title}`}
-                      width={800}
-                      height={500}
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <picture>
+                      <source srcSet={c.image} type="image/avif" />
+                      <source srcSet={c.image.replace(/\.avif$/, '.webp')} type="image/webp" />
+                      <img
+                        src={c.image.replace(/\.avif$/, '.webp')}
+                        alt={`نمای صفحه ${c.title}`}
+                        width={800}
+                        height={500}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
                   </a>
                   <div className="case-meta" style={{ marginTop: 14 }}>
                     <span className="badge">{c.kind}</span>

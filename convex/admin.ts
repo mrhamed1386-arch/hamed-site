@@ -334,6 +334,8 @@ export const list = query({
       contact: row.contact,
       preferredTime: row.preferredTime,
       like: row.like ?? '',
+      referralCode: row.referralCode ?? '',
+      referredBy: row.referredBy ?? '',
       contactedAt: row.contactedAt ?? 0,
     }));
   },

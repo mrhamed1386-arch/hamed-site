@@ -55,6 +55,8 @@ export type AdminOrder = {
   contact: string;
   preferredTime: string;
   like: string;
+  referralCode: string;
+  referredBy: string;
   contactedAt: number;
 };
 

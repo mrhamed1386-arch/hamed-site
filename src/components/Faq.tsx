@@ -31,10 +31,11 @@ export function Faq() {
                 <div
                   className={`faq-a${isOpen ? ' is-open' : ''}`}
                   id={`faq-a-${i}`}
-                  style={{ maxHeight: isOpen ? 400 : 0 }}
                   aria-hidden={!isOpen}
                 >
-                  <p>{f.a}</p>
+                  <div className="faq-a-inner">
+                    <p>{f.a}</p>
+                  </div>
                 </div>
               </div>
             );

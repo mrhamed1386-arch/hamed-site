@@ -12,6 +12,7 @@ export function isPhoneChannel(channel: Channel): boolean {
 export type Draft = {
   type: string;
   like: string;
+  referralCode: string;
   idea: string;
   budget: string;
   timeline: string;
@@ -27,6 +28,7 @@ export type Draft = {
 export const emptyDraft: Draft = {
   type: '',
   like: '',
+  referralCode: '',
   idea: '',
   budget: '',
   timeline: '',
@@ -44,6 +46,7 @@ export const DRAFT_KEY = 'order-draft-v1';
 const DRAFT_KEYS: (keyof Draft)[] = [
   'type',
   'like',
+  'referralCode',
   'idea',
   'budget',
   'timeline',
@@ -130,7 +133,7 @@ export function validateStep(step: number, d: Draft): Errors {
     if (!d.type) e.type = 'نوع پروژه را انتخاب کنید تا مشخص شود از کجا شروع می‌شود.';
     const len = d.idea.trim().length;
     if (len < 10) e.idea = 'توضیح بیشتری ارائه دهید؛ حتی دو جمله کافی است.';
-    if (len > 600) e.idea = 'توضیح کوتاه‌تر بنویس (حداکثر ۶۰۰ نویسه)؛ جزئیات را در گفت‌وگو می‌گوییم.';
+    if (len > 600) e.idea = 'توضیح کوتاه‌تری بنویسید (حداکثر ۶۰۰ نویسه)؛ جزئیات را در گفت‌وگو می‌گوییم.';
   }
   if (step === 2) {
     if (!d.budget) e.budget = 'یکی از بازه‌ها را انتخاب کنید؛ گزینهٔ «نمی‌دانم» نیز موجود است.';
@@ -138,14 +141,14 @@ export function validateStep(step: number, d: Draft): Errors {
     if (!d.readiness) e.readiness = 'مشخص کنید آمادهٔ شروع هستید یا فقط برآورد می‌خواهید.';
   }
   if (step === 3) {
-    if (d.name.trim().length < 2) e.name = 'اسمت را بنویس تا بدانم چطور صدایت کنم.';
-    if (d.name.trim().length > 40) e.name = 'نام کمی کوتاه‌تر بنویس.';
+    if (d.name.trim().length < 2) e.name = 'نام خود را بنویسید تا بدانم چطور صدایتان کنم.';
+    if (d.name.trim().length > 40) e.name = 'نام را کمی کوتاه‌تر بنویسید.';
     const phone = normalizePhone(d.phone);
-    if (!phone) e.phone = 'شماره تلفنت را بنویس تا بتوانم تماس بگیرم یا پیام بدهم.';
+    if (!phone) e.phone = 'شماره تلفن خود را بنویسید تا بتوانم تماس بگیرم یا پیام بدهم.';
     else if (!/^[+]?[0-9]{10,14}$/.test(phone))
-      e.phone = 'شماره تلفن معتبر به نظر می‌رسد نه؛ ۱۱ رقم مثل ۰۹۱۲۳۴۵۶۷۸۹ بنویس.';
+      e.phone = 'شماره تلفن معتبر نیست؛ ۱۱ رقم مانند ۰۹۱۲۳۴۵۶۷۸۹ بنویسید.';
     const tg = d.telegramId.trim();
-    if (!tg) e.telegramId = 'آیدی تلگرامت را بنویس (مثلاً @username) تا بتوانم پیام بدهم.';
+    if (!tg) e.telegramId = 'آیدی تلگرام خود را بنویسید (مثلاً @username) تا بتوانم پیام بدهم.';
     else if (!/^@?[a-zA-Z0-9_]{4,32}$/.test(tg))
       e.telegramId = 'شناسهٔ تلگرام معتبر به نظر نمی‌رسد؛ دوباره بررسی کنید.';
     const c = d.contact.trim();

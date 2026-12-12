@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
-import { loadReviews, reviewsReady, submitReview, type Review } from '../lib/reviews';
+import { useEffect, useRef, useState } from 'react';
+import type { Review } from '../lib/reviews';
+
+// نظرها پایین صفحه هستند؛ کد و پرس‌وجوی پایگاه‌داده فقط وقتی این بخش نزدیک شد
+// بارگذاری می‌شود تا باز شدن اولیهٔ سایت سبک‌تر بماند.
+const reviewsReady = Boolean(import.meta.env.VITE_CONVEX_URL);
 
 const faNum = (n: number) => n.toLocaleString('fa-IR');
 
@@ -28,18 +32,40 @@ export function Testimonials() {
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<'saved' | 'duplicate' | 'failed' | 'off' | null>(null);
 
-  const refresh = async () => {
-    const rows = await loadReviews();
-    setReviews(rows);
-    setLoading(false);
-  };
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!reviewsReady) {
       setLoading(false);
       return;
     }
-    void refresh();
+    let cancelled = false;
+    const start = async () => {
+      const { loadReviews } = await import('../lib/reviews');
+      const rows = await loadReviews();
+      if (cancelled) return;
+      setReviews(rows);
+      setLoading(false);
+    };
+    const el = sectionRef.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      void start();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          io.disconnect();
+          void start();
+        }
+      },
+      { rootMargin: '400px' },
+    );
+    io.observe(el);
+    return () => {
+      cancelled = true;
+      io.disconnect();
+    };
   }, []);
 
   const count = reviews.length;
@@ -68,6 +94,7 @@ export function Testimonials() {
     if (Object.keys(e).length > 0) return;
 
     setSending(true);
+    const { submitReview } = await import('../lib/reviews');
     const res = await submitReview({
       name: form.name.trim(),
       email: form.email.trim(),
@@ -86,7 +113,7 @@ export function Testimonials() {
   };
 
   return (
-    <section className="section reviews-section" id="reviews">
+    <section className="section reviews-section" id="reviews" ref={sectionRef}>
       <div className="shell">
         <div className="head reveal">
           <p className="eyebrow">بازخورد مشتری‌ها</p>

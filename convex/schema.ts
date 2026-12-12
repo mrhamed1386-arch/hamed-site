@@ -17,6 +17,10 @@ export default defineSchema({
     contact: v.string(),
     preferredTime: v.string(),
     like: v.optional(v.string()),
+    // کد ارجاع: اگر مشتری از پیوند شخصی یک معرف آمده باشد، کد او اینجاست.
+    referralCode: v.optional(v.string()),
+    // نام معرف (از جدول referrals) تا در پنل بدون جست‌وجو دیده شود.
+    referredBy: v.optional(v.string()),
     status: v.string(),
     contactedAt: v.optional(v.number()),
     createdAt: v.number(),
@@ -41,6 +45,14 @@ export default defineSchema({
     .index('by_created', ['createdAt'])
     .index('by_status', ['status', 'createdAt'])
     .index('by_email', ['email', 'createdAt']),
+
+  // کدهای معرفی: هر معرف یک کد یکتا دارد که با آن پیوند شخصی می‌سازد.
+  referrals: defineTable({
+    code: v.string(),
+    inviterName: v.string(),
+    inviterPhone: v.string(),
+    createdAt: v.number(),
+  }).index('by_code', ['code']),
 
   // رمز پنل مدیریت. فقط یک ردیف دارد و رمز به‌صورت درهم‌شده (هش) ذخیره می‌شود.
   adminAuth: defineTable({

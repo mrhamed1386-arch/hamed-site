@@ -87,9 +87,9 @@ export function Bubbles() {
   const baseCopies = mobile ? COPIES_MOBILE : COPIES_DESKTOP;
   const gap = mobile ? GAP_MOBILE : GAP_DESKTOP;
   const copies = Math.max(baseCopies, Math.ceil(layerHeight / gap));
-  // در موبایل ستون‌های یکی‌درمیان را می‌سازیم. عرض کم است، پس روی هم نمی‌افتند
-  // و نصف عنصرها حرکت می‌کنند؛ گوشی روان‌تر می‌ماند.
-  const columns = mobile ? layout.filter((_, i) => i % 2 === 0) : layout;
+  // در موبایل فقط یک ستون از هر سه ستون ساخته می‌شود. عرض کم است، پس روی هم
+  // نمی‌افتند و تعداد عنصرهای در حال حرکت کم می‌شود؛ گوشی روان‌تر می‌ماند.
+  const columns = mobile ? layout.filter((_, i) => i % 3 === 0) : layout;
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 720px)');

@@ -42,6 +42,24 @@ function siteUrlPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), siteUrlPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        // کتابخانه‌های ثابت در فایل جدا می‌روند: بستهٔ اصلی کوچک‌تر می‌شود و
+        // این فایل‌ها بین نسخه‌ها در حافظهٔ مرورگر می‌مانند.
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) {
+              return 'react';
+            }
+            if (id.includes('convex')) return 'convex';
+            return 'vendor';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     host: '0.0.0.0',
     port: 3001,

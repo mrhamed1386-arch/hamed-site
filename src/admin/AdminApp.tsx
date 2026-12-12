@@ -61,6 +61,7 @@ function downloadCsv(rows: AdminOrder[]) {
     'آیدی تلگرام',
     'نوع پروژه',
     'نمونهٔ مشابه',
+    'معرف (کد ارجاع)',
     'ایده',
     'بودجه',
     'زمان تحویل',
@@ -90,6 +91,7 @@ function downloadCsv(rows: AdminOrder[]) {
         row.telegramId,
         row.type,
         row.like,
+        row.referredBy ? `${row.referredBy} (${row.referralCode})` : '',
         row.idea,
         row.budget,
         row.timeline,
@@ -714,6 +716,17 @@ export function AdminApp() {
                     <div>
                       <span>نمونهٔ مشابه</span>
                       <b>{order.like}</b>
+                    </div>
+                  )}
+                  {order.referredBy && (
+                    <div>
+                      <span>معرف (کد ارجاع)</span>
+                      <b>
+                        {order.referredBy}{' '}
+                        <span className="adm-mono" dir="ltr" style={{ fontSize: 12 }}>
+                          ({order.referralCode})
+                        </span>
+                      </b>
                     </div>
                   )}
                   {order.preferredTime && (

@@ -52,7 +52,7 @@ export function organizationNode(): Record<string, unknown> {
     logo: {
       '@type': 'ImageObject',
       '@id': nodeId('logo'),
-      url: absoluteUrl('/images/hamed-avatar.jpg'),
+      url: absoluteUrl('/images/hamed-avatar-logo.jpg'),
       width: 720,
       height: 720,
       caption: SITE_NAME,
@@ -64,7 +64,7 @@ export function organizationNode(): Record<string, unknown> {
       name: 'حامد احمدی',
       jobTitle: 'طراح و برنامه‌نویس',
       url: `${SITE_URL}/#about`,
-      image: absoluteUrl('/images/hamed-avatar.jpg'),
+      image: absoluteUrl('/images/hamed-avatar-logo.jpg'),
     },
     contactPoint: {
       '@type': 'ContactPoint',

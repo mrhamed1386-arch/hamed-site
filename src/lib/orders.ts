@@ -37,6 +37,7 @@ export async function saveOrder(draft: Draft, honeypot = ''): Promise<SaveResult
       contact: isPhoneChannel(draft.channel) ? normalizePhone(draft.contact) : draft.contact,
       preferredTime: draft.preferredTime,
       like: draft.like,
+      referralCode: draft.referralCode,
       website: honeypot,
     });
     const timeout = new Promise<never>((_, reject) =>

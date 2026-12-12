@@ -94,17 +94,23 @@ export function Hero() {
             onPointerLeave={() => (startX.current = null)}
           >
             <div className="mockup-track" dir="ltr" style={{ transform: `translateX(-${slide * 100}%)` }}>
-              {demos.map((d) => (
+              {demos.map((d, idx) => (
                 <figure className="mockup-slide" key={d.title}>
-                  <img
-                    src={d.image}
-                    alt={d.title}
-                    width={800}
-                    height={500}
-                    loading="eager"
-                    decoding="async"
-                    draggable={false}
-                  />
+                  <picture>
+                    <source srcSet={d.image} type="image/avif" />
+                    <source srcSet={d.image.replace(/\.avif$/, '.webp')} type="image/webp" />
+                    <img
+                      src={d.image.replace(/\.avif$/, '.webp')}
+                      alt={d.title}
+                      width={800}
+                      height={500}
+                      /* فقط تصویر اول فوری بارگذاری می‌شود؛ دو تای دیگر بعداً می‌آیند. */
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={idx === 0 ? 'high' : 'low'}
+                      decoding="async"
+                      draggable={false}
+                    />
+                  </picture>
                   <figcaption>
                     <span className="mockup-slide-title">{d.title}</span>
                     <span className="mockup-slide-kind">{d.kind}</span>

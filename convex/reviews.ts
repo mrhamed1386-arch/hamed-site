@@ -60,8 +60,9 @@ export const create = mutation({
     if (args.website && args.website.trim() !== '') return { duplicate: true };
 
     // محدودیت سادهٔ نرخ: جلوی ارسال انبوه در یک پنجرهٔ کوتاه را می‌گیرد.
+    // سقف کلی بالا است تا کاربران همزمان رد نشوند؛ سقف هر ایمیل جداگانه است.
     const RL_WINDOW_MS = 5 * 60 * 1000;
-    const RL_MAX = 10;
+    const RL_MAX = 100;
     const recentAll = await ctx.db
       .query('reviews')
       .withIndex('by_created', (q) => q.gte('createdAt', Date.now() - RL_WINDOW_MS))

@@ -109,7 +109,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/shop/',
     short: 'فروشگاه رستا',
     group: 'shop',
-    image: '/images/demo-shop.webp',
+    image: '/images/demo-shop.avif',
     featured: true,
   },
   {
@@ -123,7 +123,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/clinic/',
     short: 'کلینیک رز',
     group: 'service',
-    image: '/images/demo-clinic.webp',
+    image: '/images/demo-clinic.avif',
   },
   {
     title: 'اپ باشگاه «فیت‌لند»',
@@ -136,7 +136,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/app/',
     short: 'اپ فیت‌لند',
     group: 'app',
-    image: '/images/demo-app.webp',
+    image: '/images/demo-app.avif',
   },
   {
     title: 'کافه «تراس»',
@@ -149,7 +149,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/cafe/',
     short: 'کافه تراس',
     group: 'shop',
-    image: '/images/demo-cafe.webp',
+    image: '/images/demo-cafe.avif',
   },
   {
     title: 'سالن زیبایی «آرام»',
@@ -162,7 +162,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/salon/',
     short: 'سالن آرام',
     group: 'service',
-    image: '/images/demo-salon.webp',
+    image: '/images/demo-salon.avif',
   },
   {
     title: 'آموزشگاه زبان «مهر»',
@@ -175,7 +175,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/school/',
     short: 'آموزشگاه مهر',
     group: 'service',
-    image: '/images/demo-school.webp',
+    image: '/images/demo-school.avif',
   },
   {
     title: 'عکاسی «قاب»',
@@ -188,7 +188,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/photo/',
     short: 'عکاسی قاب',
     group: 'service',
-    image: '/images/demo-photo.webp',
+    image: '/images/demo-photo.avif',
   },
   {
     title: 'ربات فروش «کافه‌بار»',
@@ -201,7 +201,7 @@ export const caseStudies: CaseStudy[] = [
     href: '/demo/bot/',
     short: 'ربات کافه‌بار',
     group: 'bot',
-    image: '/images/demo-bot.webp',
+    image: '/images/demo-bot.avif',
   },
 ];
 
@@ -334,8 +334,16 @@ export const faqs = [
     a: 'مالکیت کامل با شماست. کد، دامنه، سرور و حساب‌ها به نام شما تحویل داده می‌شود و محدودیتی روی پروژه وجود ندارد.',
   },
   {
-    q: 'شرایط پرداخت چگونه است؟',
-    a: 'پرداخت مرحله‌ای است: بخشی در شروع کار، بخشی هنگام تحویل نسخهٔ آزمایشی و باقی در تحویل نهایی. تمام مراحل از قبل مکتوب می‌شود.',
+    q: 'پرداخت به چه صورت است؟',
+    a: 'نصف مبلغ پروژه بعد از بستن قرارداد پرداخت می‌شود و نصف دیگر هنگام تحویل نسخهٔ نهایی.',
+  },
+  {
+    q: 'اگر از نتیجه راضی نباشم چه می‌شود؟',
+    a: 'اول نسخهٔ آزمایشی تحویل داده می‌شود تا کامل بررسی کنید. اگر به هر دلیلی راضی نبودید، پروژه متوقف می‌شود و مبلغی که پرداخت کرده‌اید برگردانده می‌شود.',
+  },
+  {
+    q: 'آیا امکان پرداخت اقساطی وجود دارد؟',
+    a: 'بله. برای اطلاع از شرایط اقساط، در تلگرام پیام بدهید.',
   },
   {
     q: 'پس از تحویل، در صورت بروز مشکل چه می‌شود؟',
