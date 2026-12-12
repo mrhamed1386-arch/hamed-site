@@ -3950,10 +3950,34 @@ main {
 
 /* ---------- لوگوی تازه ---------- */
 .logo-mark {
+  width: 38px;
+  height: 38px;
   border: 0;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 50%;
   display: block;
+  object-fit: cover;
+}
+
+.footer-brand .logo-mark {
+  width: 32px;
+  height: 32px;
+}
+
+.about-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--surface);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 /* در تم روشن نور پس‌زمینه ملایم‌تر است تا صفحه کدر نشود. */

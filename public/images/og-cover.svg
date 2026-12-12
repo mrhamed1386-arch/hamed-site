@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Hamed Ahmadi — Code, Create, Innovate">
+  <defs>
+    <radialGradient id="pageGlow" cx="72%" cy="26%" r="62%">
+      <stop offset="0" stop-color="#16294c"/>
+      <stop offset="0.55" stop-color="#0a1120"/>
+      <stop offset="1" stop-color="#060a12"/>
+    </radialGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="60" y1="72" x2="200" y2="190">
+      <stop offset="0" stop-color="#ffe9ac"/>
+      <stop offset="0.5" stop-color="#e8b455"/>
+      <stop offset="1" stop-color="#b07a26"/>
+    </linearGradient>
+    <linearGradient id="textGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6d488"/>
+      <stop offset="1" stop-color="#c8902f"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4fd8ff"/>
+      <stop offset="1" stop-color="#2f6bf0"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#pageGlow)"/>
+
+  <!-- هالهٔ آبی -->
+  <ellipse cx="880" cy="180" rx="300" ry="200" fill="url(#blue)" opacity="0.12" filter="url(#soft)"/>
+
+  <!-- حلقه‌های تزئینی -->
+  <circle cx="1050" cy="120" r="190" fill="none" stroke="url(#blue)" stroke-width="1.4" opacity="0.35"/>
+  <circle cx="1050" cy="120" r="240" fill="none" stroke="#e8b455" stroke-width="1" opacity="0.22"/>
+
+  <!-- ستاره‌های ریز -->
+  <g fill="#cfe3ff">
+    <circle cx="120" cy="90" r="2" opacity="0.7"/>
+    <circle cx="300" cy="60" r="1.6" opacity="0.55"/>
+    <circle cx="520" cy="120" r="2.2" opacity="0.5"/>
+    <circle cx="760" cy="70" r="1.6" opacity="0.6"/>
+    <circle cx="1080" cy="420" r="2" opacity="0.45"/>
+    <circle cx="980" cy="540" r="1.6" opacity="0.5"/>
+  </g>
+
+  <!-- لوگوی HA -->
+  <g transform="translate(78 253) scale(0.72)">
+    <circle cx="128" cy="128" r="126" fill="#070b13"/>
+    <circle cx="128" cy="128" r="124" fill="none" stroke="url(#blue)" stroke-width="3"/>
+    <circle cx="128" cy="128" r="113" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity="0.6"/>
+    <ellipse cx="128" cy="130" rx="56" ry="42" fill="url(#blue)" opacity="0.16" filter="url(#soft)"/>
+    <g fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+      <path d="M78 96 V160"/>
+      <path d="M114 96 V160"/>
+      <path d="M78 128 H114"/>
+      <path d="M130 160 L154 96 L178 160"/>
+      <path d="M140 137 H168"/>
+    </g>
+    <path d="M128 196 l4.5 9 9.5 1.4 -7 6.8 1.7 9.6 -8.7 -4.6 -8.7 4.6 1.7 -9.6 -7 -6.8 9.5 -1.4 z" fill="url(#gold)" opacity="0.85"/>
+  </g>
+
+  <!-- نام برند -->
+  <text x="356" y="318" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="82" font-weight="700" letter-spacing="-1">
+    <tspan fill="#f4f8ff">Hamed </tspan><tspan fill="url(#textGold)">Ahmadi</tspan>
+  </text>
+
+  <!-- شعار -->
+  <text x="360" y="386" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="26" letter-spacing="3" fill="#9fb4d6">
+    Code  ·  Create  ·  Innovate
+  </text>
+
+  <!-- خط تزئینی -->
+  <rect x="360" y="418" width="120" height="2" fill="#e8b455" opacity="0.8"/>
+
+  <!-- جملهٔ پایانی -->
+  <text x="1120" y="566" text-anchor="end" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-style="italic" fill="url(#textGold)" opacity="0.85">
+    Dream Big · Build Better
+  </text>
+</svg>

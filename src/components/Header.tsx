@@ -39,7 +39,7 @@ export function Header() {
       <div className="shell">
         <div className="header-inner">
           <a href="/" className="logo" aria-label={site.brand}>
-            <img className="logo-mark" src="/logo-mark.svg" alt="" width={28} height={28} />
+            <img className="logo-mark" src="/logo-ha.svg" alt="" width={38} height={38} />
             <span>
               <span className="logo-name">{site.brand}</span>
               <span className="logo-sub">{site.tagline}</span>

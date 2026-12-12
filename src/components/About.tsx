@@ -21,7 +21,17 @@ export function About() {
 
           <div className="reveal">
             <p className="eyebrow">درباره من</p>
-            <h2 className="section-title">سلام، من حامدم</h2>
+            <div className="about-heading">
+              <h2 className="section-title">سلام، من حامدم</h2>
+              <img
+                className="about-badge"
+                src="/logo-ha.svg"
+                alt="نشان HA"
+                width={44}
+                height={44}
+                loading="lazy"
+              />
+            </div>
 
             <p className="section-lead" style={{ maxWidth: '100%' }}>
               چند ساله که سایت، اپلیکیشن و ربات می‌سازم؛ از یه سایت معرفی چندصفحه‌ای تا اپی که
