@@ -16,13 +16,14 @@ export function Pricing() {
 
         <div className="tiers">
           {tiers.map((t) => (
-            <div
-              className={`price-card reveal${t.featured ? ' is-featured' : ''}`}
-              data-tone={t.tone}
-              key={t.name}
-            >
+            <div className={`price-wrap reveal${t.featured ? ' is-featured' : ''}`} key={t.name}>
+              {/* نور لیزر پشت کارت است تا بتواند بدون ماسک و سبک بچرخد. */}
               <span className="laser" aria-hidden="true" />
 
+              <div
+                className={`price-card${t.featured ? ' is-featured' : ''}`}
+                data-tone={t.tone}
+              >
               <div className="price-top">
                 <span className="price-name">{t.name}</span>
                 {t.featured && <span className="badge">پیشنهاد ما</span>}
@@ -57,6 +58,7 @@ export function Pricing() {
               >
                 ثبت سفارش {t.name}
               </a>
+              </div>
             </div>
           ))}
         </div>

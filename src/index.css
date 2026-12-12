@@ -2844,15 +2844,16 @@ main {
 }
 
 .tech-orbit {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  /* کمی از انتهای محتوا پایین‌تر می‌رود تا در پایین‌ترین بخش صفحه هم آیکون دیده شود. */
-  bottom: -420px;
+  /* لایه به اندازهٔ خود صفحهٔ دید (viewport) ثابت است؛ پس در هر جای سایت که کاربر باشد،
+     پشت محتوا آیکون در حال حرکت هست و پس‌زمینه هیچ‌وقت خالی نمی‌شود. */
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   /* پشت همهٔ متن‌ها می‌ماند تا روی نوشته‌ها نیفتد. */
   z-index: -1;
+  /* رندر آیکون‌ها به همین کادر محدود می‌شود و به بقیهٔ صفحه کاری ندارد. */
+  contain: layout paint;
 }
 
 .tech-badge {
@@ -2928,70 +2929,65 @@ main {
     /* حرکت افقی کمتر می‌شود تا آیکون‌ها در عرض کم موبایل جابه‌جا نشوند. */
     --sway: 18px !important;
   }
-
-  /* صفحهٔ موبایل بلندتر است؛ آیکون‌ها تا پایین فوتر هم ادامه دارند. */
-  .tech-orbit {
-    bottom: -900px;
-  }
 }
 
 /* ---------- laser ring around the pricing plans ---------- */
-.price-card .laser {
+/* نور پشت کارت می‌چرخد و کارت روی آن است. پس لازم نیست گرادیان با ماسک بریده شود؛
+   همان ماسک روی گوشی گران بود و لگ می‌ساخت. */
+.price-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.price-wrap > .price-card {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+}
+
+.price-wrap > .laser {
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 4px;
+  inset: -4px;
+  border-radius: calc(var(--radius-lg) + 4px);
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  z-index: 0;
+  contain: paint;
+  transition: transform var(--dur-base) var(--ease-soft);
 }
 
-.price-card .laser::before {
+/* کارت موقع نشانگر کمی بالا می‌رود؛ حلقهٔ نور هم با آن بالا می‌رود. */
+.price-wrap:hover > .laser {
+  transform: translateY(-3px);
+}
+
+.price-wrap > .laser::before {
   content: '';
   position: absolute;
-  inset: -60%;
+  top: 50%;
+  left: 50%;
+  /* دایره: چرخش شکلش را عوض نمی‌کند، پس گوشه‌ها هم همیشه روشن می‌مانند و
+     لازم نیست لایه چند برابر کارت بزرگ باشد. */
+  height: 132%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
   background: conic-gradient(
     from 0deg,
-    transparent 0deg 206deg,
-    rgba(91, 155, 255, 0.45) 246deg,
-    rgba(120, 175, 255, 1) 286deg,
-    #ffffff 300deg,
-    rgba(143, 123, 255, 1) 318deg,
-    rgba(143, 123, 255, 0.4) 338deg,
-    transparent 354deg
+    transparent 0deg 188deg,
+    rgba(91, 155, 255, 0.2) 224deg,
+    rgba(120, 175, 255, 0.85) 262deg,
+    #ffffff 292deg,
+    rgba(143, 123, 255, 0.9) 318deg,
+    rgba(143, 123, 255, 0.25) 344deg,
+    transparent 360deg
   );
-  animation: laser-spin 4.6s linear infinite;
+  animation: laser-spin 5.4s linear infinite;
 }
 
-/* یک لایهٔ محو زیر لیزر، تا نور روی لبه پخش شود و واضح دیده شود. */
-.price-card .laser::after {
-  content: '';
-  position: absolute;
-  inset: -60%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg 220deg,
-    rgba(91, 155, 255, 0.9) 280deg,
-    rgba(180, 215, 255, 0.95) 305deg,
-    rgba(143, 123, 255, 0.9) 332deg,
-    transparent 356deg
-  );
-  filter: blur(7px);
-  opacity: 0.85;
-  z-index: -1;
-  animation: laser-spin 4.6s linear infinite;
-}
-
-.price-card.is-featured .laser::before,
-.price-card.is-featured .laser::after {
-  animation-duration: 4s;
+.price-wrap.is-featured > .laser::before {
+  animation-duration: 4.6s;
 }
 
 @keyframes laser-spin {
@@ -3004,18 +3000,19 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .price-card .laser::before,
-  .price-card .laser::after {
+  .price-wrap > .laser::before {
     animation: none;
   }
 }
 
-/* روی موبایل و دستگاه‌های لمسی، چرخش گرادیان محو روی سه کارت قیمت سنگین است.
-   لیزر می‌ماند، اما ثابت نمایش داده می‌شود تا هنگام اسکرول لگ ایجاد نشود. */
-@media (max-width: 720px), (hover: none) {
-  .price-card .laser::before,
-  .price-card .laser::after {
-    animation: none;
+/* روی موبایل لیزر آرام‌تر می‌چرخد تا چشم را خسته نکند. */
+@media (max-width: 720px) {
+  .price-wrap > .laser::before {
+    animation-duration: 6.5s;
+  }
+
+  .price-wrap.is-featured > .laser::before {
+    animation-duration: 5.6s;
   }
 }
 

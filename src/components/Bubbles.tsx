@@ -65,10 +65,14 @@ const layout: {
   { icon: 'gamepad', color: '#4ae3b5', x: 97, size: 44, duration: 184, sway: 46, op: 0.64 },
 ];
 
-// چند نسخه از هر ستون. صفحهٔ موبایل بلندتر است، پس آنجا نسخه‌های بیشتری می‌گذاریم.
-// روی موبایل تعداد کمتر است تا گوشی داغ نشود و حرکت روان بماند.
-const COPIES_DESKTOP = 16;
-const COPIES_MOBILE = 18;
+// حداقل چند نسخه از هر ستون.
+const COPIES_DESKTOP = 2;
+const COPIES_MOBILE = 3;
+
+// بیشترین فاصلهٔ عمودی بین دو آیکون یک ستون. لایه به اندازهٔ صفحهٔ دید است،
+// پس در هر لحظه چند آیکون در حال حرکت دیده می‌شود و جای خالی نمی‌ماند.
+const GAP_DESKTOP = 460;
+const GAP_MOBILE = 240;
 
 // عدد شبه‌تصادفی و ثابت برای چرخش هر آیکون.
 function wave(seed: number, step: number): number {
@@ -78,7 +82,11 @@ function wave(seed: number, step: number): number {
 export function Bubbles() {
   const orbitRef = useRef<HTMLDivElement>(null);
   const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 720px)').matches);
-  const copies = mobile ? COPIES_MOBILE : COPIES_DESKTOP;
+  // بلندی لایهٔ آیکون‌ها (اندازهٔ صفحهٔ دید)؛ با آن تعداد نسخه‌ها را حساب می‌کنیم.
+  const [layerHeight, setLayerHeight] = useState(0);
+  const baseCopies = mobile ? COPIES_MOBILE : COPIES_DESKTOP;
+  const gap = mobile ? GAP_MOBILE : GAP_DESKTOP;
+  const copies = Math.max(baseCopies, Math.ceil(layerHeight / gap));
   // در موبایل ستون‌های یکی‌درمیان را می‌سازیم. عرض کم است، پس روی هم نمی‌افتند
   // و نصف عنصرها حرکت می‌کنند؛ گوشی روان‌تر می‌ماند.
   const columns = mobile ? layout.filter((_, i) => i % 2 === 0) : layout;
@@ -95,14 +103,14 @@ export function Bubbles() {
     if (!el) return;
     const measure = () => {
       const h = el.offsetHeight;
-      if (h > 0) el.style.setProperty('--fall', `${h}px`);
+      if (h <= 0) return;
+      el.style.setProperty('--fall', `${h}px`);
+      // تعداد نسخه‌ها را طوری می‌گذاریم که فاصلهٔ آیکون‌ها هیچ‌وقت از «gap» بیشتر نشود.
+      setLayerHeight((prev) => (prev === h ? prev : h));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    // ارتفاع صفحه بعد از آمدن عکس‌ها زیاد می‌شود؛ به‌جای اندازه‌گیری دوره‌ای،
-    // تغییر ارتفاع بدنه را می‌بینیم تا کار اضافه در هر ثانیه انجام نشود.
-    ro.observe(document.body);
     window.addEventListener('resize', measure);
     const t = window.setTimeout(measure, 1000);
     return () => {

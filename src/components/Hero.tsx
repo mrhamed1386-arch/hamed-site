@@ -24,7 +24,8 @@ export function Hero() {
     <section className="hero" id="hero">
       <div className="shell hero-inner">
         <h1>
-          ایده‌تان را بگویید؛ <span className="grad-text">سایت و اپلیکیشنش</span> را می‌سازم
+          ایده‌ات را بگو؛ <span className="grad-text">سایت یا اپلیکیشن یا رباتش</span> را
+          می‌سازم
         </h1>
 
         <p className="hero-lead">
