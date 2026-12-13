@@ -1,0 +1,74 @@
+import { guides, site } from '../content';
+import { Arrow } from '../components/Icons';
+import { PageHero, PageShell, CtaBand } from './Page';
+
+export function GuideArticlePage({ slug }: { slug: string }) {
+  const article = guides.find((g) => g.slug === slug);
+  if (!article) return null;
+
+  const others = guides.filter((g) => g.slug !== article.slug);
+
+  return (
+    <PageShell
+      crumbs={[
+        { name: 'خانه', href: '/' },
+        { name: 'راهنما', href: '/guide' },
+        { name: article.title, href: `/guide/${article.slug}` },
+      ]}
+    >
+      <PageHero eyebrow="راهنما" title={article.title} lead={article.desc} />
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="shell">
+          <article className="card page-article">
+            <p className="guide-meta">
+              <span>حدود {article.minutes.toLocaleString('fa-IR')} دقیقه خواندن</span>
+              <span aria-hidden="true">·</span>
+              <span>{site.ownerName}</span>
+            </p>
+            <p className="guide-intro">{article.intro}</p>
+            {article.sections.map((s) => (
+              <div className="guide-section" key={s.h}>
+                <h2>{s.h}</h2>
+                {s.p.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+                {s.list && (
+                  <ul>
+                    {s.list.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </article>
+
+          <div className="page-split" style={{ marginTop: 36 }}>
+            <div className="reveal">
+              <h2 className="section-title" style={{ fontSize: '1.4rem' }}>
+                نوشته‌های دیگر
+              </h2>
+              <ul className="page-links">
+                {others.map((g) => (
+                  <li key={g.slug}>
+                    <a href={`/guide/${g.slug}`}>
+                      {g.title} <Arrow size={16} />
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href="/guide">
+                    همهٔ نوشته‌های راهنما <Arrow size={16} />
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <CtaBand />
+    </PageShell>
+  );
+}

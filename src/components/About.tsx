@@ -97,7 +97,7 @@ export function About() {
             </ul>
 
             <p style={{ marginTop: 24 }}>
-              <a href="#contact" className="btn btn-secondary">
+              <a href="/contact" className="btn btn-secondary">
                 در صورت وجود پرسش، همین‌جا مطرح کنید
               </a>
             </p>

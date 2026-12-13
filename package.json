@@ -9,7 +9,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 3001"
   },
   "dependencies": {
-    "convex": "^1.51.1",
+    "convex": "^1.51.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -19,7 +19,7 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.6.3",
     "vite": "^6.4.6"

@@ -121,7 +121,7 @@ export function Quote() {
               <li>دامنه، سرور و درگاه به نام شما</li>
             </ul>
 
-            <a href="#order" className="btn btn-primary btn-block">
+            <a href="/order" className="btn btn-primary btn-block">
               ثبت سفارش با این برآورد
             </a>
             <p className="quote-note">

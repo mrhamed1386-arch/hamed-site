@@ -27,7 +27,7 @@ export function Process() {
         </div>
 
         <p className="reveal" style={{ marginTop: 36 }}>
-          <a href="#order" className="btn btn-primary">
+          <a href="/order" className="btn btn-primary">
             قدم اول، ارسال یک پیام است
           </a>
         </p>

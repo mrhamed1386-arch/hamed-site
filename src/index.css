@@ -3200,6 +3200,11 @@ main {
   contain-intrinsic-size: auto 900px;
 }
 
+/* هنگام پرش از منو، همهٔ بخش‌ها یک لحظه رندر می‌شوند تا صفحه دقیقاً روی بخش بایستد. */
+#main.fx-anchor .section {
+  content-visibility: visible;
+}
+
 /* ==========================================================
    light theme — every override for data-theme="light" lives here
    ========================================================== */
@@ -4366,4 +4371,109 @@ main {
   margin-top: 14px;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+/* --- صفحه‌های داخلی --- */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 22px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.crumbs a {
+  color: var(--text-secondary);
+}
+
+.crumbs a:hover {
+  color: var(--text-primary);
+}
+
+.page-hero {
+  padding-top: 10px;
+  padding-bottom: 6px;
+}
+
+.page-cta {
+  padding: 34px 26px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  text-align: center;
+}
+
+.page-cta .refer-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.page-split {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .page-split {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+.page-facts {
+  margin: 14px 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14.5px;
+}
+
+.page-facts dt {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.page-facts dd {
+  margin: 2px 0 0;
+  color: var(--text-primary);
+}
+
+.page-links {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.page-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.page-links a:hover {
+  color: var(--text-primary);
+}
+
+.page-article {
+  padding: 26px;
+  max-width: 760px;
+}
+
+.page-article .guide-section h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.page-shot {
+  display: block;
+  max-width: 860px;
+}
+
+.page-shot img {
+  width: 100%;
+  height: auto;
 }

@@ -82,5 +82,74 @@ export function ScrollFx() {
     };
   }, []);
 
+  // پیوندهای منو: بخش‌های پایین صفحه با اندازهٔ تخمینی چیده می‌شوند؛
+  // برای همین صفحه گاهی کمی بالاتر از بخش می‌ایستاد. بعد از اینکه اسکرول تمام شد،
+  // یک بار جای درست تنظیم می‌شود. اگر جای بخش درست باشد، کاری انجام نمی‌شود.
+  useEffect(() => {
+    let target: HTMLElement | null = null;
+    let idle = 0;
+    let done = false;
+
+    const align = () => {
+      if (!target || done) return;
+      done = true;
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const top = target.getBoundingClientRect().top;
+      if (Math.abs(top - margin) > 12) {
+        window.scrollTo({ top: Math.round(window.scrollY + top - margin), behavior: 'auto' });
+      }
+    };
+
+    // تا وقتی اسکرول ادامه دارد صبر می‌کنیم؛ ۲۲۰ میلی‌ثانیه بی‌حرکت یعنی رسیده است.
+    const settle = () => {
+      window.clearTimeout(idle);
+      idle = window.setTimeout(align, 220);
+    };
+
+    // بخش‌های پایین صفحه رندر نشده‌اند و فقط اندازهٔ تخمینی دارند؛ برای همین پرش به آن‌ها
+    // می‌توانست چند صد پیکسل بالاتر بایستد. پیش از پرش، یک لحظه همه رندر می‌شوند.
+    const jumpTo = (el: HTMLElement) => {
+      const main = document.getElementById('main');
+      main?.classList.add('fx-anchor');
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.setTimeout(() => main?.classList.remove('fx-anchor'), 900);
+      });
+      target = el;
+      done = false;
+      settle();
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+      const link = (e.target as Element | null)?.closest?.('a[href^="#"]');
+      if (!(link instanceof HTMLAnchorElement)) return;
+      const id = decodeURIComponent((link.getAttribute('href') || '').slice(1));
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      e.preventDefault();
+      try {
+        window.history.replaceState(null, '', `#${id}`);
+      } catch {
+        /* ignore */
+      }
+      // در گوشی، منو باید اول ببند شود تا صفحه جابه‌جا شود.
+      window.setTimeout(() => jumpTo(el), 120);
+    };
+
+    const onScroll = () => {
+      if (target && !done) settle();
+    };
+
+    document.addEventListener('click', onClick);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(idle);
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
   return <div className="scroll-progress" aria-hidden="true" />;
 }

@@ -73,8 +73,8 @@ export function Work() {
                 <a href={featured.href} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
                   مشاهدهٔ نمونهٔ زنده
                 </a>
-                <a href="#order" className="btn-ghost">
-                  نمونهٔ مشابه این را می‌خواهم <Arrow size={16} />
+                <a href={`/work/${featured.slug}`} className="btn-ghost">
+                  صفحهٔ این نمونه <Arrow size={16} />
                 </a>
               </div>
             </div>
@@ -88,7 +88,9 @@ export function Work() {
                   <span className="badge">{c.kind}</span>
                   <span className="badge badge-muted">نمونهٔ نمایشی</span>
                 </div>
-                <h3>{c.title}</h3>
+                <h3>
+                  <a href={`/work/${c.slug}`}>{c.title}</a>
+                </h3>
                 <p>{c.blurb}</p>
                 <div className="tags">
                   {c.tags.map((t) => (
@@ -98,8 +100,11 @@ export function Work() {
                   ))}
                 </div>
                 <div className="case-foot">
+                  <a href={`/work/${c.slug}`} className="btn-ghost">
+                    صفحهٔ این نمونه <Arrow size={16} />
+                  </a>
                   <a href={c.href} className="btn-ghost" target="_blank" rel="noopener noreferrer">
-                    مشاهدهٔ نمونه <Arrow size={16} />
+                    نمونهٔ زنده
                   </a>
                 </div>
               </article>

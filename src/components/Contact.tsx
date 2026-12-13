@@ -226,7 +226,7 @@ export function Contact() {
             <b>ساعات پاسخ‌گویی:</b> هر روز از ۱۰ صبح تا ۱۱ شب. در صورت ارسال پیام در شب، صبح روز بعد
             پاسخ داده می‌شود.
           </p>
-          <a href="#order" className="btn btn-primary">
+          <a href="/order" className="btn btn-primary">
             یا فرم سفارش را تکمیل کنید
           </a>
         </div>

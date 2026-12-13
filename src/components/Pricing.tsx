@@ -53,7 +53,7 @@ export function Pricing() {
               </div>
 
               <a
-                href="#order"
+                href="/order"
                 className={`btn ${t.featured ? 'btn-primary' : 'btn-secondary'} btn-block`}
               >
                 ثبت سفارش {t.name}

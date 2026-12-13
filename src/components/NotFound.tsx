@@ -21,7 +21,7 @@ export function NotFound() {
           <a href="/" className="btn btn-primary">
             بازگشت به خانه
           </a>
-          <a href="/#order" className="btn btn-secondary">
+          <a href="/order" className="btn btn-secondary">
             ثبت سفارش
           </a>
         </div>

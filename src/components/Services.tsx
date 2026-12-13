@@ -20,13 +20,16 @@ export function Services() {
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
               <p className="fit">مناسب برای: {s.fit}</p>
+              <a href={`/services/${s.slug}`} className="btn-ghost" style={{ paddingInline: 0 }}>
+                جزئیات این خدمت
+              </a>
             </article>
           ))}
         </div>
 
         <p className="secondary reveal" style={{ marginTop: 32, fontSize: 15 }}>
           در انتخاب نوع خدمت تردید دارید؟{' '}
-          <a href="#order" className="btn-ghost" style={{ paddingInline: 0 }}>
+          <a href="/order" className="btn-ghost" style={{ paddingInline: 0 }}>
             مشکل خود را بنویسید تا راه‌حل پیشنهاد شود.
           </a>
         </p>

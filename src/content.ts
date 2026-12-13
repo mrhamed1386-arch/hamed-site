@@ -24,62 +24,133 @@ export const site = {
   supportDays: 180,
 };
 
+// هر مورد منو یک صفحهٔ جدا دارد.
 export const nav = [
-  { href: '#services', label: 'خدمات' },
-  { href: '#work', label: 'نمونه‌کار' },
-  { href: '#about', label: 'درباره من' },
-  { href: '#pricing', label: 'قیمت' },
-  { href: '#faq', label: 'سؤال‌ها' },
-  { href: '#contact', label: 'ارتباط' },
+  { href: '/services', label: 'خدمات' },
+  { href: '/work', label: 'نمونه‌کار' },
+  { href: '/pricing', label: 'قیمت' },
+  { href: '/guide', label: 'راهنما' },
+  { href: '/about', label: 'درباره من' },
+  { href: '/contact', label: 'ارتباط' },
 ];
 
 export type ServiceIcon = 'globe' | 'cart' | 'phone' | 'bot' | 'pen' | 'shield';
 
-export const services: {
+export type Service = {
   icon: ServiceIcon;
+  slug: string;
   title: string;
   desc: string;
   fit: string;
-}[] = [
+  // چند خط توضیح بیشتر برای صفحهٔ همان خدمت.
+  intro: string;
+  bullets: string[];
+  // نام بستهٔ قیمتی که این خدمت بیشتر با آن ساخته می‌شود.
+  tier: string;
+};
+
+export const services: Service[] = [
   {
     icon: 'globe',
+    slug: 'site',
     title: 'سایت معرفی و شرکتی',
     desc: 'سایتی سریع، مرتب و سازگار با موبایل که مسیر تماس مشتری را ساده می‌کند.',
     fit: 'کلینیک، دفتر حقوقی، مشاور، آموزشگاه و برند شخصی',
+    intro:
+      'هدف این سایت معرفی درست کار شما و رساندن مشتری به یک اقدام روشن است: تماس، فرم یا پیام. صفحه‌ها کم و روشن چیده می‌شوند تا مشتری در چند ثانیه بفهمد شما چه کاری انجام می‌دهید.',
+    bullets: [
+      'صفحه‌های معرفی، خدمات و تماس',
+      'فرم تماس و دکمهٔ واتساپ و تلگرام',
+      'سازگار با موبایل و راست‌به‌چپ',
+      'سئوی پایه و سرعت بارگذاری مناسب',
+    ],
+    tier: 'پایه',
   },
   {
     icon: 'cart',
+    slug: 'shop',
     title: 'فروشگاه اینترنتی',
     desc: 'مدیریت محصولات، سبد خرید، پرداخت آنلاین و پنلی برای نظم سفارش‌ها.',
     fit: 'کسب‌وکارهایی که فروش از طریق پیام و تلفن برایشان پرهزینه شده است',
+    intro:
+      'وقتی شمار سفارش‌ها بالا می‌رود، ثبت دستی سفارش در پیام و تلفن خطا می‌سازد. فروشگاه اینترنتی سفارش را می‌گیرد، مبلغ را حساب می‌کند و سفارش‌ها را در یک جا نشان می‌دهد.',
+    bullets: [
+      'صفحهٔ محصول با عکس، قیمت و مشخصات',
+      'سبد خرید و محاسبهٔ مبلغ',
+      'پرداخت آنلاین',
+      'پنل مدیریت محصول و سفارش',
+    ],
+    tier: 'حرفه‌ای',
   },
   {
     icon: 'phone',
+    slug: 'app',
     title: 'اپلیکیشن موبایل',
     desc: 'اپلیکیشن اندروید و iOS همراه با پنل مدیریت؛ در صورت نیاز، نسخهٔ وب نیز ساخته می‌شود.',
     fit: 'رزرو، اشتراک، باشگاه و خدمات میدانی',
+    intro:
+      'اپلیکیشن برای کاری مناسب است که مشتری مرتب به آن برمی‌گردد: رزرو، اشتراک یا پیگیری سفارش. برای هر اپلیکیشن، پنلی هم ساخته می‌شود تا خودتان محتوا و سفارش‌ها را مدیریت کنید.',
+    bullets: [
+      'نسخهٔ اندروید و iOS',
+      'پنل مدیریت محتوا و کاربران',
+      'نسخهٔ وب در صورت نیاز',
+      'رزرو، اشتراک و یادآوری',
+    ],
+    tier: 'سفارشی',
   },
   {
     icon: 'bot',
+    slug: 'bot',
     title: 'ربات و اتوماسیون',
     desc: 'ربات تلگرام و واتساپ برای پاسخ به پرسش‌های تکراری و خودکارسازی کارهای روزمره.',
     fit: 'پشتیبانی، ثبت سفارش و گزارش روزانه',
+    intro:
+      'بیشتر پرسش‌هایی که هر روز دریافت می‌کنید تکراری است. ربات به این پرسش‌ها پاسخ می‌دهد، سفارش را در همان چت ثبت می‌کند و گزارش روزانه می‌فرستد.',
+    bullets: [
+      'ربات تلگرام و واتساپ',
+      'پاسخ به پرسش‌های تکراری',
+      'ثبت سفارش در چت',
+      'گزارش روزانه',
+    ],
+    tier: 'سفارشی',
   },
   {
     icon: 'pen',
+    slug: 'ui',
     title: 'طراحی رابط کاربری',
     desc: 'پیش از کدنویسی، تمام صفحه‌ها و مسیر کاربر طراحی و فایل آمادهٔ تحویل ارائه می‌شود.',
     fit: 'تیم‌های فنی که به طراحی اختصاصی نیاز دارند',
+    intro:
+      'اگر تیم فنی دارید و فقط طراحی لازم است، همهٔ صفحه‌ها و مسیر کاربر پیش از کدنویسی طراحی می‌شود. نتیجه، فایلی است که برنامه‌نویس بدون حدس و گمان از آن استفاده می‌کند.',
+    bullets: [
+      'طراحی همهٔ صفحه‌ها پیش از کدنویسی',
+      'مسیر روشن برای تیم فنی',
+      'تا دو بار اصلاح طرح',
+      'فایل آمادهٔ تحویل',
+    ],
+    tier: 'سفارشی',
   },
   {
     icon: 'shield',
+    slug: 'support',
     title: 'نگهداری و پشتیبانی',
     desc: 'به‌روزرسانی، پشتیبان‌گیری، رفع اشکال و افزودن قابلیت‌های کوچک، به‌صورت ماهانه.',
     fit: 'سایت‌هایی که باید بدون وقفه فعال بمانند',
+    intro:
+      'سایت پس از تحویل هم به رسیدگی نیاز دارد: به‌روزرسانی، پشتیبان‌گیری و رفع اشکال. این کار در قالب قرارداد ماهانه انجام می‌شود تا سایت بی‌وقفه فعال بماند.',
+    bullets: [
+      'به‌روزرسانی و پشتیبان‌گیری',
+      'رفع اشکال',
+      'افزودن قابلیت‌های کوچک',
+      'قرارداد ماهانه',
+    ],
+    tier: 'سفارشی',
   },
 ];
 
 export type CaseStudy = {
+  // بخش آخر آدرس نمونهٔ زنده، مثلاً shop در /demo/shop/
+  slug: string;
   title: string;
   kind: string;
   short: string;
@@ -95,6 +166,7 @@ export type CaseStudy = {
 
 export const caseStudies: CaseStudy[] = [
   {
+    slug: 'shop',
     title: 'فروشگاه قهوه «رستا»',
     kind: 'فروشگاه اینترنتی',
     blurb:
@@ -113,6 +185,7 @@ export const caseStudies: CaseStudy[] = [
     featured: true,
   },
   {
+    slug: 'clinic',
     title: 'کلینیک پوست «رز»',
     kind: 'سایت خدمات + رزرو',
     blurb:
@@ -126,6 +199,7 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-clinic.avif',
   },
   {
+    slug: 'app',
     title: 'اپ باشگاه «فیت‌لند»',
     kind: 'اپلیکیشن موبایل',
     blurb:
@@ -139,6 +213,7 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-app.avif',
   },
   {
+    slug: 'cafe',
     title: 'کافه «تراس»',
     kind: 'منو و سفارش آنلاین',
     blurb:
@@ -152,6 +227,7 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-cafe.avif',
   },
   {
+    slug: 'salon',
     title: 'سالن زیبایی «آرام»',
     kind: 'سایت خدمات + رزرو',
     blurb:
@@ -165,6 +241,7 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-salon.avif',
   },
   {
+    slug: 'school',
     title: 'آموزشگاه زبان «مهر»',
     kind: 'سایت آموزشی',
     blurb:
@@ -178,6 +255,7 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-school.avif',
   },
   {
+    slug: 'photo',
     title: 'عکاسی «قاب»',
     kind: 'سایت نمونه‌کار و رزرو',
     blurb:
@@ -191,6 +269,7 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-photo.avif',
   },
   {
+    slug: 'bot',
     title: 'ربات فروش «کافه‌بار»',
     kind: 'ربات تلگرام',
     blurb:
@@ -204,6 +283,17 @@ export const caseStudies: CaseStudy[] = [
     image: '/images/demo-bot.avif',
   },
 ];
+
+// نگاشت خدمت ↔ گروه نمونه‌کار، تا در صفحه‌ها دوباره ننویسیم.
+export function groupForService(slug: string): CaseStudy['group'] | null {
+  if (slug === 'site') return 'service';
+  if (slug === 'shop' || slug === 'app' || slug === 'bot') return slug as CaseStudy['group'];
+  return null;
+}
+
+export function serviceSlugForGroup(group: CaseStudy['group']): string {
+  return group === 'service' ? 'site' : group;
+}
 
 export const caseGroups = [
   { key: 'all', label: 'همه' },
@@ -529,3 +619,16 @@ export const guides: Guide[] = [
     ],
   },
 ];
+
+// --- دسترسی سریع به یک مورد با آدرس کوتاه ---
+export function serviceBySlug(slug: string): Service | undefined {
+  return services.find((s) => s.slug === slug);
+}
+
+export function caseBySlug(slug: string): CaseStudy | undefined {
+  return caseStudies.find((c) => c.slug === slug);
+}
+
+export function guideBySlug(slug: string): Guide | undefined {
+  return guides.find((g) => g.slug === slug);
+}

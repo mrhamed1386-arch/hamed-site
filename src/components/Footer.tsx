@@ -26,8 +26,9 @@ export function Footer() {
                 </a>
               ))}
               <a href="/#reviews">نظرها</a>
-              <a href="/#refer">معرفی به دوست</a>
-              <a href="/guide">راهنما</a>
+              <a href="/contact#refer">معرفی به دوست</a>
+              <a href="/faq">سؤال‌ها</a>
+              <a href="/order">ثبت سفارش</a>
             </div>
           </nav>
 

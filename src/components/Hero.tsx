@@ -34,10 +34,10 @@ export function Hero() {
         </p>
 
         <div className="hero-actions">
-          <a href="#order" className="btn btn-primary">
+          <a href="/order" className="btn btn-primary">
             ثبت سفارش
           </a>
-          <a href="#work" className="btn btn-secondary">
+          <a href="/work" className="btn btn-secondary">
             مشاهدهٔ نمونه‌کارها
           </a>
         </div>

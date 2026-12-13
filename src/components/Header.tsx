@@ -63,7 +63,7 @@ export function Header() {
             >
               {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             </button>
-            <a href="#order" className="btn btn-primary">
+            <a href="/order" className="btn btn-primary">
               <span className="cta-full">ثبت سفارش</span>
               <span className="cta-short">سفارش</span>
             </a>

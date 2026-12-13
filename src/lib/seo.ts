@@ -3,7 +3,6 @@
 // را همین‌جا در زمان نمایش هر صفحه عوض می‌کنیم.
 // آدرس سایت یک‌جا تعریف می‌شود: VITE_SITE_URL (پیش‌فرض: دامنهٔ فعلی).
 
-import { faqs } from '../content';
 
 const FALLBACK_URL = 'https://hamed.freebuff.site';
 
@@ -39,58 +38,6 @@ function nodeId(fragment: string): string {
 // --- داده ساختاریافته ---
 // همهٔ صفحه‌ها به همین گره‌ها اشاره می‌کنند، پس یک سازمان و یک سایت بیشتر نداریم.
 
-export function organizationNode(): Record<string, unknown> {
-  return {
-    '@type': 'Organization',
-    '@id': nodeId('organization'),
-    name: SITE_NAME,
-    alternateName: 'حامد احمدی',
-    url: `${SITE_URL}/`,
-    description: 'طراحی و ساخت سایت، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام.',
-    email: 'mr.hamed1386@gmail.com',
-    telephone: '+989373336063',
-    logo: {
-      '@type': 'ImageObject',
-      '@id': nodeId('logo'),
-      url: absoluteUrl('/images/hamed-avatar-logo.jpg'),
-      width: 720,
-      height: 720,
-      caption: SITE_NAME,
-    },
-    image: { '@id': nodeId('logo') },
-    founder: {
-      '@type': 'Person',
-      '@id': nodeId('founder'),
-      name: 'حامد احمدی',
-      jobTitle: 'طراح و برنامه‌نویس',
-      url: `${SITE_URL}/#about`,
-      image: absoluteUrl('/images/hamed-avatar-logo.jpg'),
-    },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer service',
-      telephone: '+989373336063',
-      email: 'mr.hamed1386@gmail.com',
-      availableLanguage: ['fa'],
-      areaServed: 'IR',
-    },
-    areaServed: { '@type': 'Country', name: 'ایران' },
-    knowsLanguage: 'fa-IR',
-    sameAs: ['https://t.me/Hamed_DeVil', 'https://wa.me/989373336063'],
-  };
-}
-
-export function websiteNode(): Record<string, unknown> {
-  return {
-    '@type': 'WebSite',
-    '@id': nodeId('website'),
-    url: `${SITE_URL}/`,
-    name: SITE_NAME,
-    description: 'ساخت سایت، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام.',
-    inLanguage: 'fa-IR',
-    publisher: { '@id': nodeId('organization') },
-  };
-}
 
 export function webPageNode(input: {
   path: string;
@@ -117,32 +64,6 @@ export function webPageNode(input: {
   };
 }
 
-// پرسش‌ها از همان متنِ نمایش‌داده‌شده در صفحه ساخته می‌شوند تا جواب گوگل با جواب کاربر یکی باشد.
-export function faqPageNode(path = '/'): Record<string, unknown> {
-  return {
-    '@type': 'FAQPage',
-    '@id': `${absoluteUrl(path)}#faq`,
-    isPartOf: { '@id': `${absoluteUrl(path)}#webpage` },
-    mainEntity: faqs.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
-    })),
-  };
-}
-
-export function breadcrumbNode(items: { name: string; path: string }[]): Record<string, unknown> {
-  return {
-    '@type': 'BreadcrumbList',
-    '@id': `${absoluteUrl(items[items.length - 1].path)}#breadcrumb`,
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: absoluteUrl(item.path),
-    })),
-  };
-}
 
 export function jsonLdGraph(...nodes: Record<string, unknown>[]): Record<string, unknown> {
   return { '@context': 'https://schema.org', '@graph': nodes };
@@ -186,32 +107,9 @@ function upsertJsonLd(data: Record<string, unknown> | null): void {
   document.head.appendChild(script);
 }
 
-// در صفحه‌های غیر از خانه، گره‌های مخصوص خانه (صفحه و پرسش‌ها) از اسکریپت ثابت حذف می‌شوند
-// تا آدرس یا پرسشِ صفحهٔ اصلی روی صفحهٔ دیگر تکرار نشود.
-function trimStaticGraph(isHome: boolean): void {
-  const el = document.getElementById('site-jsonld');
-  const text = el?.textContent;
-  if (!el || !text) return;
-  try {
-    const data = JSON.parse(text) as { '@graph'?: { '@type'?: string }[] };
-    if (!Array.isArray(data['@graph'])) return;
-    if (isHome) {
-      data['@graph'] = data['@graph'].filter((node) => node['@type'] !== 'FAQPage');
-    } else {
-      data['@graph'] = data['@graph'].filter(
-        (node) => node['@type'] === 'Organization' || node['@type'] === 'WebSite',
-      );
-    }
-    el.textContent = JSON.stringify(data);
-  } catch {
-    // اگر ساختار اسکریپت عوض شد، چیزی خراب نمی‌شود؛ فقط دست نمی‌زنیم.
-  }
-}
-
 export function applySeo({ title, description, path, image, robots, jsonLd }: SeoInput): void {
   const url = absoluteUrl(path);
   const imageUrl = image ? absoluteUrl(image) : absoluteUrl(DEFAULT_IMAGE);
-  const isHome = path === '/' || path === '' || path === '/index.html';
 
   document.title = title;
   upsertMeta('name', 'description', description);
@@ -243,34 +141,20 @@ export function applySeo({ title, description, path, image, robots, jsonLd }: Se
   }
 
   upsertLink('canonical', url);
-  trimStaticGraph(isHome);
   upsertJsonLd(jsonLd ?? null);
 }
 
-export const HOME_SEO = {
-  title: 'طراحی سایت، ساخت فروشگاه اینترنتی و اپلیکیشن | حامد احمدی',
-  description:
-    'طراحی و ساخت سایت شرکتی، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام با قیمت شفاف، تحویل مرحله‌ای و شش ماه پشتیبانی. نمونه‌کارها را مشاهده کنید و سفارش خود را ثبت کنید.',
-};
-
-export const WORK_SEO = {
-  title: 'نمونه‌کارهای سایت، اپلیکیشن و ربات | حامد احمدی',
-  description:
-    'نمونه‌کارهای واقعی و قابل بررسی: فروشگاه اینترنتی، کلینیک، اپلیکیشن باشگاه، منوی کافه و ربات تلگرام. هر نمونه را باز کنید و خودتان بررسی کنید.',
-};
-
-export const GUIDE_SEO = {
-  title: 'راهنمای سفارش سایت، قیمت و دیده‌شدن | حامد احمدی',
-  description:
-    'سه نوشتهٔ کوتاه: چه چیزی پیش از سفارش آماده شود، قیمت سایت از چه چیزی ساخته می‌شود و پس از تحویل چه کاری لازم است تا مشتری شما را پیدا کند.',
-};
-
-export const ADMIN_SEO = {
-  title: 'پنل مدیریت | استودیو ساخت محصول',
-  description: 'ورود به پنل مدیریت سفارش‌ها و نظرها.',
-};
-
-export const NOT_FOUND_SEO = {
-  title: 'این صفحه پیدا نشد | استودیو ساخت محصول',
-  description: 'آدرس واردشده وجود ندارد. از صفحهٔ اصلی سایت ادامه دهید.',
-};
+// عنوان و توضیح صفحه‌ها یک‌جا در pages.ts است تا اسکریپت ساخت هم از همان بخواند.
+export {
+  ABOUT_SEO,
+  ADMIN_SEO,
+  CONTACT_SEO,
+  FAQ_SEO,
+  GUIDE_SEO,
+  HOME_SEO,
+  NOT_FOUND_SEO,
+  ORDER_SEO,
+  PRICING_SEO,
+  SERVICES_SEO,
+  WORK_SEO,
+} from './pages';

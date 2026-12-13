@@ -5,7 +5,7 @@ import { TelegramIcon, WhatsAppIcon } from './Icons';
 export function FloatContact() {
   return (
     <>
-      <a className="float-order" href="/#order">
+      <a className="float-order" href="/order">
         ثبت سفارش
       </a>
       <div className="float-contact" aria-label="تماس سریع">
