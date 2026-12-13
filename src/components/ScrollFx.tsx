@@ -1,14 +1,13 @@
 import { useEffect } from 'react';
 
-// افکت‌های وابسته به اسکرول: نوار پیشرفت بالا، پارالاکس نرم عکس نمونه‌کارها
-// و خاموش‌کردن لیزر پلن‌ها وقتی بیرون از دید است.
+// افکت‌های وابسته به اسکرول: نوار پیشرفت بالا و خاموش‌کردن لیزر پلن‌ها وقتی بیرون از دید است.
 // همه در یک حلقهٔ requestAnimationFrame انجام می‌شوند تا صفحه کند نشود.
+// پارالاکس عکس نمونه‌کارها دیگر اینجا نیست؛ با CSS و خارج از رشتهٔ اصلی انجام می‌شود
+// تا هنگام اسکرول هیچ موقعیتی از مرورگر پرسیده نشود.
 export function ScrollFx() {
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const progress = document.querySelector<HTMLElement>('.scroll-progress');
     const glow = document.querySelector<HTMLElement>('.scroll-glow');
-    const shots = Array.from(document.querySelectorAll<HTMLElement>('.thumb-img img'));
     let raf = 0;
     let lastP = '';
 
@@ -38,15 +37,6 @@ export function ScrollFx() {
         lastP = value;
         progress?.style.setProperty('--scroll-p', value);
         if (glow) glow.style.setProperty('--scroll-p', value);
-      }
-      if (reduced) return;
-
-      const vh = window.innerHeight;
-      for (const img of shots) {
-        const box = img.parentElement?.getBoundingClientRect();
-        if (!box || box.bottom < -120 || box.top > vh + 120) continue;
-        const offset = (box.top + box.bottom) / 2 - vh / 2;
-        img.style.setProperty('--py', `${((-offset / vh) * 22).toFixed(1)}px`);
       }
     };
 

@@ -3087,12 +3087,13 @@ main {
 
 @media (max-width: 720px) {
   .tech-badge {
-    width: calc(var(--s, 26px) * 0.86);
-    height: calc(var(--s, 26px) * 0.86);
+    width: calc(var(--s, 26px) * 0.94);
+    height: calc(var(--s, 26px) * 0.94);
     /* روی موبایل آیکون‌ها آرام‌تر حرکت می‌کنند تا چشم را خسته نکنند. */
-    --dur-eff: calc(var(--dur, 24s) * 3.4);
-    /* حرکت افقی کمتر می‌شود تا آیکون‌ها در عرض کم موبایل جابه‌جا نشوند. */
-    --sway: 18px !important;
+    --dur-eff: calc(var(--dur, 24s) * 3.1);
+    /* دامنهٔ حرکت افقی روی موبایل بازتر است تا با ۸ آیکون هم حرکت دیده شود،
+       ولی از عرض صفحه بیرون نمی‌زند. */
+    --sway: 44px !important;
   }
 }
 
@@ -4130,6 +4131,32 @@ main {
 /* تصویر کمی بزرگ‌تر از کادر است تا پارالاکس لبهٔ خالی نسازد. */
 .thumb-img img {
   transform: translate3d(0, var(--py, 0px), 0) scale(1.08);
+}
+
+/* پارالاکس عکس نمونه‌کارها با موتور خود مرورگر انجام می‌شود، نه جاوااسکریپت.
+   پس هنگام اسکرول هیچ اندازه‌ای خوانده نمی‌شود و رشتهٔ اصلی آزاد می‌ماند.
+   اگر مرورگر این قابلیت را نداشته باشد، عکس‌ها ساده و ثابت می‌مانند. */
+@supports (animation-timeline: view()) {
+  .thumb-img img {
+    animation: thumb-drift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes thumb-drift {
+    from {
+      translate: 0 16px;
+    }
+    to {
+      translate: 0 -16px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb-img img {
+    animation: none;
+  }
 }
 
 /* ---------- آمار کوتاه زیر دکمه‌های صفحهٔ اول ---------- */

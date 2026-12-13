@@ -90,7 +90,10 @@ export function Bubbles() {
   const [layerHeight, setLayerHeight] = useState(0);
   const baseCopies = mobile ? COPIES_MOBILE : COPIES_DESKTOP;
   const gap = mobile ? GAP_MOBILE : GAP_DESKTOP;
-  const copies = Math.max(baseCopies, Math.ceil(layerHeight / gap));
+  // در موبایل دقیقاً دو نسخه از هر ستون می‌آید: ۴ ستون × ۲ = ۸ آیکون.
+  // دو نسخه با اختلاف نیم‌دوره، آیکون‌ها را یکنواخت در تمام ارتفاع صفحه پخش می‌کند،
+  // پس در هر لحظه هشت آیکون در هشت ارتفاع مختلف دیده می‌شوند.
+  const copies = mobile ? 2 : Math.max(baseCopies, Math.ceil(layerHeight / gap));
   // ستون‌ها با بیشترین فاصلهٔ افقی ممکن انتخاب می‌شوند: ۶ ستون در دسکتاپ و
   // ۴ ستون در موبایل. تعداد آیکون‌های در حال حرکت نصف شده و فاصله‌شان یکسان مانده.
   const columnStep = mobile ? 5 : 3;
@@ -162,7 +165,7 @@ export function Bubbles() {
                   '--r1': `${r1}deg`,
                   '--r2': `${r2}deg`,
                   '--r3': `${r3}deg`,
-                  '--op': Number((opacity * (mobile ? 0.26 : 0.5)).toFixed(3)),
+                  '--op': Number((opacity * (mobile ? 0.3 : 0.5)).toFixed(3)),
                 } as React.CSSProperties
               }
             >
