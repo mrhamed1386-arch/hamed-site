@@ -3435,6 +3435,102 @@ main {
   margin-top: 4px;
 }
 
+/* سه دستهٔ صفحهٔ نمونه‌کارها: نمایشی، شخصی، مشتریان */
+.work-cats {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .work-cats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+.work-cat-card {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+}
+
+.work-cat-card h2 {
+  margin-top: 14px;
+}
+
+.work-cat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.work-block {
+  scroll-margin-top: 80px;
+}
+
+.work-cat-head {
+  max-width: 820px;
+  margin-bottom: 22px;
+}
+
+.work-cat-head .section-title {
+  margin-top: 14px;
+}
+
+.work-cat-desc {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 2;
+}
+
+.work-personal {
+  max-width: 760px;
+}
+
+@media (min-width: 1024px) {
+  .work-personal {
+    grid-column: span 2;
+  }
+}
+
+/* متن و فلش لینک در یک خط بمانند */
+.case-foot .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.work-cat-card p,
+.work-personal p {
+  line-height: 2;
+}
+
+.work-empty {
+  max-width: 820px;
+  padding: 26px 22px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 2;
+}
+
+.work-empty-title {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
 /* ---------- ماشین‌حساب قیمت ---------- */
 .quote-wrap {
   display: grid;
