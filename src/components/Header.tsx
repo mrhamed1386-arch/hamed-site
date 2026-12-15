@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { nav, site } from '../content';
 import { MoonIcon, SunIcon } from './Icons';
 import { applyTheme, getStoredTheme, type Theme } from '../theme';
+import { currentPath } from '../lib/router';
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  // صفحهٔ جاری برای نشانه‌گذاری پیوند فعال در منو (در زمان ساخت خالی است).
+  const path = typeof window !== 'undefined' ? currentPath() : '';
+  const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(`${href}/`));
   const [theme, setTheme] = useState<Theme>(() => getStoredTheme());
 
   useEffect(() => {
@@ -48,7 +52,11 @@ export function Header() {
 
           <nav className="nav" aria-label="منوی اصلی">
             {nav.map((item) => (
-              <a key={item.href} href={item.href}>
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
                 {item.label}
               </a>
             ))}

@@ -45,9 +45,7 @@ export function CasePage({ slug }: { slug: string }) {
 
           <div className="page-split" style={{ marginTop: 36 }}>
             <div className="reveal">
-              <h2 className="section-title" style={{ fontSize: '1.5rem' }}>
-                در این نمونه چه چیزی کار می‌کند
-              </h2>
+              <h2 className="section-title sub-title">در این نمونه چه چیزی کار می‌کند</h2>
               <ul className="about-points" style={{ marginTop: 18 }}>
                 {item.bullets.map((b) => (
                   <li key={b}>
@@ -66,7 +64,7 @@ export function CasePage({ slug }: { slug: string }) {
             </div>
 
             <aside className="card reveal">
-              <h2 style={{ fontSize: '1.1rem' }}>همین کار برای شما</h2>
+              <h2 className="panel-title">همین کار برای شما</h2>
               <p>
                 این نمونه یک نسخهٔ نمایشی است و با داده‌های ساختگی کار می‌کند؛ برای پروژهٔ شما با
                 محتوای واقعی خودتان ساخته می‌شود.

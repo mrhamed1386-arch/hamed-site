@@ -4,6 +4,9 @@
 // آدرس سایت یک‌جا تعریف می‌شود: VITE_SITE_URL (پیش‌فرض: دامنهٔ فعلی).
 
 
+// تصویر اشتراک‌گذاری هر صفحه از نام مسیر ساخته می‌شود (نگاه کنید به lib/pages.ts).
+import { ogImageFor } from './pages';
+
 const FALLBACK_URL = 'https://hamed.freebuff.site';
 
 export const SITE_URL = (
@@ -11,7 +14,6 @@ export const SITE_URL = (
 ).replace(/\/+$/, '');
 
 export const SITE_NAME = 'استودیو ساخت محصول';
-const DEFAULT_IMAGE = '/images/og-cover.jpg';
 const IMAGE_WIDTH = 1200;
 const IMAGE_HEIGHT = 630;
 
@@ -46,6 +48,7 @@ export function webPageNode(input: {
   type?: 'WebPage' | 'CollectionPage' | 'AboutPage';
 }): Record<string, unknown> {
   const url = absoluteUrl(input.path);
+  const image = absoluteUrl(ogImageFor(input.path));
   return {
     '@type': input.type ?? 'WebPage',
     '@id': `${url}#webpage`,
@@ -57,7 +60,7 @@ export function webPageNode(input: {
     inLanguage: 'fa-IR',
     primaryImageOfPage: {
       '@type': 'ImageObject',
-      url: absoluteUrl(DEFAULT_IMAGE),
+      url: image,
       width: IMAGE_WIDTH,
       height: IMAGE_HEIGHT,
     },
@@ -79,10 +82,6 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string): vo
     document.head.appendChild(el);
   }
   el.setAttribute('content', content);
-}
-
-function removeMeta(attr: 'name' | 'property', key: string): void {
-  document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)?.remove();
 }
 
 function upsertLink(rel: string, href: string): void {
@@ -109,7 +108,7 @@ function upsertJsonLd(data: Record<string, unknown> | null): void {
 
 export function applySeo({ title, description, path, image, robots, jsonLd }: SeoInput): void {
   const url = absoluteUrl(path);
-  const imageUrl = image ? absoluteUrl(image) : absoluteUrl(DEFAULT_IMAGE);
+  const imageUrl = absoluteUrl(image ?? ogImageFor(path));
 
   document.title = title;
   upsertMeta('name', 'description', description);
@@ -132,13 +131,9 @@ export function applySeo({ title, description, path, image, robots, jsonLd }: Se
   upsertMeta('name', 'twitter:image', imageUrl);
   upsertMeta('name', 'twitter:image:alt', title);
 
-  if (image) {
-    removeMeta('property', 'og:image:width');
-    removeMeta('property', 'og:image:height');
-  } else {
-    upsertMeta('property', 'og:image:width', String(IMAGE_WIDTH));
-    upsertMeta('property', 'og:image:height', String(IMAGE_HEIGHT));
-  }
+  // همهٔ تصویرهای اشتراک‌گذاری با همین اندازه ساخته می‌شوند.
+  upsertMeta('property', 'og:image:width', String(IMAGE_WIDTH));
+  upsertMeta('property', 'og:image:height', String(IMAGE_HEIGHT));
 
   upsertLink('canonical', url);
   upsertJsonLd(jsonLd ?? null);

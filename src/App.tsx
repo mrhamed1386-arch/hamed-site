@@ -9,12 +9,14 @@ import { Pricing } from './components/Pricing';
 import { Faq } from './components/Faq';
 import { Footer } from './components/Footer';
 import { FloatContact } from './components/FloatContact';
+import { PageSkeleton } from './components/PageSkeleton';
 import { ScrollFx } from './components/ScrollFx';
 import { CtaBand } from './pages/Page';
 import { caseStudies, guides, services } from './content';
 import { useRoute } from './lib/router';
 import { useReveal } from './lib/reveal';
-import { metaFor, routeJsonLd } from './lib/pages';
+import { prefetchPath } from './lib/prefetch';
+import { OG_FALLBACK, metaFor, routeJsonLd } from './lib/pages';
 import {
   ADMIN_SEO,
   NOT_FOUND_SEO,
@@ -39,7 +41,7 @@ const ContactPage = lazy(() => import('./pages/Sections').then((m) => ({ default
 const OrderPage = lazy(() => import('./pages/Sections').then((m) => ({ default: m.OrderPage })));
 const FaqPage = lazy(() => import('./pages/Sections').then((m) => ({ default: m.FaqPage })));
 
-function Home() {
+export function Home() {
   useReveal();
   return (
     <>
@@ -48,7 +50,7 @@ function Home() {
       </a>
       <ScrollFx />
       <Header />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <div className="scroll-glow" aria-hidden="true" />
         <Bubbles />
         <Hero />
@@ -102,6 +104,24 @@ export default function App() {
   const path = useRoute();
   const isAdmin = path === '/admin';
 
+  // بستهٔ صفحه‌ای که کاربر روی پیوندش می‌رود، پیش از کلیک دانلود می‌شود.
+  useEffect(() => {
+    const onIntent = (event: Event) => {
+      const anchor = (event.target as Element | null)?.closest?.('a');
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const href = anchor.getAttribute('href') || '';
+      if (!href.startsWith('/') || href.startsWith('//')) return;
+      const path = (href.split('#')[0].split('?')[0].replace(/\/+$/, '') || '/') as string;
+      prefetchPath(path);
+    };
+    document.addEventListener('pointerover', onIntent, { passive: true });
+    document.addEventListener('focusin', onIntent);
+    return () => {
+      document.removeEventListener('pointerover', onIntent);
+      document.removeEventListener('focusin', onIntent);
+    };
+  }, []);
+
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
@@ -111,7 +131,7 @@ export default function App() {
 
   useEffect(() => {
     if (isAdmin) {
-      applySeo({ ...ADMIN_SEO, path: '/admin', robots: 'noindex, nofollow' });
+      applySeo({ ...ADMIN_SEO, path: '/admin', image: OG_FALLBACK, robots: 'noindex, nofollow' });
       return;
     }
     const meta = metaFor(path);
@@ -119,6 +139,7 @@ export default function App() {
       applySeo({
         ...NOT_FOUND_SEO,
         path,
+        image: OG_FALLBACK,
         robots: 'noindex, nofollow',
         jsonLd: jsonLdGraph(
           webPageNode({
@@ -135,13 +156,14 @@ export default function App() {
 
   if (isAdmin) {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <AdminApp />
       </Suspense>
     );
   }
 
+  // تا وقتی بستهٔ صفحه می‌رسد، ساختار صفحه نشان داده می‌شود؛ نه صفحهٔ خالی.
   return (
-    <Suspense fallback={null}>{renderPage(path)}</Suspense>
+    <Suspense fallback={<PageSkeleton />}>{renderPage(path)}</Suspense>
   );
 }

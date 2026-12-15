@@ -13,7 +13,7 @@ export function ServicesPage() {
   return (
     <PageShell crumbs={listCrumbs}>
       <PageHero
-        eyebrow="خدمات"
+        eyebrow="آنچه انجام می‌دهم"
         title="شش خدمت، هر کدام در یک صفحهٔ جدا"
         lead="برای هر خدمت توضیح داده شده که چه چیزی تحویل می‌گیرید، برای چه کاری مناسب است و از چه بستهٔ قیمتی شروع می‌شود."
       />
@@ -26,7 +26,7 @@ export function ServicesPage() {
                 <span className="icon-box" aria-hidden="true">
                   <ServiceGlyph name={s.icon} />
                 </span>
-                <h2 style={{ fontSize: '1.15rem' }}>{s.title}</h2>
+                <h2>{s.title}</h2>
                 <p>{s.desc}</p>
                 <p className="fit">مناسب برای: {s.fit}</p>
                 <a href={`/services/${s.slug}`} className="btn-ghost" style={{ paddingInline: 0 }}>
@@ -62,7 +62,7 @@ export function ServicePage({ slug }: { slug: string }) {
       ]}
     >
       <PageHero
-        eyebrow="خدمات"
+        eyebrow="جزئیات خدمت"
         title={service.title}
         lead={service.intro}
         extra={
@@ -81,9 +81,7 @@ export function ServicePage({ slug }: { slug: string }) {
         <div className="shell">
           <div className="page-split">
             <div className="reveal">
-              <h2 className="section-title" style={{ fontSize: '1.5rem' }}>
-                چه چیزی تحویل می‌گیرید
-              </h2>
+              <h2 className="section-title sub-title">چه چیزی تحویل می‌گیرید</h2>
               <ul className="about-points" style={{ marginTop: 18 }}>
                 {service.bullets.map((b) => (
                   <li key={b}>
@@ -95,7 +93,7 @@ export function ServicePage({ slug }: { slug: string }) {
             </div>
 
             <aside className="card reveal">
-              <h2 style={{ fontSize: '1.1rem' }}>خلاصه</h2>
+              <h2 className="panel-title">خلاصه</h2>
               <dl className="page-facts">
                 <dt>مناسب برای</dt>
                 <dd>{service.fit}</dd>

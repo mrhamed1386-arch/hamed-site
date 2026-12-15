@@ -19,7 +19,7 @@ export function PageShell({ crumbs, children }: { crumbs?: Crumb[]; children: Re
       </a>
       <ScrollFx />
       <Header />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <div className="scroll-glow" aria-hidden="true" />
         {crumbs && crumbs.length > 1 && (
           <div className="shell">

@@ -3,6 +3,8 @@ export type Theme = 'dark' | 'light';
 const KEY = 'theme';
 
 export function getStoredTheme(): Theme {
+  // در زمان ساخت (پیش‌رندر) مرورگر وجود ندارد؛ تم پیش‌فرض برمی‌گردد.
+  if (typeof window === 'undefined') return 'dark';
   try {
     const saved = localStorage.getItem(KEY);
     if (saved === 'light' || saved === 'dark') return saved;

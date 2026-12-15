@@ -106,7 +106,7 @@ export function Hero() {
                       height={500}
                       /* فقط تصویر اول فوری بارگذاری می‌شود؛ دو تای دیگر بعداً می‌آیند. */
                       loading={idx === 0 ? 'eager' : 'lazy'}
-                      fetchPriority={idx === 0 ? 'high' : 'low'}
+                      {...{ fetchpriority: idx === 0 ? 'high' : 'low' }}
                       decoding="async"
                       draggable={false}
                     />

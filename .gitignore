@@ -24,3 +24,6 @@ site-code*.zip
 # temporary download files on the site
 public/dl/
 .dlname
+
+# prerender build output
+.prerender

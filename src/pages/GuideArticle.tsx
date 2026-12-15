@@ -16,7 +16,7 @@ export function GuideArticlePage({ slug }: { slug: string }) {
         { name: article.title, href: `/guide/${article.slug}` },
       ]}
     >
-      <PageHero eyebrow="راهنما" title={article.title} lead={article.desc} />
+      <PageHero eyebrow="نوشتهٔ راهنما" title={article.title} lead={article.desc} />
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="shell">
@@ -46,9 +46,7 @@ export function GuideArticlePage({ slug }: { slug: string }) {
 
           <div className="page-split" style={{ marginTop: 36 }}>
             <div className="reveal">
-              <h2 className="section-title" style={{ fontSize: '1.4rem' }}>
-                نوشته‌های دیگر
-              </h2>
+              <h2 className="section-title sub-title">نوشته‌های دیگر</h2>
               <ul className="page-links">
                 {others.map((g) => (
                   <li key={g.slug}>

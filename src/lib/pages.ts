@@ -118,6 +118,16 @@ export function metaFor(path: string): PageMeta | undefined {
   return allPages.find((p) => p.path === path);
 }
 
+// --- تصویر اشتراک‌گذاری (og:image) هر صفحه ---
+// نام فایل از مسیر ساخته می‌شود: «/» → home، «/services/shop» → services-shop.
+// فایل‌ها در public/images/og ساخته می‌شوند (scripts/make-og.py).
+export const OG_FALLBACK = '/images/og-cover.jpg';
+
+export function ogImageFor(path: string): string {
+  const slug = path === '/' ? 'home' : path.replace(/^\/+|\/+$/g, '').replace(/\//g, '-');
+  return `/images/og/${slug || 'home'}.png`;
+}
+
 // --- نقشهٔ سایت ---
 export const sitemapEntries: { path: string; priority: string; changefreq: string }[] = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
@@ -127,11 +137,6 @@ export const sitemapEntries: { path: string; priority: string; changefreq: strin
   ...servicePages.map((p) => ({ path: p.path, priority: '0.9', changefreq: 'monthly' })),
   ...casePages.map((p) => ({ path: p.path, priority: '0.7', changefreq: 'monthly' })),
   ...guidePages.map((p) => ({ path: p.path, priority: '0.7', changefreq: 'monthly' })),
-  ...caseStudies.map((c) => ({
-    path: c.href,
-    priority: '0.6',
-    changefreq: 'yearly',
-  })),
 ];
 
 // --- داده ساختاریافتهٔ هر صفحه برای فایل HTML ساخته‌شده ---

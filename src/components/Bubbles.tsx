@@ -85,7 +85,10 @@ function wave(seed: number, step: number): number {
 
 export function Bubbles() {
   const orbitRef = useRef<HTMLDivElement>(null);
-  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 720px)').matches);
+  // در زمان ساخت (پیش‌رندر) مرورگر وجود ندارد؛ نسخهٔ دسکتاپ ساخته می‌شود.
+  const [mobile, setMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches,
+  );
   // بلندی لایهٔ آیکون‌ها (اندازهٔ صفحهٔ دید)؛ با آن تعداد نسخه‌ها را حساب می‌کنیم.
   const [layerHeight, setLayerHeight] = useState(0);
   const baseCopies = mobile ? COPIES_MOBILE : COPIES_DESKTOP;

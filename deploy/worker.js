@@ -5,7 +5,7 @@ const SECURITY_HEADERS = {
   // Content-Security-Policy: تنها جای تعریف این قانون. اسکریپت درون‌صفحه‌ای مجاز نیست؛
   // اتصال شبکه فقط به همین دامنه و به دیتابیس خودمان باز است.
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://bold-aardvark-900.convex.cloud; frame-ancestors 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+    "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://bold-aardvark-900.convex.cloud https://cloudflareinsights.com; frame-ancestors 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
   // جلوگیری از MIME-sniffing
   'X-Content-Type-Options': 'nosniff',
   // جلوگیری از قرارگیری در iframe (Clickjacking)
@@ -132,8 +132,13 @@ export default {
       }
 
       // آدرس ناموجود نباید «۲۰۰» برگرداند؛ وگرنه گوگل آن را صفحهٔ واقعی حساب می‌کند.
+      // بدنهٔ صفحه هم از فایل ۴۰۴ می‌آید، نه از صفحهٔ خانه.
       const notFound = isHtml && request.method === 'GET' && !isKnownPath(cleanPath);
-      if (path === '/admin' || path.startsWith('/admin/')) {
+      if (notFound) {
+        const page = await env.ASSETS.fetch(new URL('/404.html', url).toString());
+        if (page.ok) response = page;
+      }
+      if (path === '/admin' || path.startsWith('/admin/') || path === '/demo' || path.startsWith('/demo/')) {
         headers.set('X-Robots-Tag', 'noindex, nofollow');
       }
 

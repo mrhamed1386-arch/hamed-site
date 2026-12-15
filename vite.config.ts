@@ -1,8 +1,16 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_SEO, allPages, routeJsonLd, sitemapEntries } from './src/lib/pages';
+import {
+  HOME_SEO,
+  NOT_FOUND_SEO,
+  OG_FALLBACK,
+  allPages,
+  ogImageFor,
+  routeJsonLd,
+  sitemapEntries,
+} from './src/lib/pages';
 
 // میزبان پیش‌نمایش از محیط خوانده می‌شود تا هیچ دامنه ثابتی در کد نماند.
 const previewHost = process.env.PREVIEW_HOST;
@@ -37,18 +45,35 @@ function canonicalFor(path: string): string {
   return path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
 }
 
+// تصویر اشتراک‌گذاری هر صفحه؛ اگر ساخته نشده باشد، تصویر پیش‌فرض می‌آید.
+function ogImageUrl(path: string): string {
+  const image = ogImageFor(path);
+  const exists = existsSync(join('public', image));
+  return `${SITE_URL}${exists ? image : OG_FALLBACK}`;
+}
+
 // سرصفحه، آدرس اصلی و داده ساختاریافتهٔ یک صفحه را در فایل HTML می‌گذارد.
 function fillPage(html: string, path: string, title: string, description: string): string {
   const jsonLd = `<script type="application/ld+json" id="seo-jsonld-route">${JSON.stringify(
     routeJsonLd(path, SITE_URL),
   ).replace(/</g, '\\u003c')}</script>`;
+  const preload =
+    path === '/'
+      ? '<link rel="preload" as="image" href="/images/demo-shop.avif" fetchpriority="high" type="image/avif" />'
+      : '';
   return html
+    .split('%PAGE_PRELOAD%')
+    .join(preload)
     .split('%PAGE_TITLE%')
     .join(escapeHtml(title))
     .split('%PAGE_DESCRIPTION%')
     .join(escapeHtml(description))
     .split('%PAGE_CANONICAL%')
     .join(canonicalFor(path))
+    .split('%PAGE_OG_IMAGE%')
+    .join(ogImageUrl(path))
+    .split('%PAGE_OG_ALT%')
+    .join(escapeHtml(title))
     .split('%PAGE_JSONLD%')
     .join(jsonLd);
 }
@@ -92,6 +117,18 @@ function siteSeoPlugin(): Plugin {
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(dir, 'index.html'), html);
       }
+
+      // صفحهٔ ۴۰۴ یک فایل جدا دارد؛ کارگر سایت همان را با کد ۴۰۴ برمی‌گرداند.
+      const notFoundHtml = fillPage(base, '/', NOT_FOUND_SEO.title, NOT_FOUND_SEO.description)
+        .replace(
+          /<meta name="robots" content="[^"]*" \/>/,
+          '<meta name="robots" content="noindex, nofollow" />',
+        )
+        .replace(/<link rel="canonical" href="[^"]*" \/>/, '')
+        .replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*" \/>/g, '')
+        .replace(/<meta property="og:url" content="[^"]*" \/>/, '')
+        .replace(/<script type="application\/ld\+json" id="seo-jsonld-route">[\s\S]*?<\/script>/, '');
+      writeFileSync('dist/404.html', notFoundHtml);
 
       const today = new Date().toISOString().slice(0, 10);
       const urls = sitemapEntries

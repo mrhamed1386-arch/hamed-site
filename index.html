@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" class="no-js">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,6 +18,7 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="format-detection" content="telephone=no" />
     <script src="/theme-init.js"></script>
+    <script src="/js-flag.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-180.png" />
@@ -25,7 +26,7 @@
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" hreflang="fa-IR" href="%PAGE_CANONICAL%" />
     <link rel="alternate" hreflang="x-default" href="%PAGE_CANONICAL%" />
-    <link rel="preload" as="image" href="/images/demo-shop.avif" fetchpriority="high" />
+    %PAGE_PRELOAD%
     <link rel="preconnect" href="https://bold-aardvark-900.convex.cloud" crossorigin />
     <link rel="dns-prefetch" href="https://bold-aardvark-900.convex.cloud" />
     <link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin />
@@ -35,16 +36,16 @@
     <meta property="og:url" content="%PAGE_CANONICAL%" />
     <meta property="og:title" content="%PAGE_TITLE%" />
     <meta property="og:description" content="%PAGE_DESCRIPTION%" />
-    <meta property="og:image" content="%SITE_URL%/images/og-cover.jpg" />
+    <meta property="og:image" content="%PAGE_OG_IMAGE%" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="حامد احمدی — طراحی سایت، اپلیکیشن و ربات" />
+    <meta property="og:image:alt" content="%PAGE_OG_ALT%" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="%PAGE_TITLE%" />
     <meta name="twitter:description" content="%PAGE_DESCRIPTION%" />
-    <meta name="twitter:image" content="%SITE_URL%/images/og-cover.jpg" />
-    <meta name="twitter:image:alt" content="حامد احمدی — طراحی سایت، اپلیکیشن و ربات" />
+    <meta name="twitter:image" content="%PAGE_OG_IMAGE%" />
+    <meta name="twitter:image:alt" content="%PAGE_OG_ALT%" />
     <!--
       داده ساختاریافتهٔ پایه: سازمان، سایت و صفحهٔ اصلی.
       پرسش‌ها در زمان نمایش صفحه از همان متنِ دیده‌شده ساخته می‌شوند (src/lib/seo.ts)
