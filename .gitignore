@@ -20,6 +20,8 @@ shot*.png
 # local backups and handoff archives
 backup-convex.zip
 site-code*.zip
+backup/dl/
+backup/fonts/
 
 # temporary download files on the site
 public/dl/
