@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { absoluteUrl } from '../lib/seo';
 import { createReferralCode } from '../lib/referrals';
 
-const SHARE_TEXT = 'استودیو ساخت محصول — سایت، اپلیکیشن و ربات. نمونه‌کارها را ببین:';
+const SHARE_TEXT = 'حامد احمدی — سایت، اپلیکیشن و ربات. نمونه‌کارها را ببین:';
 
 export function Referral() {
   const [copied, setCopied] = useState(false);

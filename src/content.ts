@@ -1,5 +1,5 @@
 export const site = {
-  brand: 'استودیو ساخت محصول',
+  brand: 'حامد احمدی',
   tagline: 'سایت، اپلیکیشن و ربات',
   ownerName: 'حامد احمدی',
   telegramUsername: 'Hamed_DeVil',
@@ -576,7 +576,7 @@ export const guides: Guide[] = [
   },
   {
     slug: 'after-launch',
-    title: 'پس از تحویل سایت، این پنج کار را خودتان انجام دهید',
+    title: 'پنج کار پس از تحویل سایت که خودتان انجام دهید',
     desc: 'سایت ساخته شد؛ اکنون چه اقدامی لازم است تا مشتری شما را پیدا کند؟ پنج کار ساده و رایگان.',
     minutes: 6,
     intro:

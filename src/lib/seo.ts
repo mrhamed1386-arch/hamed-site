@@ -13,7 +13,7 @@ export const SITE_URL = (
   (import.meta.env?.VITE_SITE_URL as string | undefined)?.trim() || FALLBACK_URL
 ).replace(/\/+$/, '');
 
-export const SITE_NAME = 'استودیو ساخت محصول';
+export const SITE_NAME = 'حامد احمدی';
 const IMAGE_WIDTH = 1200;
 const IMAGE_HEIGHT = 630;
 

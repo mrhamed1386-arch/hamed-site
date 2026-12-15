@@ -55,7 +55,7 @@ def section_of(path: str) -> str:
     if path in SECTIONS:
         return SECTIONS[path]
     head = '/' + path.strip('/').split('/')[0]
-    return SECTIONS.get(head, 'استودیو ساخت محصول')
+    return SECTIONS.get(head, 'حامد احمدی')
 
 
 def slug_of(path: str) -> str:
@@ -151,7 +151,7 @@ def build(page: dict) -> str:
     draw_logo(img, right - 64, 58, 64)
     brand_x = right - 84
     draw.text((brand_x, 62), rtl('حامد احمدی'), font=brand_font, fill=INK, anchor='ra')
-    draw.text((brand_x, 96), rtl('استودیو ساخت محصول'), font=small_font, fill=MUTED, anchor='ra')
+    draw.text((brand_x, 96), rtl('طراحی و توسعه محصولات دیجیتال'), font=small_font, fill=MUTED, anchor='ra')
 
     # --- خط تزئینی بالا ---
     draw.rounded_rectangle((right - 300, 168, right, 172), radius=2, fill=(255, 255, 255, 30))
