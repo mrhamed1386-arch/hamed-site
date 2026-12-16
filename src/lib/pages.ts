@@ -16,7 +16,7 @@ const brand = 'حامد احمدی';
 export const HOME_SEO = {
   title: 'طراحی سایت، ساخت فروشگاه اینترنتی و اپلیکیشن | حامد احمدی',
   description:
-    'طراحی و ساخت سایت شرکتی، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام با قیمت شفاف، تحویل مرحله‌ای و شش ماه پشتیبانی. نمونه‌کارها را ببینید و سفارش دهید.',
+    'طراحی و ساخت سایت شرکتی، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام با قیمت شفاف، تحویل مرحله‌ای و شش ماه پشتیبانی رایگان. نمونه‌کارها را ببینید و سفارش دهید.',
 };
 
 export const WORK_SEO = {
@@ -50,13 +50,13 @@ export const SERVICES_SEO = {
 export const PRICING_SEO = {
   title: 'قیمت طراحی سایت و فروشگاه؛ سه بستهٔ شفاف | حامد احمدی',
   description:
-    'قیمت پایهٔ سایت معرفی ۶ میلیون تومان و فروشگاه اینترنتی ۱۵ میلیون تومان؛ بستهٔ سفارشی برای اپلیکیشن و ربات. مبلغ نهایی در پیشنهاد مکتوب مشخص می‌شود.',
+    'قیمت طراحی سایت معرفی و شرکتی از ۱۰ میلیون تومان و فروشگاه اینترنتی از ۱۵ میلیون تومان؛ اپلیکیشن و ربات پس از گفت‌وگو و بررسی نیازها برآورد می‌شوند. مبلغ نهایی در پیشنهاد مکتوب مشخص می‌شود.',
 };
 
 export const FAQ_SEO = {
   title: 'سؤال‌های متداول پیش از سفارش سایت | حامد احمدی',
   description:
-    'پاسخ هشت پرسش رایج: قیمت نهایی، مدت اجرا، متن و تصویر، مالکیت کد، روش پرداخت، نارضایتی و پشتیبانی پس از تحویل.',
+    'پاسخ پرسش‌های رایج: قیمت نهایی، مدت اجرا، هزینه و زمان اپلیکیشن و ربات، زمان طراحی رابط کاربری و پشتیبانی، مالکیت کد، پرداخت و پشتیبانی پس از تحویل.',
 };
 
 export const ABOUT_SEO = {
@@ -91,8 +91,8 @@ export const staticPages: PageMeta[] = [
 
 const servicePages: PageMeta[] = services.map((s) => ({
   path: `/services/${s.slug}`,
-  title: `${s.title} | ${brand}`,
-  description: `${s.desc} مناسب برای ${s.fit}.`,
+  title: s.seoTitle ?? `${s.title} | ${brand}`,
+  description: s.seoDescription ?? `${s.desc} مناسب برای ${s.fit}.`,
 }));
 
 const casePages: PageMeta[] = caseStudies.map((c) => ({
@@ -148,7 +148,7 @@ export function crumbsFor(path: string): Crumb[] {
     return [
       { name: 'خانه', path: '/' },
       { name: 'خدمات', path: '/services' },
-      ...(s ? [{ name: s.title, path }] : []),
+      ...(s ? [{ name: s.heading ?? s.title, path }] : []),
     ];
   }
   if (path.startsWith('/work/')) {
@@ -222,9 +222,9 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
     graph.push({
       '@type': 'Service',
       '@id': `${url}#service`,
-      name: service.title,
-      description: service.desc,
-      serviceType: service.title,
+      name: service.heading ?? service.title,
+      description: service.seoDescription ?? service.desc,
+      serviceType: service.heading ?? service.title,
       provider: { '@id': `${siteUrl}/#organization` },
       areaServed: { '@type': 'Country', name: 'ایران' },
       url,

@@ -492,6 +492,26 @@ button {
   }
 }
 
+/* دو کارت مقایسه؛ در تبلت و دسکتاپ دو ستون هم‌اندازه. */
+.compare-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 600px) {
+  .compare-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .compare-grid {
+    gap: 24px;
+  }
+}
+
 .card {
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
@@ -818,6 +838,16 @@ button {
 .about-points svg {
   color: var(--accent);
   flex: none;
+}
+
+/* فهرست‌هایی که متن چندخطی دارند: علامت از بالای خط اول شروع می‌شود. */
+.about-points--top li {
+  align-items: flex-start;
+}
+
+.about-points--top li > span[aria-hidden='true'] {
+  flex: none;
+  line-height: 1.9;
 }
 
 /* ---------- process ---------- */
@@ -3504,11 +3534,12 @@ main {
   }
 }
 
-/* در موبایل دکمهٔ شناور سفارش پایین صفحه است؛ این فاصله می‌گذارد
-   تا آخرین بخش صفحه زیر آن پنهان نشود. */
-@media (max-width: 767px) {
+/* فاصلهٔ امن پایین صفحه برای دکمه‌های شناور (سفارش و تماس).
+   تا عرض ۱۲۸۴ پیکسل، این دکمه‌ها روی لبهٔ محتوا می‌افتند؛ پس پایین
+   صفحه به اندازهٔ ارتفاع آن‌ها فاصله می‌گذارد تا انتهای صفحه پوشیده نشود. */
+@media (max-width: 1283px) {
   body {
-    padding-bottom: 72px;
+    padding-bottom: calc(140px + env(safe-area-inset-bottom));
   }
 }
 
