@@ -22,13 +22,13 @@ export const HOME_SEO = {
 export const WORK_SEO = {
   title: 'نمونه‌کارهای سایت، اپلیکیشن و ربات | حامد احمدی',
   description:
-    'نمونه‌کارهای واقعی و قابل بررسی: فروشگاه اینترنتی، کلینیک، اپلیکیشن باشگاه، منوی کافه و ربات تلگرام. هر نمونه را باز کنید و خودتان بررسی کنید.',
+    'نمونه‌های نمایشی و قابل بررسی: فروشگاه اینترنتی، کلینیک، اپلیکیشن باشگاه، منوی کافه و ربات تلگرام. هر نمونه را باز کنید و خودتان بررسی کنید.'
 };
 
 export const GUIDE_SEO = {
   title: 'راهنمای سفارش سایت، قیمت و دیده‌شدن | حامد احمدی',
   description:
-    'سه نوشتهٔ کوتاه: چه چیزی پیش از سفارش آماده شود، قیمت سایت از چه چیزی ساخته می‌شود و پس از تحویل چه کاری لازم است تا مشتری شما را پیدا کند.',
+    'نوشته‌های کوتاه: آماده‌سازی پیش از سفارش، قیمت سایت، دیده‌شدن در گوگل، مقایسهٔ وردپرس و طراحی اختصاصی و سئوی محلی. هر نوشته به یک پرسش واقعی پاسخ می‌دهد.'
 };
 
 export const ADMIN_SEO = {
@@ -219,7 +219,7 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
 
   const service = services.find((s) => `/services/${s.slug}` === path);
   if (service) {
-    graph.push({
+    const serviceNode: Record<string, unknown> = {
       '@type': 'Service',
       '@id': `${url}#service`,
       name: service.heading ?? service.title,
@@ -228,7 +228,8 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
       provider: { '@id': `${siteUrl}/#organization` },
       areaServed: { '@type': 'Country', name: 'ایران' },
       url,
-    });
+    };
+    graph.push(serviceNode);
   }
 
   const item = caseStudies.find((c) => `/work/${c.slug}` === path);
@@ -253,6 +254,7 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
       headline: article.title,
       description: article.desc,
       url,
+      image: absoluteUrl(siteUrl, ogImageFor(path)),
       inLanguage: 'fa-IR',
       author: { '@id': `${siteUrl}/#founder` },
       publisher: { '@id': `${siteUrl}/#organization` },

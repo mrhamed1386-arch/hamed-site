@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  ADMIN_SEO,
   HOME_SEO,
   NOT_FOUND_SEO,
   OG_FALLBACK,
@@ -129,6 +130,18 @@ function siteSeoPlugin(): Plugin {
         .replace(/<meta property="og:url" content="[^"]*" \/>/, '')
         .replace(/<script type="application\/ld\+json" id="seo-jsonld-route">[\s\S]*?<\/script>/, '');
       writeFileSync('dist/404.html', notFoundHtml);
+
+      // صفحهٔ مدیریت: یک فایل HTML جدا با noindex,nofollow تا محتوای صفحهٔ اصلی
+      // به خزنده نشان داده نشود و متادیتا با هدرهای پاسخ هماهنگ باشد.
+      const adminHtml = fillPage(base, '/admin', ADMIN_SEO.title, ADMIN_SEO.description)
+        .replace(
+          /<meta name="robots" content="[^"]*" \/>/,
+          '<meta name="robots" content="noindex, nofollow" />',
+        )
+        .replace(/<script type="application\/ld\+json" id="seo-jsonld-route">[\s\S]*?<\/script>/, '')
+        .replace(/<noscript>[\s\S]*?<\/noscript>/, '');
+      mkdirSync('dist/admin', { recursive: true });
+      writeFileSync('dist/admin/index.html', adminHtml);
 
       const today = new Date().toISOString().slice(0, 10);
       const urls = sitemapEntries

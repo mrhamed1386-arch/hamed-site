@@ -44,6 +44,23 @@ export function GuideArticlePage({ slug }: { slug: string }) {
             ))}
           </article>
 
+          {article.links && article.links.length > 0 && (
+            <div className="page-split" style={{ marginTop: 36 }}>
+              <div className="reveal">
+                <h2 className="section-title sub-title">پیوندهای مرتبط</h2>
+                <ul className="page-links">
+                  {article.links.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href}>
+                        {l.label} <Arrow size={16} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
           <div className="page-split" style={{ marginTop: 36 }}>
             <div className="reveal">
               <h2 className="section-title sub-title">نوشته‌های دیگر</h2>
