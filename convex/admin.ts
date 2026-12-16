@@ -50,11 +50,6 @@ async function pbkdf2(password: string, salt: string, iterations: number): Promi
   return hex(new Uint8Array(bits));
 }
 
-async function sha256(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return hex(new Uint8Array(digest));
-}
-
 // رمز را فقط با PBKDF2 درهم می‌کنیم. اگر سرور پشتیبانی نکند، خطا می‌دهیم؛
 // هیچ‌وقت رمز با روش ضعیف‌تر ذخیره نمی‌شود.
 async function hashPassword(password: string, salt: string) {
@@ -69,10 +64,11 @@ type AuthRecord = { salt: string; hash: string; method: string; iterations: numb
 
 async function checkPassword(password: string, rec: AuthRecord): Promise<boolean> {
   if (password.length > 200) return false;
-  const got =
-    rec.method === 'pbkdf2'
-      ? await pbkdf2(password, rec.salt, rec.iterations)
-      : await sha256(`${rec.salt}:${password}`);
+  // فقط هش قوی (PBKDF2) با تعداد دورهای کافی پذیرفته می‌شود.
+  // هر روش دیگر یا تعداد دورهای کم، نشانهٔ دست‌کاری پایگاه‌داده است.
+  if (rec.method !== 'pbkdf2') return false;
+  if (!Number.isFinite(rec.iterations) || rec.iterations < 10000) return false;
+  const got = await pbkdf2(password, rec.salt, rec.iterations);
   return sameText(got, rec.hash);
 }
 
@@ -81,7 +77,7 @@ async function newSession(ctx: MutationCtx): Promise<string> {
   const now = Date.now();
   await ctx.db.insert('adminSessions', { token, createdAt: now, expiresAt: now + SESSION_MS });
   // پاک کردن نشست‌های منقضی، تا جدول بزرگ نشود.
-  const old = await ctx.db.query('adminSessions').take(50);
+  const old = await ctx.db.query('adminSessions').take(200);
   for (const row of old) {
     if (row.expiresAt <= now) await ctx.db.delete(row._id);
   }
@@ -90,10 +86,12 @@ async function newSession(ctx: MutationCtx): Promise<string> {
 
 async function readSession(ctx: QueryCtx | MutationCtx, token: string) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 80) return null;
+  // first() به‌جای unique(): اگر به هر دلیل چند ردیف با یک توکن باشد،
+  // پرس‌وجو ۵۰۰ نمی‌دهد و نشست همچنان بررسی می‌شود.
   const row = await ctx.db
     .query('adminSessions')
     .withIndex('by_token', (q) => q.eq('token', token))
-    .unique();
+    .first();
   if (!row) return null;
   if (row.expiresAt <= Date.now()) return null;
   return row;
@@ -282,11 +280,46 @@ export const changePassword = mutation({
   args: { token: v.string(), current: v.string(), next: v.string() },
   handler: async (ctx, args) => {
     await requireSession(ctx, args.token);
+    const now = Date.now();
+    // محافظ بروت‌فورس برای «رمز فعلی»: حتی با توکن دزدیده‌شده نتوان رمز را حدس زد.
+    const guard = await ctx.db
+      .query('loginGuard')
+      .withIndex('by_key', (q) => q.eq('key', 'changePassword'))
+      .first();
+    if (guard && guard.lockedUntil > now) {
+      const minutes = Math.ceil((guard.lockedUntil - now) / 60000);
+      return {
+        ok: false as const,
+        message: `به دلیل چند بار رمز اشتباه، تغییر رمز ${minutes} دقیقه قفل است.`,
+      };
+    }
+
     const auth = await ctx.db.query('adminAuth').first();
     if (!auth) return { ok: false as const, message: 'رمز پیدا نشد.' };
 
     if (!(await checkPassword(args.current, auth))) {
-      return { ok: false as const, message: 'رمز فعلی درست نیست.' };
+      const failures = (guard?.failures ?? 0) + 1;
+      const lockedUntil = failures >= MAX_FAILURES ? now + LOCK_MS : 0;
+      const nextFailures = lockedUntil ? 0 : failures;
+      if (guard) {
+        await ctx.db.patch(guard._id, { failures: nextFailures, lockedUntil, updatedAt: now });
+      } else {
+        await ctx.db.insert('loginGuard', {
+          key: 'changePassword',
+          failures: nextFailures,
+          lockedUntil,
+          updatedAt: now,
+        });
+      }
+      return {
+        ok: false as const,
+        message: lockedUntil
+          ? `رمز فعلی ${MAX_FAILURES} بار اشتباه بود؛ ۱۰ دقیقه بعد دوباره امتحان کن.`
+          : `رمز فعلی درست نیست. ${MAX_FAILURES - failures} تلاش دیگر مانده.`,
+      };
+    }
+    if (guard) {
+      await ctx.db.patch(guard._id, { failures: 0, lockedUntil: 0, updatedAt: now });
     }
     if (args.next.length < MIN_PASSWORD) {
       return { ok: false as const, message: `رمز تازه باید حداقل ${MIN_PASSWORD} نویسه باشد.` };
@@ -304,7 +337,7 @@ export const changePassword = mutation({
     }
     await ctx.db.patch(auth._id, { salt, ...hashed, updatedAt: Date.now() });
     // همهٔ نشست‌های قبلی باطل می‌شوند.
-    const sessions = await ctx.db.query('adminSessions').take(50);
+    const sessions = await ctx.db.query('adminSessions').take(200);
     for (const row of sessions) await ctx.db.delete(row._id);
     const token = await newSession(ctx);
     return { ok: true as const, token };
@@ -379,6 +412,27 @@ export const setReviewStatus = mutation({
       status: args.status,
     });
     return { ok: true as const };
+  },
+});
+
+// خطاهای اخیر ارسال تلگرام؛ فقط برای صاحب سایت و بدون هیچ توکن یا اطلاعات تماس.
+export const telegramErrors = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const rows = await ctx.db
+      .query('telegramLogs')
+      .withIndex('by_created')
+      .order('desc')
+      .take(120);
+    return rows
+      .filter((row) => !row.ok)
+      .slice(0, 15)
+      .map((row) => ({
+        kind: row.kind,
+        error: row.error ?? 'خطای نامشخص',
+        createdAt: row.createdAt,
+      }));
   },
 });
 

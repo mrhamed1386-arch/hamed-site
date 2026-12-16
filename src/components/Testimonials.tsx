@@ -7,6 +7,12 @@ const reviewsReady = Boolean(import.meta.env.VITE_CONVEX_URL);
 
 const faNum = (n: number) => n.toLocaleString('fa-IR');
 
+function toLatinDigits(value: string): string {
+  return value
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
 function Stars({ value, size = 15 }: { value: number; size?: number }) {
   return (
     <span className="stars" aria-label={`${faNum(value)} از ۵`} style={{ fontSize: size }}>
@@ -20,6 +26,8 @@ function Stars({ value, size = 15 }: { value: number; size?: number }) {
 }
 
 const EMPTY = { name: '', email: '', phone: '', text: '' };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_RE = /^[+]?[0-9]{10,14}$/;
 
 export function Testimonials() {
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -31,6 +39,9 @@ export function Testimonials() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<'saved' | 'duplicate' | 'failed' | 'off' | null>(null);
+  const [serverError, setServerError] = useState('');
+  // قفل ارسال همزمان؛ جلوی ثبت دوباره با دو کلیک سریع را می‌گیرد.
+  const sendingRef = useRef(false);
 
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -79,36 +90,54 @@ export function Testimonials() {
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => ({ ...e, [key]: '' }));
     setResult(null);
+    setServerError('');
   };
 
   const send = async () => {
+    if (sendingRef.current) return;
+    setServerError('');
+    setResult(null);
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const phoneRaw = form.phone.trim();
+    const phone = toLatinDigits(phoneRaw).replace(/[^\d+]/g, '');
+    const text = form.text.trim();
+
     const e: Record<string, string> = {};
-    if (form.name.trim().length < 2) e.name = 'نام و نام خانوادگی را وارد کنید.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = 'ایمیل معتبر نیست.';
-    if (!/^[+]?[0-9]{10,14}$/.test(form.phone.replace(/[^\d+]/g, ''))) {
-      e.phone = 'شماره تماس معتبر نیست.';
-    }
+    if (name.length < 2) e.name = 'نام و نام خانوادگی را وارد کنید.';
+    if (email && !EMAIL_RE.test(email)) e.email = 'ایمیل معتبر نیست.';
+    if (phoneRaw && !PHONE_RE.test(phone)) e.phone = 'شماره تماس معتبر نیست.';
     if (!rating) e.rating = 'یک امتیاز از ۱ تا ۵ انتخاب کنید.';
-    if (form.text.trim().length < 10) e.text = 'حداقل ۱۰ نویسه وارد کنید.';
+    if (text.length < 10) e.text = 'حداقل ۱۰ نویسه وارد کنید.';
     setErrors(e);
     if (Object.keys(e).length > 0) return;
 
+    sendingRef.current = true;
     setSending(true);
-    const { submitReview } = await import('../lib/reviews');
-    const res = await submitReview({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      rating,
-      text: form.text.trim(),
-      website: hp,
-    });
-    setSending(false);
-    setResult(res);
-    if (res === 'saved' || res === 'duplicate') {
-      setForm(EMPTY);
-      setRating(0);
-      setOpen(false);
+    try {
+      const { submitReview } = await import('../lib/reviews');
+      const { result: res, message } = await submitReview({
+        name,
+        email,
+        phone: phoneRaw ? phone : '',
+        rating,
+        text,
+        website: hp,
+      });
+      setResult(res);
+      if (res === 'saved' || res === 'duplicate') {
+        setForm(EMPTY);
+        setRating(0);
+        setOpen(false);
+      } else if (res === 'failed') {
+        setServerError(message || 'ثبت نشد. یک بار دیگر تلاش کنید.');
+      }
+    } catch {
+      setResult('failed');
+      setServerError('ثبت نشد. یک بار دیگر تلاش کنید.');
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
     }
   };
 
@@ -119,9 +148,9 @@ export function Testimonials() {
           <p className="eyebrow">بازخورد مشتری‌ها</p>
           <h2 className="section-title">تجربهٔ همکاری خود را بنویسید و به بهبود ما کمک کنید</h2>
           <p className="section-lead">
-            هر کاربر می‌تواند امتیاز و بازخورد ثبت کند. تنها نام، امتیاز و متن نظر نمایش داده می‌شود؛
-            ایمیل و شمارهٔ تماس فقط در پایگاه‌داده ذخیره می‌شود و نمایش داده نمی‌شود. نظر جدید پس از
-            تأیید در سایت منتشر می‌شود.
+            هر کاربر می‌تواند امتیاز و بازخورد ثبت کند. تنها نام، امتیاز و متن نظر در سایت نمایش
+            داده می‌شود؛ ایمیل و شمارهٔ تماس اختیاری‌اند و اگر وارد کنید فقط مدیر سایت آن را در پنل
+            مدیریت و پیام خصوصی تلگرام می‌بیند. نظر جدید پس از تأیید در سایت منتشر می‌شود.
           </p>
         </div>
 
@@ -151,7 +180,11 @@ export function Testimonials() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => {
+                setOpen((v) => !v);
+                setResult(null);
+                setServerError('');
+              }}
               aria-expanded={open}
               aria-controls="review-form"
             >
@@ -165,7 +198,7 @@ export function Testimonials() {
 
         {open && (
           <form
-            className="form-card review-form reveal"
+            className="form-card review-form"
             id="review-form"
             noValidate
             onSubmit={(e) => {
@@ -175,7 +208,7 @@ export function Testimonials() {
           >
             <div className="review-fields">
               <label className={`field${errors.name ? ' has-error' : ''}`} htmlFor="rv-name">
-                <span>نام و فامیل</span>
+                <span>نام نمایشی</span>
                 <input
                   id="rv-name"
                   className="input"
@@ -189,7 +222,7 @@ export function Testimonials() {
               </label>
 
               <label className={`field${errors.email ? ' has-error' : ''}`} htmlFor="rv-email">
-                <span>ایمیل</span>
+                <span>ایمیل (اختیاری)</span>
                 <input
                   id="rv-email"
                   className="input"
@@ -205,7 +238,7 @@ export function Testimonials() {
               </label>
 
               <label className={`field${errors.phone ? ' has-error' : ''}`} htmlFor="rv-phone">
-                <span>شماره تماس</span>
+                <span>شماره تماس (اختیاری)</span>
                 <input
                   id="rv-phone"
                   className="input"
@@ -235,6 +268,7 @@ export function Testimonials() {
                       setRating(n);
                       setErrors((e) => ({ ...e, rating: '' }));
                       setResult(null);
+                      setServerError('');
                     }}
                   >
                     ★
@@ -248,7 +282,7 @@ export function Testimonials() {
             </div>
 
             <label className={`field${errors.text ? ' has-error' : ''}`} htmlFor="rv-text">
-                              <span>نظر شما</span>
+              <span>نظر شما</span>
               <textarea
                 id="rv-text"
                 className="textarea"
@@ -281,29 +315,42 @@ export function Testimonials() {
                 {sending ? 'در حال ثبت…' : 'ثبت نظر'}
               </button>
               <p className="review-privacy">
-                نظر شما پس از تأیید در سایت نمایش داده می‌شود. ایمیل و شماره فقط برای پیگیری در
-                پایگاه‌داده ذخیره می‌شود و در سایت نمایش داده نمی‌شود.
+                نظر شما پس از تأیید مدیر در سایت نمایش داده می‌شود. ایمیل و شماره تماس اختیاری‌اند و
+                محرمانه می‌مانند: در سایت عمومی نمایش داده نمی‌شوند و فقط مدیر سایت آن‌ها را برای
+                پیگیری در پنل مدیریت و پیام خصوصی تلگرام می‌بیند.
               </p>
             </div>
 
             {result === 'failed' && (
-              <p className="err">ثبت نشد. یک بار دیگر تلاش کنید.</p>
+              <p className="err" role="alert">
+                {serverError || 'ثبت نشد. یک بار دیگر تلاش کنید.'}
+              </p>
             )}
-            {result === 'off' && <p className="err">ثبت نظر الان فعال نیست.</p>}
+            {result === 'off' && (
+              <p className="err" role="alert">
+                ثبت نظر الان فعال نیست.
+              </p>
+            )}
           </form>
         )}
 
         {result === 'saved' && (
-          <p className="review-ok">نظر شما ثبت شد؛ پس از تأیید همین‌جا نمایش داده می‌شود.</p>
+          <p className="review-ok" role="status">
+            نظر شما ثبت شد؛ پس از تأیید مدیر همین‌جا نمایش داده می‌شود.
+          </p>
         )}
-        {result === 'duplicate' && <p className="review-ok">همین نظر چند لحظه پیش ثبت شده بود.</p>}
+        {result === 'duplicate' && (
+          <p className="review-ok" role="status">
+            همین نظر چند لحظه پیش ثبت شده بود.
+          </p>
+        )}
 
         {loading ? (
           <p className="review-privacy">در حال خواندن نظرها…</p>
         ) : reviews.length > 0 ? (
           <div className="review-list">
             {reviews.map((r, i) => (
-              <article className="review-item reveal" key={`${r.createdAt}-${i}`}>
+              <article className="review-item" key={`${r.createdAt}-${i}`}>
                 <div className="review-item-head">
                   <span className="review-avatar" aria-hidden="true">
                     {r.name.trim().charAt(0)}
@@ -323,7 +370,7 @@ export function Testimonials() {
             ))}
           </div>
         ) : (
-          <div className="review-empty reveal">
+          <div className="review-empty">
             <p className="review-empty-title">هنوز بازخوردی ثبت نشده</p>
             <p className="review-empty-text">اولین نفر باشید؛ بازخورد شما با نام خودتان همین‌جا ثبت می‌شود.</p>
           </div>

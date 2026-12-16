@@ -45,18 +45,32 @@ export type NewReview = {
 
 export type ReviewResult = 'saved' | 'duplicate' | 'failed' | 'off';
 
+// پیام خطای سرور را از متن خطای Convex جدا می‌کند تا به کاربر نمایش داده شود.
+function serverMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : '';
+  const match = raw.match(/Uncaught Error:\s*([^\n]+)/);
+  const text = (match?.[1] ?? raw.split('\n').pop() ?? '').trim();
+  return text.slice(0, 200);
+}
+
 // ثبت نظر. خطا پرتاب نمی‌کند تا فرم قطع نشود.
-export async function submitReview(input: NewReview): Promise<ReviewResult> {
+export async function submitReview(
+  input: NewReview,
+): Promise<{ result: ReviewResult; message?: string }> {
   const c = getClient();
-  if (!c) return 'off';
+  if (!c) return { result: 'off' };
   try {
     const call = c.mutation(CREATE, input);
     const timeout = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error('timeout')), 10000),
     );
     const result = (await Promise.race([call, timeout])) as { duplicate?: boolean };
-    return result?.duplicate ? 'duplicate' : 'saved';
-  } catch {
-    return 'failed';
+    return { result: result?.duplicate ? 'duplicate' : 'saved' };
+  } catch (error) {
+    const message = serverMessage(error);
+    if (!message || message === 'timeout') {
+      return { result: 'failed', message: 'ثبت نشد. یک بار دیگر تلاش کنید.' };
+    }
+    return { result: 'failed', message };
   }
 }

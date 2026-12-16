@@ -11,6 +11,7 @@ const QUERY = {
   status: ref('admin:publicStatus'),
   list: ref('admin:list'),
   listReviews: ref('admin:listReviews'),
+  telegramErrors: ref('admin:telegramErrors'),
 };
 const MUTATION = {
   setup: ref('admin:setup'),
@@ -71,6 +72,12 @@ export type AdminReview = {
   createdAt: number;
 };
 
+export type TelegramIssue = {
+  kind: string;
+  error: string;
+  createdAt: number;
+};
+
 export type AuthResult = { ok: boolean; token?: string; message?: string };
 
 export async function fetchStatus(): Promise<{ configured: boolean; setupReady: boolean }> {
@@ -111,6 +118,13 @@ export async function loadReviews(token: string): Promise<AdminReview[]> {
     getClient().query(QUERY.listReviews, { token }),
   )) as AdminReview[];
   return result;
+}
+
+export async function loadTelegramErrors(token: string): Promise<TelegramIssue[]> {
+  const result = (await withTimeout(
+    getClient().query(QUERY.telegramErrors, { token }),
+  )) as TelegramIssue[];
+  return Array.isArray(result) ? result : [];
 }
 
 export async function updateReviewStatus(

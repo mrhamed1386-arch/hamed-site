@@ -31,20 +31,32 @@ export default defineSchema({
 
   // نظرهای کاربران سایت. ایمیل و شماره فقط برای پیگیری در همین جدول می‌ماند
   // و هیچ‌جا نمایش داده نمی‌شود؛ فقط نام، امتیاز و متن نظر عمومی است.
+  // ایمیل و شماره اختیاری‌اند و اگر وارد نشوند، رشتهٔ خالی ذخیره می‌شود.
   reviews: defineTable({
     name: v.string(),
     email: v.string(),
     phone: v.string(),
     rating: v.number(),
     text: v.string(),
-    // وضعیت نمایش: pending (در انتظار تأیید)، published (تأیید شده)، hidden (پنهان).
+    // وضعیت نمایش: pending (در انتظار تأیید)، published (تأیید شده)، hidden (رد شده).
     // نظر تازه تا تأیید نشدن در سایت دیده نمی‌شود.
     status: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index('by_created', ['createdAt'])
     .index('by_status', ['status', 'createdAt'])
-    .index('by_email', ['email', 'createdAt']),
+    .index('by_email', ['email', 'createdAt'])
+    .index('by_phone', ['phone', 'createdAt']),
+
+  // گزارش ارسال پیام‌های تلگرام؛ برای پیگیری خطاهای اتصال در پنل مدیریت.
+  // هیچ توکن یا اطلاعات خصوصی کاربر در این جدول ذخیره نمی‌شود.
+  telegramLogs: defineTable({
+    kind: v.string(),
+    refId: v.optional(v.string()),
+    ok: v.boolean(),
+    error: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index('by_created', ['createdAt']),
 
   // کدهای معرفی: هر معرف یک کد یکتا دارد که با آن پیوند شخصی می‌سازد.
   referrals: defineTable({

@@ -5,6 +5,7 @@ import {
   fetchStatus,
   loadOrders,
   loadReviews,
+  loadTelegramErrors,
   loginAdmin,
   logoutAdmin,
   removeReview,
@@ -13,6 +14,7 @@ import {
   updateStatus,
   type AdminOrder,
   type AdminReview,
+  type TelegramIssue,
 } from '../lib/admin';
 import './admin.css';
 
@@ -137,6 +139,8 @@ export function AdminApp() {
   const [search, setSearch] = useState('');
   // دو فهرست پنل: کارهایی که هنوز دست نزدی، و کارهایی که بررسی شده‌اند.
   const [bucket, setBucket] = useState<'open' | 'done'>('open');
+  const [reviewBucket, setReviewBucket] = useState<'pending' | 'published' | 'hidden'>('pending');
+  const [telegramIssues, setTelegramIssues] = useState<TelegramIssue[]>([]);
   const [reviewSearch, setReviewSearch] = useState('');
   const [showPasswordBox, setShowPasswordBox] = useState(false);
   const [copied, setCopied] = useState('');
@@ -161,6 +165,12 @@ export function AdminApp() {
             if (alive) setReviews(revs);
           } catch {
             /* فهرست نظرها بعداً با دکمهٔ به‌روزرسانی می‌آید */
+          }
+          try {
+            const issues = await loadTelegramErrors(stored);
+            if (alive) setTelegramIssues(issues);
+          } catch {
+            /* خطاهای تلگرام بعداً با دکمهٔ به‌روزرسانی می‌آید */
           }
           return;
         } catch {
@@ -193,6 +203,11 @@ export function AdminApp() {
       } catch {
         /* سفارش‌ها آمدند؛ نظرها را بار بعد می‌گیریم */
       }
+      try {
+        setTelegramIssues(await loadTelegramErrors(nextToken));
+      } catch {
+        /* خطاهای تلگرام را بار بعد می‌گیریم */
+      }
     } catch {
       setMessage('خواندن سفارش‌ها ممکن نشد. یک بار دیگر امتحان کن.');
     }
@@ -208,6 +223,11 @@ export function AdminApp() {
     setMessage('');
     try {
       setReviews(await loadReviews(newToken));
+    } catch {
+      /* بعداً با دکمهٔ به‌روزرسانی */
+    }
+    try {
+      setTelegramIssues(await loadTelegramErrors(newToken));
     } catch {
       /* بعداً با دکمهٔ به‌روزرسانی */
     }
@@ -346,7 +366,8 @@ export function AdminApp() {
       hidden: 0,
     };
     for (const row of reviews) {
-      if (row.status in base) base[row.status] += 1;
+      const status = row.status || 'pending';
+      if (status in base) base[status] += 1;
     }
     return base;
   }, [reviews]);
@@ -365,18 +386,18 @@ export function AdminApp() {
     });
   }, [orders, bucket, filter, search]);
 
-  // نظر «بررسی شده» یعنی تأیید یا پنهان شده؛ نظر تازه در انتظار بررسی است.
+  // فهرست نظرها بر اساس وضعیت: در انتظار تأیید، تأییدشده، ردشده.
   const visibleReviews = useMemo(() => {
     const q = reviewSearch.trim();
     return reviews.filter((row) => {
-      const checked = row.status === 'published' || row.status === 'hidden';
-      if (bucket === 'open' ? checked : !checked) return false;
+      const status = row.status || 'pending';
+      if (status !== reviewBucket) return false;
       if (!q) return true;
       return [row.name, row.email, row.phone, row.text].some((value) =>
         (value ?? '').includes(q),
       );
     });
-  }, [reviews, bucket, reviewSearch]);
+  }, [reviews, reviewBucket, reviewSearch]);
 
   const openOrders = orders.filter((row) => row.status === 'new').length;
   const openReviews = reviews.filter((row) => row.status === 'pending' || !row.status).length;
@@ -805,42 +826,69 @@ export function AdminApp() {
                 <b>{faNum(reviewCounts.all)}</b>
               </div>
               <div className="adm-stat">
-                <span>منتظر تأیید</span>
+                <span>در انتظار تأیید</span>
                 <b>{faNum(reviewCounts.pending)}</b>
               </div>
               <div className="adm-stat">
-                <span>نمایش داده می‌شود</span>
+                <span>تأییدشده</span>
                 <b>{faNum(reviewCounts.published)}</b>
               </div>
               <div className="adm-stat">
-                <span>پنهان</span>
+                <span>ردشده</span>
                 <b>{faNum(reviewCounts.hidden)}</b>
               </div>
             </div>
 
             <p className="adm-note">
               نظر تازه تا وقتی اینجا «تأیید و نمایش» را نزنی در سایت دیده نمی‌شود. هر نظر تازه
-              پیام تلگرام هم دارد. ایمیل و شماره فقط همین‌جا برای تو نمایش داده می‌شود.
+              پیام تلگرام هم دارد. ایمیل و شماره اختیاری‌اند و فقط همین‌جا و در پیام خصوصی تلگرام
+              برای تو نمایش داده می‌شوند.
             </p>
 
-            <div className="adm-buckets" role="group" aria-label="دستهٔ بررسی نظرها">
+            {telegramIssues.length > 0 && (
+              <details className="adm-tg-errors">
+                <summary>
+                  {faNum(telegramIssues.length)} خطای اخیر ارسال تلگرام (آخرین مورد:{' '}
+                  {faDate(telegramIssues[0].createdAt)})
+                </summary>
+                <ul>
+                  {telegramIssues.map((issue, index) => (
+                    <li key={`${issue.createdAt}-${index}`}>
+                      <span>{faDate(issue.createdAt)}</span>
+                      <b>{issue.error}</b>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
+            <div className="adm-buckets" role="group" aria-label="دستهٔ وضعیت نظرها">
               <button
                 type="button"
-                className={`adm-bucket${bucket === 'open' ? ' is-active' : ''}`}
-                aria-pressed={bucket === 'open'}
-                onClick={() => setBucket('open')}
+                className={`adm-bucket${reviewBucket === 'pending' ? ' is-active' : ''}`}
+                aria-pressed={reviewBucket === 'pending'}
+                onClick={() => setReviewBucket('pending')}
               >
-                بررسی نشده
-                <b>{faNum(openReviews)}</b>
+                در انتظار تأیید
+                <b>{faNum(reviewCounts.pending)}</b>
               </button>
               <button
                 type="button"
-                className={`adm-bucket${bucket === 'done' ? ' is-active' : ''}`}
-                aria-pressed={bucket === 'done'}
-                onClick={() => setBucket('done')}
+                className={`adm-bucket${reviewBucket === 'published' ? ' is-active' : ''}`}
+                aria-pressed={reviewBucket === 'published'}
+                onClick={() => setReviewBucket('published')}
               >
-                بررسی شده
-                <b>{faNum(reviews.length - openReviews)}</b>
+                تأییدشده
+                <b>{faNum(reviewCounts.published)}</b>
+              </button>
+              <button
+                type="button"
+                className={`adm-bucket${reviewBucket === 'hidden' ? ' is-active' : ''}`}
+                aria-pressed={reviewBucket === 'hidden'}
+                onClick={() => setReviewBucket('hidden')}
+              >
+                ردشده
+                <b>{faNum(reviewCounts.hidden)}</b>
               </button>
             </div>
 
@@ -856,9 +904,11 @@ export function AdminApp() {
               <p className="adm-empty">
                 {reviews.length === 0
                   ? 'هنوز نظری ثبت نشده است.'
-                  : bucket === 'open'
-                    ? 'همهٔ نظرها بررسی شده‌اند. نظر تازه خودش همین‌جا می‌آید.'
-                    : 'هنوز هیچ نظری بررسی نشده است.'}
+                  : reviewBucket === 'pending'
+                    ? 'نظر جدیدی در انتظار تأیید نیست.'
+                    : reviewBucket === 'published'
+                      ? 'هنوز نظر تأییدشده‌ای وجود ندارد.'
+                      : 'هنوز نظری رد نشده است.'}
               </p>
             ) : (
               <ul className="adm-list">
@@ -886,10 +936,10 @@ export function AdminApp() {
                           }`}
                         >
                           {review.status === 'published'
-                            ? 'نمایش داده می‌شود'
+                            ? 'تأییدشده'
                             : review.status === 'hidden'
-                              ? 'پنهان'
-                              : 'منتظر تأیید'}
+                              ? 'ردشده'
+                              : 'در انتظار تأیید'}
                         </span>
                         <span className="adm-review-stars" aria-label={`${faNum(review.rating)} از ۵`}>
                           {'★'.repeat(review.rating)}
@@ -910,19 +960,27 @@ export function AdminApp() {
                       </div>
                       <div>
                         <span>ایمیل</span>
-                        <a className="adm-mono" dir="ltr" href={`mailto:${review.email}`}>
-                          {review.email}
-                        </a>
+                        {review.email ? (
+                          <a className="adm-mono" dir="ltr" href={`mailto:${review.email}`}>
+                            {review.email}
+                          </a>
+                        ) : (
+                          <b className="adm-dim">وارد نشده</b>
+                        )}
                       </div>
                       <div>
                         <span>شماره تماس</span>
-                        <a
-                          className="adm-mono"
-                          dir="ltr"
-                          href={`tel:${review.phone.replace(/[^\d+]/g, '')}`}
-                        >
-                          {review.phone}
-                        </a>
+                        {review.phone ? (
+                          <a
+                            className="adm-mono"
+                            dir="ltr"
+                            href={`tel:${review.phone.replace(/[^\d+]/g, '')}`}
+                          >
+                            {review.phone}
+                          </a>
+                        ) : (
+                          <b className="adm-dim">وارد نشده</b>
+                        )}
                       </div>
                     </div>
 
@@ -937,11 +995,11 @@ export function AdminApp() {
                       </button>
                       <button
                         type="button"
-                        className="adm-btn adm-btn-tiny"
+                        className="adm-btn adm-btn-tiny adm-btn-danger"
                         onClick={() => void changeReview(review, 'hidden')}
                         disabled={review.status === 'hidden'}
                       >
-                        پنهان کن
+                        رد کن
                       </button>
                       <button
                         type="button"
