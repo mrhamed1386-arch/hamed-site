@@ -230,6 +230,18 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
       url,
     };
     graph.push(serviceNode);
+    if (service.detail && Array.isArray(service.detail.faqs) && service.detail.faqs.length > 0) {
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        isPartOf: { '@id': `${url}#webpage` },
+        mainEntity: service.detail.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      });
+    }
   }
 
   const item = caseStudies.find((c) => `/work/${c.slug}` === path);
