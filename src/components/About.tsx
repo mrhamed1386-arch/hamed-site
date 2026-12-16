@@ -14,6 +14,7 @@ export function About() {
                 width={640}
                 height={640}
                 loading="lazy"
+                decoding="async"
               />
               <span className="photo-badge">خودم، نه یک تیم ناشناس</span>
             </div>
@@ -30,6 +31,7 @@ export function About() {
                 width={44}
                 height={44}
                 loading="lazy"
+                decoding="async"
               />
             </div>
 
