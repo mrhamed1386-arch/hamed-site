@@ -143,11 +143,10 @@ function siteSeoPlugin(): Plugin {
       mkdirSync('dist/admin', { recursive: true });
       writeFileSync('dist/admin/index.html', adminHtml);
 
-      const today = new Date().toISOString().slice(0, 10);
       const urls = sitemapEntries
         .map(
           (entry) =>
-            `  <url>\n    <loc>${canonicalFor(entry.path)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`,
+            `  <url>\n    <loc>${canonicalFor(entry.path)}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`,
         )
         .join('\n');
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

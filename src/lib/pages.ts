@@ -2,7 +2,7 @@
 // این فایل هیچ وابستگی به مرورگر ندارد؛ هم برنامه از آن می‌خواند و هم اسکریپت ساخت
 // (vite.config.ts) تا برای هر صفحه یک فایل HTML جدا با سرصفحهٔ درست بسازد.
 
-import { caseStudies, faqs, guides, services } from '../content';
+import { caseStudies, faqs, guides, pricingFaqs, services } from '../content';
 
 export type PageMeta = {
   path: string;
@@ -16,7 +16,7 @@ const brand = 'حامد احمدی';
 export const HOME_SEO = {
   title: 'طراحی سایت، ساخت فروشگاه اینترنتی و اپلیکیشن | حامد احمدی',
   description:
-    'طراحی و ساخت سایت شرکتی، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام با قیمت شفاف، تحویل مرحله‌ای و شش ماه پشتیبانی رایگان. نمونه‌کارها را ببینید و سفارش دهید.',
+    'طراحی و ساخت سایت شرکتی، فروشگاه اینترنتی، اپلیکیشن موبایل و ربات تلگرام با قیمت شفاف، تحویل مرحله‌ای و شش ماه پشتیبانی رایگان.',
 };
 
 export const WORK_SEO = {
@@ -28,7 +28,7 @@ export const WORK_SEO = {
 export const GUIDE_SEO = {
   title: 'راهنمای سفارش سایت، قیمت و دیده‌شدن | حامد احمدی',
   description:
-    'نوشته‌های کوتاه: آماده‌سازی پیش از سفارش، صفحات سایت شرکتی، قیمت سایت، ربات تلگرام، طراحی UI/UX، مقایسهٔ اپلیکیشن و وب‌سایت، آماده‌سازی فروشگاه اینترنتی، مقایسهٔ وردپرس و طراحی اختصاصی، دیده‌شدن در گوگل، سئوی محلی و پشتیبانی ماهانه. هر نوشته به یک پرسش واقعی پاسخ می‌دهد.',
+    'راهنمای سفارش سایت، قرارداد طراحی سایت، قیمت، طراحی UI/UX، ربات تلگرام، فروشگاه اینترنتی، سئوی محلی و پشتیبانی؛ پاسخ کوتاه به پرسش‌های پیش از سفارش.',
 };
 
 export const ADMIN_SEO = {
@@ -42,15 +42,15 @@ export const NOT_FOUND_SEO = {
 };
 
 export const SERVICES_SEO = {
-  title: 'خدمات: سایت، فروشگاه، اپلیکیشن و ربات | حامد احمدی',
+  title: 'خدمات طراحی سایت، فروشگاه، اپلیکیشن و ربات | حامد احمدی',
   description:
-    'شش خدمت با توضیح روشن: سایت معرفی، فروشگاه اینترنتی، اپلیکیشن موبایل، ربات تلگرام، طراحی رابط کاربری و پشتیبانی ماهانه. هر خدمت یک صفحهٔ جدا دارد.',
+    'شش خدمت با توضیح روشن: طراحی سایت شرکتی، فروشگاه اینترنتی، اپلیکیشن موبایل، ربات تلگرام، طراحی رابط کاربری و پشتیبانی ماهانه. هر خدمت یک صفحهٔ جدا دارد.',
 };
 
 export const PRICING_SEO = {
   title: 'قیمت طراحی سایت و فروشگاه؛ سه بستهٔ شفاف | حامد احمدی',
   description:
-    'قیمت طراحی سایت معرفی و شرکتی از ۱۰ میلیون تومان و فروشگاه اینترنتی از ۱۵ میلیون تومان؛ اپلیکیشن و ربات پس از گفت‌وگو و بررسی نیازها برآورد می‌شوند. مبلغ نهایی در پیشنهاد مکتوب مشخص می‌شود.',
+    'قیمت طراحی سایت معرفی و شرکتی از ۱۰ میلیون تومان و فروشگاه اینترنتی از ۱۵ میلیون تومان؛ اپلیکیشن، ربات و UI پس از بررسی نیازها برآورد می‌شوند.',
 };
 
 export const FAQ_SEO = {
@@ -66,15 +66,15 @@ export const ABOUT_SEO = {
 };
 
 export const CONTACT_SEO = {
-  title: 'تماس و مشاورهٔ رایگان | حامد احمدی',
+  title: 'تماس و مشاورهٔ رایگان طراحی سایت | حامد احمدی',
   description:
-    'تلگرام، واتساپ، تلفن و ایمیل؛ هر روشی که راحت‌تر است. پاسخ معمولاً کمتر از دو ساعت طول می‌کشد و گفت‌وگوی اولیه هزینه‌ای ندارد.',
+    'مشاورهٔ رایگان طراحی سایت، فروشگاه، اپلیکیشن و ربات از طریق تلگرام، واتساپ، تلفن یا ایمیل. گفت‌وگوی اولیه هزینه‌ای ندارد.',
 };
 
 export const ORDER_SEO = {
-  title: 'ثبت سفارش و دریافت برآورد قیمت | حامد احمدی',
+  title: 'ثبت سفارش طراحی سایت و دریافت برآورد قیمت | حامد احمدی',
   description:
-    'فرم کوتاه سفارش: نوع پروژه، محدودهٔ بودجه، زمان تحویل و راه تماس. پیش از تأیید شما هیچ هزینه‌ای آغاز نمی‌شود.',
+    'فرم کوتاه سفارش طراحی سایت، فروشگاه، اپلیکیشن و ربات: نوع پروژه، محدودهٔ بودجه، زمان تحویل و راه تماس. پیش از تأیید شما هیچ هزینه‌ای آغاز نمی‌شود.',
 };
 
 export const staticPages: PageMeta[] = [
@@ -129,14 +129,39 @@ export function ogImageFor(path: string): string {
 }
 
 // --- نقشهٔ سایت ---
-export const sitemapEntries: { path: string; priority: string; changefreq: string }[] = [
-  { path: '/', priority: '1.0', changefreq: 'weekly' },
+// تاریخ‌ها از تاریخ واقعی تغییر محتوای همان صفحه آمده‌اند؛ در هر انتشار به همه صفحه‌ها تاریخ یکسان نمی‌دهیم.
+const STATIC_LASTMOD: Record<string, string> = {
+  '/': '2026-12-16',
+  '/services': '2026-12-16',
+  '/work': '2026-12-15',
+  '/pricing': '2026-12-17',
+  '/guide': '2026-12-17',
+  '/faq': '2026-12-16',
+  '/about': '2026-12-16',
+  '/contact': '2026-12-17',
+  '/order': '2026-12-17',
+};
+const SERVICE_LASTMOD = '2026-12-17';
+const WORK_LASTMOD = '2026-12-13';
+
+export const sitemapEntries: { path: string; priority: string; changefreq: string; lastmod: string }[] = [
+  { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: STATIC_LASTMOD['/'] },
   ...staticPages
     .filter((p) => p.path !== '/')
-    .map((p) => ({ path: p.path, priority: p.path === '/order' ? '0.5' : '0.8', changefreq: 'monthly' })),
-  ...servicePages.map((p) => ({ path: p.path, priority: '0.9', changefreq: 'monthly' })),
-  ...casePages.map((p) => ({ path: p.path, priority: '0.7', changefreq: 'monthly' })),
-  ...guidePages.map((p) => ({ path: p.path, priority: '0.7', changefreq: 'monthly' })),
+    .map((p) => ({
+      path: p.path,
+      priority: p.path === '/order' ? '0.5' : '0.8',
+      changefreq: 'monthly',
+      lastmod: STATIC_LASTMOD[p.path] ?? '2026-12-17',
+    })),
+  ...servicePages.map((p) => ({ path: p.path, priority: '0.9', changefreq: 'monthly', lastmod: SERVICE_LASTMOD })),
+  ...casePages.map((p) => ({ path: p.path, priority: '0.7', changefreq: 'monthly', lastmod: WORK_LASTMOD })),
+  ...guidePages.map((p) => ({
+    path: p.path,
+    priority: '0.7',
+    changefreq: 'monthly',
+    lastmod: guides.find((g) => `/guide/${g.slug}` === p.path)?.updated ?? '2026-12-17',
+  })),
 ];
 
 // --- داده ساختاریافتهٔ هر صفحه برای فایل HTML ساخته‌شده ---
@@ -268,6 +293,9 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
       url,
       image: absoluteUrl(siteUrl, ogImageFor(path)),
       inLanguage: 'fa-IR',
+      datePublished: article.published,
+      dateModified: article.updated,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': `${url}#webpage` },
       author: { '@id': `${siteUrl}/#founder` },
       publisher: { '@id': `${siteUrl}/#organization` },
       timeRequired: `PT${article.minutes}M`,
@@ -292,6 +320,19 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
       '@id': `${url}#faq`,
       isPartOf: { '@id': `${url}#webpage` },
       mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    });
+  }
+
+  if (path === '/pricing') {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      isPartOf: { '@id': `${url}#webpage` },
+      mainEntity: pricingFaqs.map((f) => ({
         '@type': 'Question',
         name: f.q,
         acceptedAnswer: { '@type': 'Answer', text: f.a },

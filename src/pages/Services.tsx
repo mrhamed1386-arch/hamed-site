@@ -101,6 +101,9 @@ export function ServicePage({ slug }: { slug: string }) {
   const tier = tiers.find((t) => t.name === service.tier);
   const group = groupForService(service.slug);
   const related = group ? caseStudies.filter((c) => c.group === group).slice(0, 3) : [];
+  const samples = (service.samples ?? [])
+    .map((s) => caseStudies.find((c) => c.slug === s))
+    .filter((c): c is (typeof caseStudies)[number] => Boolean(c));
 
   return (
     <PageShell
@@ -190,6 +193,47 @@ export function ServicePage({ slug }: { slug: string }) {
         </section>
       )}
 
+      {detail?.scope && (
+        <section className="section">
+          <div className="shell">
+            <div className="head reveal">
+              <p className="eyebrow">محدودهٔ کار</p>
+              <h2 className="section-title">چه چیزهایی شامل این خدمت است؟</h2>
+              <p className="section-lead">
+                برای اینکه از ابتدا انتظار روشنی وجود داشته باشد، موارد داخل و خارج از محدودهٔ این
+                خدمت را ببینید. جزئیات دقیق در پیشنهاد مکتوب مشخص می‌شود.
+              </p>
+            </div>
+            <div className="compare-grid">
+              <article className="card reveal">
+                <span className="badge">شامل می‌شود</span>
+                <h3>در محدودهٔ این خدمت</h3>
+                <ul className="about-points about-points--top" style={{ marginTop: 14 }}>
+                  {detail.scope.included.map((item) => (
+                    <li key={item}>
+                      <span aria-hidden="true">✓</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+              <article className="card reveal">
+                <span className="badge badge-muted">شامل نمی‌شود</span>
+                <h3>جداگانه یا خارج از محدوده</h3>
+                <ul className="about-points about-points--top" style={{ marginTop: 14 }}>
+                  {detail.scope.excluded.map((item) => (
+                    <li key={item}>
+                      <span aria-hidden="true">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="section">
         <div className="shell">
           <div className="head reveal">
@@ -230,7 +274,9 @@ export function ServicePage({ slug }: { slug: string }) {
               <p>
                 برای دیدن بسته‌ها به <a href="/pricing">صفحهٔ قیمت</a> بروید یا مستقیم{' '}
                 <a href="/order">فرم سفارش</a> را پر کنید. اگر می‌خواهید بدانید قیمت سایت از چه
-                اجزایی ساخته می‌شود، <a href="/guide/price">راهنمای قیمت</a> را بخوانید.
+                اجزایی ساخته می‌شود، <a href="/guide/price">راهنمای قیمت</a> را بخوانید. برای روشن‌شدن
+                محدوده، زمان و هزینه، <a href="/guide/site-contract">راهنمای قرارداد طراحی سایت</a> هم
+                مفید است.
               </p>
             </div>
           </div>
@@ -310,6 +356,34 @@ export function ServicePage({ slug }: { slug: string }) {
                   ))}
                 </ul>
               </aside>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {samples.length > 0 && (
+        <section className="section">
+          <div className="shell">
+            <div className="head reveal">
+              <p className="eyebrow">نمونه‌های نمایشی</p>
+              <h2 className="section-title">نمونه‌هایی از رابط کاربری و ظاهر سایت</h2>
+              <p className="section-lead">
+                این نمونه‌ها برای نمایش ظاهر و امکانات ساخته شده‌اند و پروژهٔ واقعی مشتری نیستند.
+                هر کدام را می‌توانید باز کنید و بررسی کنید.
+              </p>
+            </div>
+            <div className="grid-3">
+              {samples.map((c) => (
+                <article className="card reveal" key={c.slug}>
+                  <span className="badge badge-muted">پروژهٔ نمایشی</span>{' '}
+                  <span className="badge">{c.kind}</span>
+                  <h3>{c.title}</h3>
+                  <p>{c.blurb}</p>
+                  <a href={`/work/${c.slug}`} className="btn-ghost" style={{ paddingInline: 0 }}>
+                    صفحهٔ این نمونه <Arrow size={16} />
+                  </a>
+                </article>
+              ))}
             </div>
           </div>
         </section>
