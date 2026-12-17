@@ -6,11 +6,11 @@ import { PageHero, PageShell, CtaBand } from '../pages/Page';
 const guideGroups = [
   {
     title: 'پیش از سفارش و قیمت',
-    slugs: ['before-order', 'price', 'price-1405', 'wordpress-vs-custom', 'app-vs-website', 'shop-checklist'],
+    slugs: ['before-order', 'corporate-site-pages', 'telegram-bot-guide', 'ui-ux-design', 'price', 'price-1405', 'wordpress-vs-custom', 'app-vs-website', 'shop-checklist'],
   },
   {
     title: 'پس از تحویل و دیده‌شدن',
-    slugs: ['after-launch', 'local-seo'],
+    slugs: ['after-launch', 'local-seo', 'site-maintenance'],
   },
 ];
 

@@ -28,7 +28,7 @@ export const WORK_SEO = {
 export const GUIDE_SEO = {
   title: 'راهنمای سفارش سایت، قیمت و دیده‌شدن | حامد احمدی',
   description:
-    'نوشته‌های کوتاه: آماده‌سازی پیش از سفارش، قیمت سایت، مقایسهٔ اپلیکیشن و وب‌سایت، آماده‌سازی فروشگاه اینترنتی، مقایسهٔ وردپرس و طراحی اختصاصی، دیده‌شدن در گوگل و سئوی محلی. هر نوشته به یک پرسش واقعی پاسخ می‌دهد.',
+    'نوشته‌های کوتاه: آماده‌سازی پیش از سفارش، صفحات سایت شرکتی، قیمت سایت، ربات تلگرام، طراحی UI/UX، مقایسهٔ اپلیکیشن و وب‌سایت، آماده‌سازی فروشگاه اینترنتی، مقایسهٔ وردپرس و طراحی اختصاصی، دیده‌شدن در گوگل، سئوی محلی و پشتیبانی ماهانه. هر نوشته به یک پرسش واقعی پاسخ می‌دهد.',
 };
 
 export const ADMIN_SEO = {
@@ -272,6 +272,18 @@ export function routeJsonLd(path: string, siteUrl: string): Record<string, unkno
       publisher: { '@id': `${siteUrl}/#organization` },
       timeRequired: `PT${article.minutes}M`,
     });
+    if (article.faqs && article.faqs.length > 0) {
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        isPartOf: { '@id': `${url}#webpage` },
+        mainEntity: article.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      });
+    }
   }
 
   if (path === '/faq' || path === '/') {

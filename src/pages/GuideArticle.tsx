@@ -42,6 +42,18 @@ export function GuideArticlePage({ slug }: { slug: string }) {
                 )}
               </div>
             ))}
+
+            {article.faqs && article.faqs.length > 0 && (
+              <div className="guide-section">
+                <h2>پرسش‌های متداول</h2>
+                {article.faqs.map((f) => (
+                  <div key={f.q} style={{ marginTop: 18 }}>
+                    <h3>{f.q}</h3>
+                    <p>{f.a}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </article>
 
           {article.links && article.links.length > 0 && (
