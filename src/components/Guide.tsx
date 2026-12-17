@@ -2,6 +2,7 @@
 import { guides } from '../content';
 import { Arrow } from './Icons';
 import { PageHero, PageShell, CtaBand } from '../pages/Page';
+import { formatFaDate } from '../lib/date';
 
 const guideGroups = [
   {
@@ -48,7 +49,13 @@ export function Guide() {
                     <p className="guide-meta">
                       <span>حدود {g.minutes.toLocaleString('fa-IR')} دقیقه خواندن</span>
                       <span aria-hidden="true">·</span>
-                      <span>حامد احمدی</span>
+                      <span>{formatFaDate(g.published)}</span>
+                      {g.updated !== g.published && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>آخرین ویرایش: {formatFaDate(g.updated)}</span>
+                        </>
+                      )}
                     </p>
                     <p>{g.desc}</p>
                     <a href={`/guide/${g.slug}`} className="btn-ghost" style={{ paddingInline: 0 }}>

@@ -1,6 +1,7 @@
 import { guides, site } from '../content';
 import { Arrow } from '../components/Icons';
 import { PageHero, PageShell, CtaBand } from './Page';
+import { formatFaDate } from '../lib/date';
 
 export function GuideArticlePage({ slug }: { slug: string }) {
   const article = guides.find((g) => g.slug === slug);
@@ -25,6 +26,10 @@ export function GuideArticlePage({ slug }: { slug: string }) {
               <span>حدود {article.minutes.toLocaleString('fa-IR')} دقیقه خواندن</span>
               <span aria-hidden="true">·</span>
               <span>{site.ownerName}</span>
+              <span aria-hidden="true">·</span>
+              <span>انتشار: <time dateTime={article.published}>{formatFaDate(article.published)}</time></span>
+              <span aria-hidden="true">·</span>
+              <span>آخرین ویرایش: <time dateTime={article.updated}>{formatFaDate(article.updated)}</time></span>
             </p>
             <p className="guide-intro">{article.intro}</p>
             {article.sections.map((s) => (
