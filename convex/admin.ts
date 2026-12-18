@@ -2,6 +2,16 @@ import { mutation, query } from './_generated/server';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { internal } from './_generated/api';
 import { v } from 'convex/values';
+import type { Id } from './_generated/dataModel';
+import {
+  MAX_AMOUNT,
+  REFERRAL_PERCENT,
+  cleanText,
+  isValidAmount,
+  normalizePhone,
+  percentOf,
+  rewardForPaid,
+} from './money';
 
 // ---------- تنظیمات ----------
 const SESSION_MS = 12 * 60 * 60 * 1000; // هر ورود ۱۲ ساعت کار می‌کند
@@ -35,6 +45,12 @@ function sameText(a: string, b: string): boolean {
   let diff = x.length ^ y.length;
   for (let i = 0; i < size; i += 1) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
   return diff === 0;
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const data = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return hex(new Uint8Array(digest));
 }
 
 async function pbkdf2(password: string, salt: string, iterations: number): Promise<string> {
@@ -370,6 +386,22 @@ export const list = query({
       referralCode: row.referralCode ?? '',
       referredBy: row.referredBy ?? '',
       contactedAt: row.contactedAt ?? 0,
+      referralId: row.referralId ?? '',
+      referralEligible: row.referralEligible === true,
+      referralBlocked: row.referralBlocked ?? '',
+      blockedReferralCode: row.blockedReferralCode ?? '',
+      baseAmount: row.baseAmount ?? 0,
+      discountPercent: row.discountPercent ?? 0,
+      discountAmount: row.discountAmount ?? 0,
+      creditUsed: row.creditUsed ?? 0,
+      creditReferralId: row.creditReferralId ?? '',
+      payableAmount: row.payableAmount ?? 0,
+      paidAmount: row.paidAmount ?? 0,
+      refundedAmount: row.refundedAmount ?? 0,
+      paymentStatus: row.paymentStatus ?? 'unpaid',
+      paymentConfirmedAt: row.paymentConfirmedAt ?? 0,
+      rewardAmount: row.rewardAmount ?? 0,
+      rewardStatus: row.rewardStatus ?? 'none',
     }));
   },
 });
@@ -471,5 +503,640 @@ export const setStatus = mutation({
       status,
     });
     return { ok: true as const };
+  },
+});
+
+// ==========================================================================
+// سیستم معرفی دوستان: قیمت، تخفیف، تأیید پرداخت، پاداش، کیف اعتبار و دفترکل
+// همهٔ این توابع فقط با نشست معتبر مدیر کار می‌کنند. هیچ تابع عمومی این کارها را نمی‌کند.
+// ==========================================================================
+
+async function getOrCreateWallet(ctx: MutationCtx, referralId: Id<'referrals'>) {
+  const existing = await ctx.db
+    .query('wallets')
+    .withIndex('by_referral', (q) => q.eq('referralId', referralId))
+    .first();
+  if (existing) return existing;
+  const id = await ctx.db.insert('wallets', {
+    referralId,
+    balance: 0,
+    debt: 0,
+    totalEarned: 0,
+    totalUsed: 0,
+    updatedAt: Date.now(),
+  });
+  const row = await ctx.db.get(id);
+  if (!row) throw new Error('ساخت کیف اعتبار ممکن نشد.');
+  return row;
+}
+
+// تغییر موجودی و بدهی کیف به‌شکل یکسان در همهٔ مسیرها:
+// افزایش، اول بدهی را پوشش می‌دهد؛ کاهش، اول از موجودی می‌کاهد و مازاد را بدهی می‌کند.
+// موجودی هرگز منفی نمی‌شود.
+function applyWalletDelta(balance: number, debt: number, delta: number) {
+  if (delta >= 0) {
+    const toDebt = Math.min(debt, delta);
+    return { balance: balance + delta - toDebt, debt: debt - toDebt };
+  }
+  const need = -delta;
+  const fromBalance = Math.min(balance, need);
+  return { balance: balance - fromBalance, debt: debt + (need - fromBalance) };
+}
+
+async function addLedger(
+  ctx: MutationCtx,
+  entry: {
+    referralId: Id<'referrals'>;
+    orderId?: Id<'orders'>;
+    type: string;
+    amount: number;
+    balanceAfter: number;
+    debtAfter: number;
+    note?: string;
+  },
+) {
+  await ctx.db.insert('walletLedger', {
+    referralId: entry.referralId,
+    orderId: entry.orderId,
+    type: entry.type,
+    amount: entry.amount,
+    balanceAfter: entry.balanceAfter,
+    debtAfter: entry.debtAfter,
+    note: entry.note ? entry.note.slice(0, 200) : undefined,
+    createdAt: Date.now(),
+  });
+}
+
+async function logAudit(
+  ctx: MutationCtx,
+  action: string,
+  details: string,
+  orderId?: Id<'orders'>,
+  referralId?: Id<'referrals'>,
+) {
+  await ctx.db.insert('adminAudit', {
+    action,
+    orderId,
+    referralId,
+    details: details.slice(0, 500),
+    createdAt: Date.now(),
+  });
+}
+
+// ثبت مبلغ نهایی توافق‌شده و محاسبهٔ تخفیف ۱۰٪ دعوت‌شونده (فقط برای سفارش واجد شرایط).
+// تا این مرحله تخفیف قطعی نیست و هیچ پاداشی ساخته نمی‌شود.
+export const setPricing = mutation({
+  args: { token: v.string(), id: v.id('orders'), baseAmount: v.number() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    if (!isValidAmount(args.baseAmount)) {
+      return { ok: false as const, message: 'مبلغ نهایی باید عدد صحیح مثبت باشد.' };
+    }
+    const row = await ctx.db.get(args.id);
+    if (!row) return { ok: false as const, message: 'این سفارش پیدا نشد.' };
+    const payment = row.paymentStatus ?? 'unpaid';
+    if (payment !== 'unpaid') {
+      return { ok: false as const, message: 'برای سفارش پرداخت ثبت شده؛ مبلغ پایه قابل تغییر نیست.' };
+    }
+
+    const eligible = row.referralEligible === true && Boolean(row.referralId);
+    const discountPercent = eligible ? REFERRAL_PERCENT : 0;
+    const discountAmount = percentOf(args.baseAmount, discountPercent);
+    const creditUsed = row.creditUsed ?? 0;
+    if (creditUsed > args.baseAmount - discountAmount) {
+      return {
+        ok: false as const,
+        message: 'مبلغ پایه کمتر از اعتبار مصرف‌شدهٔ این سفارش است؛ اول مشکل اعتبار را بررسی کن.',
+      };
+    }
+    const payableAmount = args.baseAmount - discountAmount - creditUsed;
+    await ctx.db.patch(row._id, {
+      baseAmount: args.baseAmount,
+      discountPercent,
+      discountAmount,
+      payableAmount,
+    });
+    await logAudit(
+      ctx,
+      'setPricing',
+      `مبلغ پایه ${args.baseAmount}، تخفیف ${discountPercent}٪ (${discountAmount})، قابل پرداخت ${payableAmount}`,
+      row._id,
+      row.referralId,
+    );
+    return { ok: true as const, payableAmount, discountAmount };
+  },
+});
+
+// مصرف اعتبار از کیف یک معرف در سفارش بعدی، فقط با تأیید مدیر.
+export const applyCredit = mutation({
+  args: {
+    token: v.string(),
+    id: v.id('orders'),
+    referralId: v.id('referrals'),
+    amount: v.number(),
+  },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    if (!isValidAmount(args.amount)) {
+      return { ok: false as const, message: 'مبلغ اعتبار باید عدد صحیح مثبت باشد.' };
+    }
+    const row = await ctx.db.get(args.id);
+    if (!row) return { ok: false as const, message: 'این سفارش پیدا نشد.' };
+    const payment = row.paymentStatus ?? 'unpaid';
+    if (payment !== 'unpaid') {
+      return { ok: false as const, message: 'برای سفارش پرداخت ثبت شده؛ اعتبار قابل افزودن نیست.' };
+    }
+    if (row.baseAmount === undefined) {
+      return { ok: false as const, message: 'اول مبلغ نهایی توافق‌شده را ثبت کن.' };
+    }
+    if (row.creditReferralId && row.creditReferralId !== args.referralId) {
+      return {
+        ok: false as const,
+        message: 'برای این سفارش از اعتبار معرف دیگری استفاده شده است.',
+      };
+    }
+    const referral = await ctx.db.get(args.referralId);
+    if (!referral) return { ok: false as const, message: 'این معرف پیدا نشد.' };
+    // قانون مصرف اعتبار: فقط سفارشی مجاز است که شمارهٔ ثبت‌شده‌اش با شمارهٔ ثبت‌شدهٔ معرف یکی باشد.
+    // هیچ استثنا یا تغییر دستی شماره وجود ندارد؛ این بررسی در سرور انجام می‌شود.
+    const inviterPhone =
+      referral.inviterPhoneNormalized || normalizePhone(referral.inviterPhone ?? '');
+    if (!inviterPhone) {
+      return {
+        ok: false as const,
+        message: 'شمارهٔ تلفن ثبت‌شدهٔ این معرف خالی است؛ مصرف اعتبار تا ثبت شماره مجاز نیست.',
+      };
+    }
+    if (inviterPhone !== normalizePhone(row.phone)) {
+      return {
+        ok: false as const,
+        message: 'مصرف اعتبار فقط برای سفارشی مجاز است که شمارهٔ آن با شمارهٔ ثبت‌شدهٔ معرف یکسان باشد.',
+      };
+    }
+    const wallet = await getOrCreateWallet(ctx, args.referralId);
+    if (args.amount > wallet.balance) {
+      return { ok: false as const, message: 'موجودی اعتبار این معرف کافی نیست.' };
+    }
+    const discount = row.discountAmount ?? 0;
+    const already = row.creditUsed ?? 0;
+    const remaining = row.baseAmount - discount - already;
+    if (args.amount > remaining) {
+      return {
+        ok: false as const,
+        message: 'مبلغ اعتبار بیشتر از باقی‌ماندهٔ قابل پرداخت این سفارش است.',
+      };
+    }
+    const creditUsed = already + args.amount;
+    const payableAmount = row.baseAmount - discount - creditUsed;
+    const now = Date.now();
+    await ctx.db.patch(row._id, {
+      creditUsed,
+      creditReferralId: args.referralId,
+      payableAmount,
+    });
+    const balance = wallet.balance - args.amount;
+    await ctx.db.patch(wallet._id, {
+      balance,
+      totalUsed: wallet.totalUsed + args.amount,
+      updatedAt: now,
+    });
+    await addLedger(ctx, {
+      referralId: args.referralId,
+      orderId: row._id,
+      type: 'credit_use',
+      amount: -args.amount,
+      balanceAfter: balance,
+      debtAfter: wallet.debt,
+      note: 'مصرف اعتبار در سفارش بعدی',
+    });
+    await logAudit(
+      ctx,
+      'applyCredit',
+      `مصرف ${args.amount} از اعتبار معرف ${referral.code} برای سفارش با شمارهٔ یکسان؛ موجودی تازه ${balance}`,
+      row._id,
+      args.referralId,
+    );
+    return { ok: true as const, payableAmount };
+  },
+});
+
+// تأیید پرداخت واقعی توسط مدیر و صدور پاداش ۱۰٪ برای معرف.
+// اگر دوباره صدا زده شود، دوباره پاداش نمی‌سازد.
+export const confirmPayment = mutation({
+  args: { token: v.string(), id: v.id('orders'), paidAmount: v.number() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    if (!isValidAmount(args.paidAmount)) {
+      return { ok: false as const, message: 'مبلغ دریافت‌شده باید عدد صحیح مثبت باشد.' };
+    }
+    const row = await ctx.db.get(args.id);
+    if (!row) return { ok: false as const, message: 'این سفارش پیدا نشد.' };
+    const payment = row.paymentStatus ?? 'unpaid';
+    if (payment !== 'unpaid') {
+      return { ok: false as const, message: 'پرداخت این سفارش قبلاً ثبت شده است.' };
+    }
+    if (row.baseAmount === undefined) {
+      return { ok: false as const, message: 'اول مبلغ نهایی توافق‌شده را ثبت کن.' };
+    }
+    const payable = row.payableAmount ?? row.baseAmount - (row.discountAmount ?? 0) - (row.creditUsed ?? 0);
+    if (args.paidAmount > payable) {
+      return { ok: false as const, message: 'مبلغ دریافت‌شده بیشتر از مبلغ قابل پرداخت است.' };
+    }
+
+    const now = Date.now();
+    let reward = 0;
+    if (row.referralEligible === true && row.referralId) {
+      // محافظ Idempotent: اگر ردیف پاداش برای این سفارش در دفترکل باشد، دوباره صادر نمی‌شود.
+      const already = await ctx.db
+        .query('walletLedger')
+        .withIndex('by_order_type', (q) => q.eq('orderId', row._id).eq('type', 'reward'))
+        .first();
+      if (!already) reward = rewardForPaid(args.paidAmount);
+    }
+
+    await ctx.db.patch(row._id, {
+      paidAmount: args.paidAmount,
+      paymentStatus: 'paid',
+      paymentConfirmedAt: now,
+      rewardAmount: reward,
+      rewardStatus: reward > 0 ? 'issued' : 'none',
+    });
+
+    if (reward > 0 && row.referralId) {
+      const wallet = await getOrCreateWallet(ctx, row.referralId);
+      // اگر از استرداد قبلی بدهی مانده باشد، اول از پاداش تازه کسر می‌شود.
+      const next = applyWalletDelta(wallet.balance, wallet.debt, reward);
+      const payDebt = wallet.debt - next.debt;
+      const balance = next.balance;
+      const debt = next.debt;
+      await ctx.db.patch(wallet._id, {
+        balance,
+        debt,
+        totalEarned: wallet.totalEarned + reward,
+        updatedAt: now,
+      });
+      await addLedger(ctx, {
+        referralId: row.referralId,
+        orderId: row._id,
+        type: 'reward',
+        amount: reward,
+        balanceAfter: balance,
+        debtAfter: debt,
+        note: payDebt > 0 ? `پاداش سفارش؛ ${payDebt} بابت بدهی قبلی کسر شد` : 'پاداش ۱۰٪ از مبلغ واقعی پرداخت‌شده',
+      });
+    }
+
+    await logAudit(
+      ctx,
+      'confirmPayment',
+      `تأیید پرداخت ${args.paidAmount} از ${payable}؛ پاداش ${reward}`,
+      row._id,
+      row.referralId,
+    );
+    return { ok: true as const, reward };
+  },
+});
+
+// ثبت استرداد جزئی یا کامل و اصلاح پاداش/اعتبار دفترکل بر اساس مبلغ واقعی باقی‌مانده.
+export const recordRefund = mutation({
+  args: {
+    token: v.string(),
+    id: v.id('orders'),
+    amount: v.number(),
+    reason: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    if (!isValidAmount(args.amount)) {
+      return { ok: false as const, message: 'مبلغ استرداد باید عدد صحیح مثبت باشد.' };
+    }
+    const reason = cleanText(args.reason, 200);
+    if (reason.length < 3) {
+      return { ok: false as const, message: 'دلیل استرداد را بنویس.' };
+    }
+    const row = await ctx.db.get(args.id);
+    if (!row) return { ok: false as const, message: 'این سفارش پیدا نشد.' };
+    const paid = row.paidAmount ?? 0;
+    const payment = row.paymentStatus ?? 'unpaid';
+    if (payment === 'unpaid' || paid <= 0) {
+      return { ok: false as const, message: 'پرداخت این سفارش ثبت نشده؛ استرداد ممکن نیست.' };
+    }
+    const currentRefunded = row.refundedAmount ?? 0;
+    const refundedAmount = currentRefunded + args.amount;
+    if (refundedAmount > paid) {
+      return { ok: false as const, message: 'مبلغ استرداد بیشتر از مبلغ پرداخت‌شده است.' };
+    }
+    const now = Date.now();
+    const paymentStatus = refundedAmount >= paid ? 'refunded_full' : 'refunded_partial';
+    await ctx.db.patch(row._id, { refundedAmount, paymentStatus });
+
+    // اصلاح پاداش معرف متناسب با مبلغ باقی‌مانده.
+    let rewardDelta = 0;
+    const currentReward = row.rewardAmount ?? 0;
+    if (row.referralId && (currentReward > 0 || (row.rewardStatus && row.rewardStatus !== 'none'))) {
+      const desired = rewardForPaid(paid, refundedAmount);
+      rewardDelta = desired - currentReward;
+      if (rewardDelta !== 0) {
+        const wallet = await getOrCreateWallet(ctx, row.referralId);
+        const next = applyWalletDelta(wallet.balance, wallet.debt, rewardDelta);
+        const balance = next.balance;
+        const debt = next.debt;
+        await ctx.db.patch(wallet._id, { balance, debt, updatedAt: now });
+        await addLedger(ctx, {
+          referralId: row.referralId,
+          orderId: row._id,
+          type: 'refund_adjust',
+          amount: rewardDelta,
+          balanceAfter: balance,
+          debtAfter: debt,
+          note: `اصلاح پاداش پس از استرداد: ${reason}`,
+        });
+        await ctx.db.patch(row._id, {
+          rewardAmount: desired,
+          rewardStatus: desired > 0 ? 'adjusted' : 'reversed',
+        });
+      }
+    }
+
+    // در استرداد کامل، اعتباری که در این سفارش مصرف شده به کیف برگردانده می‌شود (فقط یک بار).
+    if (
+      refundedAmount >= paid &&
+      (row.creditUsed ?? 0) > 0 &&
+      row.creditReferralId &&
+      !row.creditRestored
+    ) {
+      const creditUsed = row.creditUsed ?? 0;
+      const wallet = await getOrCreateWallet(ctx, row.creditReferralId);
+      const next = applyWalletDelta(wallet.balance, wallet.debt, creditUsed);
+      const balance = next.balance;
+      const debt = next.debt;
+      await ctx.db.patch(wallet._id, {
+        balance,
+        debt,
+        totalUsed: Math.max(0, wallet.totalUsed - creditUsed),
+        updatedAt: now,
+      });
+      await addLedger(ctx, {
+        referralId: row.creditReferralId,
+        orderId: row._id,
+        type: 'refund_credit',
+        amount: creditUsed,
+        balanceAfter: balance,
+        debtAfter: debt,
+        note: 'برگشت اعتبار مصرف‌شده پس از استرداد کامل',
+      });
+      await ctx.db.patch(row._id, { creditRestored: true });
+    }
+
+    await logAudit(
+      ctx,
+      'recordRefund',
+      `استرداد ${args.amount}؛ مجموع استرداد ${refundedAmount} از ${paid}؛ اصلاح پاداش ${rewardDelta}؛ دلیل: ${reason}`,
+      row._id,
+      row.referralId,
+    );
+    return { ok: true as const, refundedAmount, paymentStatus, rewardDelta };
+  },
+});
+
+// اصلاح دستی اعتبار یک معرف با دلیل. موجودی منفی ممنوع است.
+export const adjustCredit = mutation({
+  args: {
+    token: v.string(),
+    referralId: v.id('referrals'),
+    amount: v.number(),
+    note: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    if (!Number.isInteger(args.amount) || args.amount === 0 || Math.abs(args.amount) > MAX_AMOUNT) {
+      return { ok: false as const, message: 'مبلغ اصلاح باید عدد صحیح و غیرصفر باشد.' };
+    }
+    const note = cleanText(args.note, 200);
+    if (note.length < 3) {
+      return { ok: false as const, message: 'دلیل اصلاح اعتبار را بنویس.' };
+    }
+    const referral = await ctx.db.get(args.referralId);
+    if (!referral) return { ok: false as const, message: 'این معرف پیدا نشد.' };
+    const wallet = await getOrCreateWallet(ctx, args.referralId);
+    if (args.amount < 0 && -args.amount > wallet.balance) {
+      return { ok: false as const, message: 'موجودی این معرف برای این کاهش کافی نیست.' };
+    }
+    const next = applyWalletDelta(wallet.balance, wallet.debt, args.amount);
+    const balance = next.balance;
+    const debt = next.debt;
+    const now = Date.now();
+    await ctx.db.patch(wallet._id, { balance, debt, updatedAt: now });
+    await addLedger(ctx, {
+      referralId: args.referralId,
+      type: 'manual_adjust',
+      amount: args.amount,
+      balanceAfter: balance,
+      debtAfter: debt,
+      note,
+    });
+    await logAudit(
+      ctx,
+      'adjustCredit',
+      `اصلاح اعتبار ${referral.code}: ${args.amount}؛ موجودی تازه ${balance}؛ دلیل: ${note}`,
+      undefined,
+      args.referralId,
+    );
+    return { ok: true as const, balance };
+  },
+});
+
+// تأیید دستی مالکیت کد قدیمی توسط مدیر: کدهای قدیمی توکن خصوصی ندارند.
+// مدیر پس از بررسی مالکیت، یک کلید تازه می‌سازد و فقط یک بار به او می‌دهد تا به صاحب
+// کدِ تأییدشده بدهد. فقط هش کلید ذخیره می‌شود و اقدام در تاریخچهٔ مدیر ثبت می‌شود.
+// هیچ اطلاعات شخصی مشتری در این مسیر خوانده یا برگردانده نمی‌شود.
+export const verifyLegacyOwnership = mutation({
+  args: { token: v.string(), referralId: v.id('referrals'), note: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const note = cleanText(args.note, 200);
+    if (note.length < 3) {
+      return { ok: false as const, message: 'نحوهٔ تأیید مالکیت را بنویس.' };
+    }
+    const referral = await ctx.db.get(args.referralId);
+    if (!referral) return { ok: false as const, message: 'این معرف پیدا نشد.' };
+    if (referral.ownerTokenHash) {
+      return {
+        ok: false as const,
+        message: 'این کد از قبل کلید مالکیت دارد؛ نیازی به تأیید دوباره نیست.',
+      };
+    }
+    const ownerToken = randomToken();
+    const ownerTokenHash = await sha256Hex(ownerToken);
+    const now = Date.now();
+    await ctx.db.patch(referral._id, {
+      ownerTokenHash,
+      ownershipVerifiedAt: now,
+      ownershipNote: note,
+    });
+    await logAudit(
+      ctx,
+      'verifyLegacyOwnership',
+      `تأیید دستی مالکیت کد ${referral.code}؛ نحوهٔ تأیید: ${note}`,
+      undefined,
+      referral._id,
+    );
+    return { ok: true as const, ownerToken };
+  },
+});
+
+// فهرست معرف‌ها، دفترکل، تاریخچهٔ اقدامات و موارد مشکوک؛ فقط برای مدیر.
+export const referralDetails = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const referrals = await ctx.db.query('referrals').take(500);
+    const wallets = await ctx.db.query('wallets').take(500);
+    const orders = await ctx.db.query('orders').take(1000);
+    const ledgerRows = await ctx.db
+      .query('walletLedger')
+      .withIndex('by_created')
+      .order('desc')
+      .take(400);
+    const auditRows = await ctx.db
+      .query('adminAudit')
+      .withIndex('by_created')
+      .order('desc')
+      .take(200);
+
+    const walletByReferral = new Map<string, (typeof wallets)[number]>();
+    for (const w of wallets) walletByReferral.set(w.referralId, w);
+    const referralById = new Map<string, (typeof referrals)[number]>();
+    const referralByCode = new Map<string, (typeof referrals)[number]>();
+    for (const r of referrals) {
+      referralById.set(r._id, r);
+      referralByCode.set(r.code, r);
+    }
+
+    const orderedByReferral = new Map<string, number>();
+    const paidByReferral = new Map<string, number>();
+    for (const o of orders) {
+      if (!o.referralId) continue;
+      orderedByReferral.set(o.referralId, (orderedByReferral.get(o.referralId) ?? 0) + 1);
+      const p = o.paymentStatus ?? 'unpaid';
+      if (p === 'paid' || p === 'refunded_partial' || p === 'refunded_full') {
+        paidByReferral.set(o.referralId, (paidByReferral.get(o.referralId) ?? 0) + 1);
+      }
+    }
+
+    // موارد مشکوک: خودمعرفی ردشده، یا سفارشی که شماره‌اش با شمارهٔ ثبت‌شدهٔ معرف یکی است.
+    const suspicious: {
+      orderId: string;
+      name: string;
+      phone: string;
+      code: string;
+      reason: string;
+      createdAt: number;
+    }[] = [];
+    const suspiciousByReferral = new Map<string, number>();
+    for (const o of orders) {
+      let reason = '';
+      let code = o.blockedReferralCode ?? o.referralCode ?? '';
+      let refId: string | undefined = o.referralId;
+      if (o.referralBlocked === 'self_owner') reason = 'خودمعرفی از همان مرورگر سازندهٔ کد';
+      else if (o.referralBlocked === 'self_phone') reason = 'شمارهٔ سفارش با شمارهٔ معرف یکی است';
+      else {
+        const ref = o.referralId
+          ? referralById.get(o.referralId)
+          : o.referralCode
+            ? referralByCode.get(o.referralCode)
+            : undefined;
+        if (ref) {
+          const inviterPhone = ref.inviterPhoneNormalized || normalizePhone(ref.inviterPhone ?? '');
+          if (inviterPhone && inviterPhone === o.phone) {
+            reason = 'شمارهٔ سفارش با شمارهٔ معرف یکی است';
+            code = ref.code;
+            refId = ref._id;
+          }
+        }
+      }
+      if (reason) {
+        if (!refId && code) {
+          const byCode = referralByCode.get(code);
+          if (byCode) refId = byCode._id;
+        }
+        suspicious.push({
+          orderId: o._id,
+          name: o.name,
+          phone: o.phone,
+          code,
+          reason,
+          createdAt: o.createdAt,
+        });
+        if (refId) {
+          suspiciousByReferral.set(refId, (suspiciousByReferral.get(refId) ?? 0) + 1);
+        }
+      }
+    }
+
+    return {
+      referrals: referrals
+        .slice()
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((r) => {
+          const w = walletByReferral.get(r._id);
+          return {
+            id: r._id as string,
+            code: r.code,
+            inviterName: r.inviterName,
+            inviterPhone: r.inviterPhone,
+            createdAt: r.createdAt,
+            hasOwnerKey: Boolean(r.ownerTokenHash),
+            ownershipVerifiedAt: r.ownershipVerifiedAt ?? 0,
+            ownershipNote: r.ownershipNote ?? '',
+            ordersCount: orderedByReferral.get(r._id) ?? 0,
+            paidOrdersCount: paidByReferral.get(r._id) ?? 0,
+            balance: w?.balance ?? 0,
+            debt: w?.debt ?? 0,
+            totalEarned: w?.totalEarned ?? 0,
+            totalUsed: w?.totalUsed ?? 0,
+            suspiciousCount: suspiciousByReferral.get(r._id) ?? 0,
+            orders: orders
+              .filter((o) => o.referralId === r._id)
+              .sort((a, b) => b.createdAt - a.createdAt)
+              .slice(0, 100)
+              .map((o) => ({
+                id: o._id as string,
+                createdAt: o.createdAt,
+                name: o.name,
+                phone: o.phone,
+                paymentStatus: o.paymentStatus ?? 'unpaid',
+                baseAmount: o.baseAmount ?? 0,
+                discountAmount: o.discountAmount ?? 0,
+                creditUsed: o.creditUsed ?? 0,
+                paidAmount: o.paidAmount ?? 0,
+                refundedAmount: o.refundedAmount ?? 0,
+                rewardAmount: o.rewardAmount ?? 0,
+                rewardStatus: o.rewardStatus ?? 'none',
+              })),
+          };
+        }),
+      ledger: ledgerRows.map((l) => ({
+        id: l._id as string,
+        referralId: l.referralId as string,
+        referralCode: referralById.get(l.referralId)?.code ?? '',
+        orderId: (l.orderId ?? '') as string,
+        type: l.type,
+        amount: l.amount,
+        balanceAfter: l.balanceAfter,
+        debtAfter: l.debtAfter,
+        note: l.note ?? '',
+        createdAt: l.createdAt,
+      })),
+      audit: auditRows.map((a) => ({
+        id: a._id as string,
+        action: a.action,
+        orderId: (a.orderId ?? '') as string,
+        referralCode: a.referralId ? referralById.get(a.referralId)?.code ?? '' : '',
+        details: a.details,
+        createdAt: a.createdAt,
+      })),
+      suspicious: suspicious.sort((a, b) => b.createdAt - a.createdAt).slice(0, 100),
+    };
   },
 });

@@ -19,8 +19,18 @@ export const databaseReady = Boolean(url);
 
 export type SaveResult = 'saved' | 'duplicate' | 'failed' | 'off';
 
+export type ReferralMeta = {
+  // توکن ثبت سروری که پس از بازدید از لینک معرفی گرفته شده است.
+  referralToken?: string;
+  refOwnerToken?: string;
+};
+
 // ذخیره درخواست روی سرور. هیچ‌وقت خطا پرتاب نمی‌کند تا ارسال پیام کاربر متوقف نشود.
-export async function saveOrder(draft: Draft, honeypot = ''): Promise<SaveResult> {
+export async function saveOrder(
+  draft: Draft,
+  honeypot = '',
+  referral: ReferralMeta = {},
+): Promise<SaveResult> {
   const c = getClient();
   if (!c) return 'off';
   try {
@@ -37,7 +47,8 @@ export async function saveOrder(draft: Draft, honeypot = ''): Promise<SaveResult
       contact: isPhoneChannel(draft.channel) ? normalizePhone(draft.contact) : draft.contact,
       preferredTime: draft.preferredTime,
       like: draft.like,
-      referralCode: draft.referralCode,
+      referralToken: referral.referralToken,
+      refOwnerToken: referral.refOwnerToken,
       website: honeypot,
     });
     const timeout = new Promise<never>((_, reject) =>

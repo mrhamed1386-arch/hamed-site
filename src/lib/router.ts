@@ -1,6 +1,7 @@
 // مسیریابی سبک بدون کتابخانه: آدرس را می‌خواند، با کلیک روی پیوندهای داخلی
 // بدون بارگذاری دوبارهٔ صفحه جابه‌جا می‌شود و دکمهٔ بازگشت مرورگر را هم پشتیبانی می‌کند.
 import { useEffect, useState } from 'react';
+import { captureReferralFromUrl } from './referrals';
 
 export function currentPath(): string {
   const path = window.location.pathname.replace(/\/+$/, '');
@@ -35,6 +36,8 @@ export function useRoute(): string {
       if (url.hash) return;
 
       event.preventDefault();
+      // اگر پیوند داخلی کد معرفی داشت، پیش از حذف query string ثبت شود.
+      if (url.searchParams.get('ref')) captureReferralFromUrl(url.search);
       const next = url.pathname.replace(/\/+$/, '') || '/';
       if (next === currentPath()) return;
       window.history.pushState(null, '', next);

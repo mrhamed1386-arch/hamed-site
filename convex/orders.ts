@@ -1,6 +1,8 @@
 import { mutation, query } from './_generated/server';
 import { internal } from './_generated/api';
 import { v } from 'convex/values';
+import { REFERRAL_WINDOW_MS, cleanText, normalizePhone } from './money';
+import type { Id } from './_generated/dataModel';
 
 // راه‌های تماس مجاز؛ هر چیز دیگری به مقدار پیش‌فرض تبدیل می‌شود.
 const CHANNELS = ['تلگرام', 'واتساپ', 'ایمیل', 'تماس تلفنی', 'ایتا'];
@@ -21,26 +23,12 @@ export const publicCount = query({
   },
 });
 
-// رقم فارسی و عربی را به انگلیسی تبدیل می‌کند تا شماره همیشه یک شکل ذخیره شود.
-function toLatinDigits(value: string): string {
-  return value
-    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
-}
-
-// شمارهٔ تمیز: فقط رقم، با + اگر بین‌المللی بود.
-function normalizePhone(value: string): string {
-  const latin = toLatinDigits(value).replace(/[^\d+]/g, '');
-  const plus = latin.startsWith('+') ? '+' : '';
-  return plus + latin.replace(/[+]/g, '').slice(0, 15);
-}
-
-// سقف طول هر فیلد؛ همان سقف‌های فرم سمت سایت.
-function clean(value: string, max: number): string {
-  return value
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
-    .trim()
-    .slice(0, max);
+async function sha256Hex(value: string): Promise<string> {
+  const data = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 // ذخیره یک درخواست. فقط نوشتن مجاز است؛ خواندن داده‌ها از داشبورد Convex انجام می‌شود.
@@ -58,8 +46,15 @@ export const create = mutation({
     contact: v.string(),
     preferredTime: v.string(),
     like: v.optional(v.string()),
-    // کد ارجاع: اگر مشتری از پیوند شخصی یک معرف آمده باشد.
+    // کد ارجاع قدیمی؛ برای سازگاری پذیرفته می‌شود ولی مبنای انتساب نیست.
     referralCode: v.optional(v.string()),
+    // زمان ارسالی مرورگر؛ نادیده گرفته می‌شود. زمان معتبر فقط از ثبت سرور می‌آید.
+    referralCapturedAt: v.optional(v.number()),
+    // توکن ثبت سروری که مرورگر پس از بازدید از لینک معرفی گرفته است.
+    // فقط با این توکن، انتساب معرفی انجام می‌شود و سرور انقضا و First-touch را کنترل می‌کند.
+    referralToken: v.optional(v.string()),
+    // توکن خصوصی کد، اگر همان مرورگر خودش کد را ساخته باشد (برای رد خودمعرفی).
+    refOwnerToken: v.optional(v.string()),
     // honeypot: اگر ربات این فیلد پنهان را پر کند، سفارش ذخیره نمی‌شود.
     website: v.optional(v.string()),
   },
@@ -80,32 +75,21 @@ export const create = mutation({
     if (recentAll.length >= RL_MAX) {
       throw new Error('درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.');
     }
-    const order = {
-      type: clean(args.type, 80),
-      idea: clean(args.idea, 620),
-      budget: clean(args.budget, 80),
-      timeline: clean(args.timeline, 80),
-      readiness: clean(args.readiness, 80),
-      name: clean(args.name, 40),
-      phone: normalizePhone(args.phone),
-      telegramId: clean(args.telegramId, 60),
-      channel: clean(args.channel, 20),
-      contact: clean(args.contact, 120),
-      preferredTime: clean(args.preferredTime, 40),
-      like: clean(args.like ?? '', 80),
-      referralCode: clean(args.referralCode ?? '', 20),
-    };
 
-    // اگر کد ارجاع معتبر باشد، نام معرف را از جدول referrals می‌خوانیم.
-    let referredBy = '';
-    if (order.referralCode) {
-      const refRow = await ctx.db
-        .query('referrals')
-        .withIndex('by_code', (q) => q.eq('code', order.referralCode))
-        .first();
-      if (refRow) referredBy = refRow.inviterName;
-      else order.referralCode = '';
-    }
+    const order = {
+      type: cleanText(args.type, 80),
+      idea: cleanText(args.idea, 620),
+      budget: cleanText(args.budget, 80),
+      timeline: cleanText(args.timeline, 80),
+      readiness: cleanText(args.readiness, 80),
+      name: cleanText(args.name, 40),
+      phone: normalizePhone(args.phone),
+      telegramId: cleanText(args.telegramId, 60),
+      channel: cleanText(args.channel, 20),
+      contact: cleanText(args.contact, 120),
+      preferredTime: cleanText(args.preferredTime, 40),
+      like: cleanText(args.like ?? '', 80),
+    };
 
     // فقط مقادیر مجاز برای راه تماس ذخیره شود.
     if (!CHANNELS.includes(order.channel)) order.channel = 'تلگرام';
@@ -117,6 +101,67 @@ export const create = mutation({
       throw new Error('شماره تلفن معتبر نیست.');
     }
     if (order.idea.length < 10) throw new Error('توضیح پروژه خیلی کوتاه است.');
+
+    // ---------- انتساب معرفی (همه چیز در سرور بررسی می‌شود) ----------
+    const now = Date.now();
+    let referralId: Id<'referrals'> | undefined = undefined;
+    let referredBy = '';
+    let savedCode = '';
+    let referralCapturedAt: number | undefined;
+    let referralEligible = false;
+    let referralBlocked = '';
+    let blockedReferralCode = '';
+
+    // فقط توکن ثبت سروری معتبر پذیرفته است. کد و زمان ارسالی مرورگر (referralCode و
+    // referralCapturedAt) مبنای انتساب نیستند؛ با دست‌کاری localStorage یا درخواست مستقیم
+    // نمی‌توان کد منقضی یا بازدید جعلی ساخت.
+    const tokenInput = cleanText(args.referralToken ?? '', 200).trim();
+    if (tokenInput) {
+      const capture = await ctx.db
+        .query('referralCaptures')
+        .withIndex('by_token', (q) => q.eq('token', tokenInput))
+        .first();
+      if (
+        capture &&
+        capture.expiresAt > now &&
+        now - capture.createdAt >= 0 &&
+        now - capture.createdAt <= REFERRAL_WINDOW_MS
+      ) {
+        const refRow = await ctx.db.get(capture.referralId);
+        if (refRow) {
+          // خودمعرفی: ۱) همان مرورگری که کد را ساخته با توکن خصوصی، ۲) شمارهٔ سفارش برابر شمارهٔ ثبت‌شدهٔ معرف.
+          // شماره تلفن تأیید هویت‌شده نیست؛ فقط یک نشانه برای جلوگیری از سوءاستفاده و نمایش به مدیر است
+          // و هیچ دسترسی یا پاداشی بر پایهٔ آن باز نمی‌شود.
+          let blocked = '';
+          const inviterPhone =
+            refRow.inviterPhoneNormalized || normalizePhone(refRow.inviterPhone ?? '');
+          if (args.refOwnerToken && refRow.ownerTokenHash) {
+            const tokenHash = await sha256Hex(args.refOwnerToken.trim());
+            if (tokenHash === refRow.ownerTokenHash) blocked = 'self_owner';
+          }
+          if (!blocked && inviterPhone && inviterPhone === order.phone) blocked = 'self_phone';
+
+          if (blocked) {
+            referralBlocked = blocked;
+            blockedReferralCode = refRow.code;
+          } else {
+            referralId = refRow._id;
+            referredBy = refRow.inviterName;
+            savedCode = refRow.code;
+            // زمان ثبت از رکورد سرور خوانده می‌شود، نه از مرورگر.
+            referralCapturedAt = capture.createdAt;
+            // قانون مدیر: اولین سفارش دارای کد معرفی معتبر واجد شرایط است؛
+            // سفارش‌های بدون کد که قبلاً از این شماره ثبت شده‌اند مانع نمی‌شوند.
+            // سفارش‌های دارای کد معتبر قبلی (واجد شرایط) مانع تخفیف/پاداش دوباره هستند.
+            const phoneOrders = await ctx.db
+              .query('orders')
+              .withIndex('by_phone', (q) => q.eq('phone', order.phone))
+              .take(200);
+            referralEligible = !phoneOrders.some((o) => o.referralEligible === true);
+          }
+        }
+      }
+    }
 
     // جلوگیری از ثبت تکراری: اگر همین شماره در ۱۰ دقیقه گذشته ثبت شده، دوباره ذخیره نکن.
     const since = Date.now() - 24 * 60 * 60 * 1000;
@@ -136,10 +181,15 @@ export const create = mutation({
 
     const id = await ctx.db.insert('orders', {
       ...order,
-      referralCode: order.referralCode || undefined,
+      referralCode: savedCode || undefined,
       referredBy: referredBy || undefined,
+      referralId,
+      referralCapturedAt,
+      referralEligible: referralId ? referralEligible : undefined,
+      referralBlocked: referralBlocked || undefined,
+      blockedReferralCode: blockedReferralCode || undefined,
       status: 'new',
-      createdAt: Date.now(),
+      createdAt: now,
     });
 
     // خبر دادن به صاحب سایت (تلگرام). اگر تنظیم نشده باشد، بی‌صدا رد می‌شود.

@@ -1,18 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   adminAvailable,
+  adjustReferralCredit,
+  applyOrderCredit,
   changePassword,
+  confirmOrderPayment,
   fetchStatus,
   loadOrders,
+  loadReferralDetails,
   loadReviews,
   loadTelegramErrors,
   loginAdmin,
   logoutAdmin,
+  recordOrderRefund,
   removeReview,
+  setOrderPricing,
   setupAdmin,
   updateReviewStatus,
   updateStatus,
+  verifyReferralOwnership,
   type AdminOrder,
+  type AdminReferral,
+  type AdminReferralDetails,
   type AdminReview,
   type TelegramIssue,
 } from '../lib/admin';
@@ -25,6 +34,35 @@ const STATUS_LABEL: Record<string, string> = {
   contacted: 'تماس گرفتم',
   done: 'انجام شد',
   ignored: 'رد شده',
+};
+
+const PAYMENT_LABEL: Record<string, string> = {
+  unpaid: 'پرداخت ثبت نشده',
+  paid: 'پرداخت تأیید شد',
+  refunded_partial: 'استرداد جزئی',
+  refunded_full: 'استرداد کامل',
+};
+
+const REWARD_LABEL: Record<string, string> = {
+  none: 'بدون پاداش',
+  issued: 'صادر شد',
+  adjusted: 'اصلاح شد',
+  reversed: 'باطل شد',
+};
+
+const LEDGER_LABEL: Record<string, string> = {
+  reward: 'پاداش',
+  credit_use: 'مصرف اعتبار',
+  refund_adjust: 'اصلاح پس از استرداد',
+  refund_credit: 'برگشت اعتبار',
+  manual_adjust: 'اصلاح دستی',
+};
+
+const EMPTY_REFERRALS: AdminReferralDetails = {
+  referrals: [],
+  ledger: [],
+  audit: [],
+  suspicious: [],
 };
 
 const FILTERS: { key: string; label: string }[] = [
@@ -128,7 +166,8 @@ export function AdminApp() {
   const [token, setToken] = useState('');
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [reviews, setReviews] = useState<AdminReview[]>([]);
-  const [tab, setTab] = useState<'orders' | 'reviews'>('orders');
+  const [tab, setTab] = useState<'orders' | 'reviews' | 'referrals'>('orders');
+  const [referralDetails, setReferralDetails] = useState<AdminReferralDetails>(EMPTY_REFERRALS);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState('');
@@ -172,6 +211,12 @@ export function AdminApp() {
           } catch {
             /* خطاهای تلگرام بعداً با دکمهٔ به‌روزرسانی می‌آید */
           }
+          try {
+            const details = await loadReferralDetails(stored);
+            if (alive) setReferralDetails(details);
+          } catch {
+            /* جزئیات معرفی بعداً با دکمهٔ به‌روزرسانی می‌آید */
+          }
           return;
         } catch {
           sessionStorage.removeItem(TOKEN_KEY);
@@ -197,7 +242,7 @@ export function AdminApp() {
     try {
       const rows = await loadOrders(nextToken);
       setOrders(rows);
-      setMessage('');
+      // پیام موفقیت یا خطای اقدام قبلی تا اقدام بعدی روی صفحه می‌ماند.
       try {
         setReviews(await loadReviews(nextToken));
       } catch {
@@ -207,6 +252,11 @@ export function AdminApp() {
         setTelegramIssues(await loadTelegramErrors(nextToken));
       } catch {
         /* خطاهای تلگرام را بار بعد می‌گیریم */
+      }
+      try {
+        setReferralDetails(await loadReferralDetails(nextToken));
+      } catch {
+        /* جزئیات معرفی را بار بعد می‌گیریم */
       }
     } catch {
       setMessage('خواندن سفارش‌ها ممکن نشد. یک بار دیگر امتحان کن.');
@@ -228,6 +278,11 @@ export function AdminApp() {
     }
     try {
       setTelegramIssues(await loadTelegramErrors(newToken));
+    } catch {
+      /* بعداً با دکمهٔ به‌روزرسانی */
+    }
+    try {
+      setReferralDetails(await loadReferralDetails(newToken));
     } catch {
       /* بعداً با دکمهٔ به‌روزرسانی */
     }
@@ -572,6 +627,19 @@ export function AdminApp() {
             <span>{faNum(reviews.length)}</span>
             {openReviews > 0 && <i className="adm-tab-dot">{faNum(openReviews)} بررسی نشده</i>}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'referrals'}
+            className={`adm-tab${tab === 'referrals' ? ' is-active' : ''}`}
+            onClick={() => setTab('referrals')}
+          >
+            معرفی دوستان
+            <span>{faNum(referralDetails.referrals.length)}</span>
+            {referralDetails.suspicious.length > 0 && (
+              <i className="adm-tab-dot">{faNum(referralDetails.suspicious.length)} مشکوک</i>
+            )}
+          </button>
         </div>
 
         {tab === 'orders' && (
@@ -811,6 +879,15 @@ export function AdminApp() {
                     رد کردن
                   </button>
                 </div>
+
+                <OrderFinanceBox
+                  key={`${order.id}-${order.paymentStatus}-${order.baseAmount}-${order.creditUsed}-${order.rewardAmount}-${order.refundedAmount}`}
+                  token={token}
+                  order={order}
+                  referrals={referralDetails.referrals}
+                  onChanged={() => void refresh()}
+                  onMessage={setMessage}
+                />
               </li>
             ))}
           </ul>
@@ -1016,9 +1093,706 @@ export function AdminApp() {
           </>
         )}
 
+        {tab === 'referrals' && (
+          <>
+            <div className="adm-stats">
+              <div className="adm-stat">
+                <span>معرف‌ها</span>
+                <b>{faNum(referralDetails.referrals.length)}</b>
+              </div>
+              <div className="adm-stat">
+                <span>مجموع اعتبار قابل استفاده</span>
+                <b>{faNum(referralDetails.referrals.reduce((s, r) => s + r.balance, 0))}</b>
+              </div>
+              <div className="adm-stat">
+                <span>مجموع پاداش صادرشده</span>
+                <b>{faNum(referralDetails.referrals.reduce((s, r) => s + r.totalEarned, 0))}</b>
+              </div>
+              <div className="adm-stat">
+                <span>موارد مشکوک</span>
+                <b>{faNum(referralDetails.suspicious.length)}</b>
+              </div>
+              <div className="adm-stat">
+                <span>ردیف دفترکل</span>
+                <b>{faNum(referralDetails.ledger.length)}</b>
+              </div>
+            </div>
+
+            <p className="adm-note">
+              پاداش ۱۰٪ فقط پس از «تأیید پرداخت» سفارش و بر اساس مبلغ واقعی پرداخت‌شده ساخته می‌شود.
+              تغییر وضعیت سفارش به «انجام شد» هیچ پاداشی نمی‌سازد. اعتبار قابل برداشت نقدی نیست و
+              فقط با تأیید مدیر در سفارش بعدی مصرف می‌شود.
+            </p>
+
+            {message && <p className="adm-note">{message}</p>}
+
+            {referralDetails.suspicious.length > 0 && (
+              <details className="adm-tg-errors" open>
+                <summary>
+                  {faNum(referralDetails.suspicious.length)} مورد احتمالی خودمعرفی
+                </summary>
+                <ul>
+                  {referralDetails.suspicious.map((s) => (
+                    <li key={s.orderId}>
+                      <span>{faDate(s.createdAt)}</span>
+                      <b>
+                        {s.name} — <span dir="ltr">{s.phone}</span> — کد{' '}
+                        <span dir="ltr">{s.code || '—'}</span> — {s.reason}
+                      </b>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
+            {referralDetails.referrals.length === 0 ? (
+              <p className="adm-empty">هنوز کد معرفی ساخته نشده است.</p>
+            ) : (
+              <ul className="adm-list">
+                {referralDetails.referrals.map((r) => (
+                  <li className="adm-order" key={r.id}>
+                    <div className="adm-order-head">
+                      <div className="adm-who">
+                        <b>{r.inviterName}</b>
+                        <span className="adm-badge" dir="ltr">
+                          {r.code}
+                        </span>
+                        {r.suspiciousCount > 0 && (
+                          <span className="adm-badge is-contacted">
+                            {faNum(r.suspiciousCount)} مورد مشکوک
+                          </span>
+                        )}
+                        {!r.hasOwnerKey && <span className="adm-badge">کد قدیمی</span>}
+                        {r.ownershipVerifiedAt > 0 && (
+                          <span className="adm-badge is-contacted">مالکیت تأییدشده</span>
+                        )}
+                      </div>
+                      <span className="adm-date">{faDate(r.createdAt)}</span>
+                    </div>
+                    <div className="adm-facts">
+                      <div>
+                        <span>شماره معرف</span>
+                        <b className="adm-mono" dir="ltr">
+                          {r.inviterPhone || 'وارد نشده'}
+                        </b>
+                      </div>
+                      <div>
+                        <span>معرفی‌ها</span>
+                        <b>{faNum(r.ordersCount)}</b>
+                      </div>
+                      <div>
+                        <span>پرداخت‌شده</span>
+                        <b>{faNum(r.paidOrdersCount)}</b>
+                      </div>
+                      <div>
+                        <span>اعتبار قابل استفاده</span>
+                        <b>{faNum(r.balance)} تومان</b>
+                      </div>
+                      <div>
+                        <span>مجموع کسب‌شده</span>
+                        <b>{faNum(r.totalEarned)} تومان</b>
+                      </div>
+                      <div>
+                        <span>مصرف‌شده</span>
+                        <b>{faNum(r.totalUsed)} تومان</b>
+                      </div>
+                      {r.debt > 0 && (
+                        <div>
+                          <span>بدهی ناشی از اصلاح</span>
+                          <b>{faNum(r.debt)} تومان</b>
+                        </div>
+                      )}
+                    </div>
+                    {r.orders.length > 0 && (
+                      <details className="adm-tg-errors" style={{ marginTop: 10, marginBottom: 0 }}>
+                        <summary>سفارش‌های معرفی‌شده با این کد ({faNum(r.orders.length)})</summary>
+                        <ul>
+                          {r.orders.map((o) => (
+                            <li key={o.id}>
+                              <span>{faDate(o.createdAt)}</span>
+                              <b>
+                                {o.name} — <span dir="ltr">{o.phone}</span> —{' '}
+                                {PAYMENT_LABEL[o.paymentStatus] ?? o.paymentStatus} — تخفیف{' '}
+                                {faNum(o.discountAmount)} — پرداختی {faNum(o.paidAmount)} — پاداش{' '}
+                                {faNum(o.rewardAmount)} ({REWARD_LABEL[o.rewardStatus] ?? o.rewardStatus})
+                                {o.refundedAmount > 0 ? ` — مسترد ${faNum(o.refundedAmount)}` : ''}
+                              </b>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    {(!r.hasOwnerKey || r.ownershipVerifiedAt > 0) && (
+                      <VerifyOwnershipBox
+                        token={token}
+                        referral={r}
+                        onChanged={() => void refresh()}
+                        onMessage={setMessage}
+                      />
+                    )}
+                    <AdjustCreditBox
+                      token={token}
+                      referral={r}
+                      onChanged={() => void refresh()}
+                      onMessage={setMessage}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <h2 style={{ marginTop: 24 }}>دفترکل اعتبار</h2>
+            {referralDetails.ledger.length === 0 ? (
+              <p className="adm-empty">هنوز تغییری در اعتبارها ثبت نشده است.</p>
+            ) : (
+              <ul className="adm-list">
+                {referralDetails.ledger.slice(0, 100).map((l) => (
+                  <li className="adm-order" key={l.id}>
+                    <div className="adm-order-head">
+                      <div className="adm-who">
+                        <b>{LEDGER_LABEL[l.type] ?? l.type}</b>
+                        <span className="adm-badge" dir="ltr">
+                          {l.referralCode}
+                        </span>
+                      </div>
+                      <span className="adm-date">{faDate(l.createdAt)}</span>
+                    </div>
+                    <div className="adm-facts">
+                      <div>
+                        <span>مبلغ تغییر</span>
+                        <b dir="ltr">
+                          {l.amount > 0 ? '+' : ''}
+                          {faNum(l.amount)}
+                        </b>
+                      </div>
+                      <div>
+                        <span>موجودی پس از تغییر</span>
+                        <b>{faNum(l.balanceAfter)}</b>
+                      </div>
+                      {l.debtAfter > 0 && (
+                        <div>
+                          <span>بدهی پس از تغییر</span>
+                          <b>{faNum(l.debtAfter)}</b>
+                        </div>
+                      )}
+                      {l.orderId && (
+                        <div>
+                          <span>شناسه سفارش</span>
+                          <b className="adm-mono" dir="ltr">
+                            {l.orderId.slice(-8)}
+                          </b>
+                        </div>
+                      )}
+                      {l.note && (
+                        <div>
+                          <span>توضیح</span>
+                          <b>{l.note}</b>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <h2 style={{ marginTop: 24 }}>تاریخچهٔ اقدامات مدیریتی</h2>
+            {referralDetails.audit.length === 0 ? (
+              <p className="adm-empty">هنوز اقدام مالی ثبت نشده است.</p>
+            ) : (
+              <ul className="adm-list">
+                {referralDetails.audit.slice(0, 80).map((a) => (
+                  <li className="adm-order" key={a.id}>
+                    <div className="adm-order-head">
+                      <div className="adm-who">
+                        <b>{a.action}</b>
+                        {a.referralCode && (
+                          <span className="adm-badge" dir="ltr">
+                            {a.referralCode}
+                          </span>
+                        )}
+                        {a.orderId && (
+                          <span className="adm-badge adm-mono" dir="ltr">
+                            {a.orderId.slice(-8)}
+                          </span>
+                        )}
+                      </div>
+                      <span className="adm-date">{faDate(a.createdAt)}</span>
+                    </div>
+                    <p className="adm-idea">{a.details}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
         <p className="adm-foot">فقط ۳۰۰ سفارش آخر نمایش داده می‌شود. برای آرشیو، اکسل بگیر.</p>
       </div>
     </main>
+  );
+}
+
+function VerifyOwnershipBox({
+  token,
+  referral,
+  onChanged,
+  onMessage,
+}: {
+  token: string;
+  referral: AdminReferral;
+  onChanged: () => void;
+  onMessage: (message: string) => void;
+}) {
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [issuedToken, setIssuedToken] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const submit = async () => {
+    if (referral.hasOwnerKey) return;
+    if (note.trim().length < 3) {
+      onMessage('نحوهٔ تأیید مالکیت را بنویس (مثلاً تماس تلفنی یا پیام در تلگرام).');
+      return;
+    }
+    if (
+      !window.confirm(
+        `مالکیت کد ${referral.code} برای «${referral.inviterName}» به‌صورت دستی تأیید شده است؟`,
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await verifyReferralOwnership(token, referral.id, note.trim());
+      if (!result.ok || !result.ownerToken) {
+        onMessage(result.message ?? 'تأیید مالکیت انجام نشد.');
+        return;
+      }
+      setIssuedToken(result.ownerToken);
+      setNote('');
+      onMessage('مالکیت تأیید و ثبت شد. کلید بازیابی را فقط به صاحب تأییدشدهٔ کد بده.');
+      onChanged();
+    } catch {
+      onMessage('تأیید مالکیت انجام نشد. یک بار دیگر امتحان کن.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copyToken = async () => {
+    try {
+      await navigator.clipboard.writeText(issuedToken);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <details className="adm-tg-errors" style={{ marginTop: 12, marginBottom: 0 }}>
+      <summary>
+        {referral.hasOwnerKey ? 'تأیید مالکیت کد قدیمی' : 'تأیید مالکیت کد قدیمی (برای بازیابی آمار)'}
+      </summary>
+      {issuedToken ? (
+        <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+          <p className="adm-note" style={{ margin: 0 }}>
+            کلید بازیابی فقط همین یک بار نشان داده می‌شود. آن را فقط از راهی به صاحب تأییدشدهٔ کد
+            بده که خودت مطمئنی. صاحب کد این کلید را در بخش «بازیابی آمار کد قدیمی» صفحهٔ معرفی وارد
+            می‌کند.
+          </p>
+          <p className="adm-mono" dir="ltr" style={{ wordBreak: 'break-all', fontSize: 12, margin: 0 }}>
+            {issuedToken}
+          </p>
+          <div className="adm-toolbar" style={{ marginBottom: 0 }}>
+            <button type="button" className="adm-btn adm-btn-tiny" onClick={() => void copyToken()}>
+              {copied ? 'کپی شد' : 'کپی کلید بازیابی'}
+            </button>
+          </div>
+        </div>
+      ) : referral.hasOwnerKey ? (
+        <p className="adm-note" style={{ marginTop: 10, marginBottom: 0 }}>
+          مالکیت این کد در تاریخ{' '}
+          {referral.ownershipVerifiedAt ? faDate(referral.ownershipVerifiedAt) : '—'} تأیید شده است.
+          {referral.ownershipNote ? ` نحوهٔ تأیید: ${referral.ownershipNote}` : ''} کلید قبلی دوباره
+          نشان داده نمی‌شود؛ اگر لازم است، دسترسی را از صاحب کد بگیر و بررسی کن.
+        </p>
+      ) : (
+        <>
+          <p className="adm-note" style={{ marginTop: 10, marginBottom: 0 }}>
+            کدهای قدیمی کلید مالکیت ندارند. فقط اگر مالکیت صاحب کد را دستی تأیید کردی (مثلاً با تماس
+            یا پیام)، اینجا تأیید کن. با این کار یک کلید بازیابی یک‌باره ساخته می‌شود و در تاریخچهٔ
+            اقدامات ثبت می‌شود.
+          </p>
+          <div className="adm-toolbar" style={{ marginTop: 10, marginBottom: 0 }}>
+            <input
+              className="adm-input adm-search"
+              placeholder="نحوهٔ تأیید مالکیت (مثلاً تماس تلفنی)"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+            <button
+              type="button"
+              className="adm-btn adm-btn-tiny"
+              disabled={busy}
+              onClick={() => void submit()}
+            >
+              {busy ? 'در حال ثبت…' : 'تأیید دستی مالکیت'}
+            </button>
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
+
+function AdjustCreditBox({
+  token,
+  referral,
+  onChanged,
+  onMessage,
+}: {
+  token: string;
+  referral: AdminReferral;
+  onChanged: () => void;
+  onMessage: (message: string) => void;
+}) {
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value === 0) {
+      onMessage('مبلغ اصلاح باید عدد صحیح و غیرصفر باشد.');
+      return;
+    }
+    if (note.trim().length < 3) {
+      onMessage('دلیل اصلاح اعتبار را بنویس.');
+      return;
+    }
+    if (!window.confirm(`اعتبار معرف ${referral.inviterName} به اندازهٔ ${faNum(value)} اصلاح شود؟`)) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await adjustReferralCredit(token, referral.id, value, note.trim());
+      if (!result.ok) {
+        onMessage(result.message ?? 'اصلاح اعتبار انجام نشد.');
+        return;
+      }
+      setAmount('');
+      setNote('');
+      onMessage('اصلاح اعتبار ثبت شد.');
+      onChanged();
+    } catch {
+      onMessage('اصلاح اعتبار انجام نشد. یک بار دیگر امتحان کن.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <details className="adm-tg-errors" style={{ marginTop: 12, marginBottom: 0 }}>
+      <summary>اصلاح دستی اعتبار</summary>
+      <div className="adm-toolbar" style={{ marginTop: 10, marginBottom: 0 }}>
+        <input
+          className="adm-input adm-search"
+          dir="ltr"
+          inputMode="numeric"
+          placeholder="مبلغ (مثبت یا منفی)"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+        <input
+          className="adm-input adm-search"
+          placeholder="دلیل اصلاح"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <button
+          type="button"
+          className="adm-btn adm-btn-tiny"
+          disabled={busy}
+          onClick={() => void submit()}
+        >
+          {busy ? 'در حال ثبت…' : 'ثبت اصلاح'}
+        </button>
+      </div>
+    </details>
+  );
+}
+
+function OrderFinanceBox({
+  token,
+  order,
+  referrals,
+  onChanged,
+  onMessage,
+}: {
+  token: string;
+  order: AdminOrder;
+  referrals: AdminReferral[];
+  onChanged: () => void;
+  onMessage: (message: string) => void;
+}) {
+  const [base, setBase] = useState(order.baseAmount ? String(order.baseAmount) : '');
+  const [paid, setPaid] = useState(
+    order.paidAmount ? String(order.paidAmount) : order.payableAmount ? String(order.payableAmount) : '',
+  );
+  const [refund, setRefund] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [creditRef, setCreditRef] = useState(order.creditReferralId || '');
+  const [creditAmount, setCreditAmount] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const run = async (work: () => Promise<{ ok: boolean; message?: string }>, okText: string) => {
+    setBusy(true);
+    try {
+      const result = await work();
+      if (!result.ok) {
+        onMessage(result.message ?? 'انجام نشد.');
+        return;
+      }
+      onMessage(okText);
+      onChanged();
+    } catch {
+      onMessage('انجام نشد. یک بار دیگر امتحان کن.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveBase = () => {
+    const value = Number(base);
+    if (!Number.isInteger(value) || value <= 0) {
+      onMessage('مبلغ نهایی باید عدد صحیح مثبت باشد.');
+      return;
+    }
+    void run(() => setOrderPricing(token, order.id, value), 'قیمت نهایی و تخفیف ثبت شد.');
+  };
+
+  const useCredit = () => {
+    if (!creditRef) {
+      onMessage('معرف را برای مصرف اعتبار انتخاب کن.');
+      return;
+    }
+    const value = Number(creditAmount);
+    if (!Number.isInteger(value) || value <= 0) {
+      onMessage('مبلغ اعتبار باید عدد صحیح مثبت باشد.');
+      return;
+    }
+    if (!window.confirm(`مبلغ ${faNum(value)} از اعتبار این معرف در این سفارش مصرف شود؟`)) return;
+    void run(
+      () => applyOrderCredit(token, order.id, creditRef, value),
+      'اعتبار در سفارش مصرف شد.',
+    );
+  };
+
+  const confirmPaid = () => {
+    const value = Number(paid);
+    if (!Number.isInteger(value) || value <= 0) {
+      onMessage('مبلغ دریافت‌شده باید عدد صحیح مثبت باشد.');
+      return;
+    }
+    if (
+      !window.confirm(
+        `تأیید پرداخت ${faNum(value)} تومان؟ با این کار پاداش ۱۰٪ (در صورت وجود معرف واجد شرایط) ساخته می‌شود و قابل برگشت نیست.`,
+      )
+    ) {
+      return;
+    }
+    void run(() => confirmOrderPayment(token, order.id, value), 'پرداخت تأیید شد.');
+  };
+
+  const submitRefund = () => {
+    const value = Number(refund);
+    if (!Number.isInteger(value) || value <= 0) {
+      onMessage('مبلغ استرداد باید عدد صحیح مثبت باشد.');
+      return;
+    }
+    if (refundReason.trim().length < 3) {
+      onMessage('دلیل استرداد را بنویس.');
+      return;
+    }
+    if (
+      !window.confirm(
+        `ثبت استرداد ${faNum(value)} تومان؟ پاداش معرف این سفارش و در صورت استرداد کامل اعتبار مصرف‌شده اصلاح می‌شود.`,
+      )
+    ) {
+      return;
+    }
+    void run(
+      () => recordOrderRefund(token, order.id, value, refundReason.trim()),
+      'استرداد ثبت و پاداش/اعتبار اصلاح شد.',
+    );
+  };
+
+  const blockedLabel =
+    order.referralBlocked === 'self_owner'
+      ? 'خودمعرفی از همان مرورگر (رد شد)'
+      : order.referralBlocked === 'self_phone'
+        ? 'شمارهٔ سفارش با شمارهٔ معرف یکی است (رد شد)'
+        : '';
+
+  return (
+    <div className="adm-idea" style={{ marginTop: 12 }}>
+      <div className="adm-facts" style={{ marginTop: 0 }}>
+        <div>
+          <span>وضعیت پرداخت</span>
+          <b>{PAYMENT_LABEL[order.paymentStatus] ?? order.paymentStatus}</b>
+        </div>
+        <div>
+          <span>مبلغ پایه توافق‌شده</span>
+          <b>{order.baseAmount ? `${faNum(order.baseAmount)} تومان` : 'ثبت نشده'}</b>
+        </div>
+        <div>
+          <span>
+            تخفیف دعوت‌شونده {order.discountPercent ? `(${faNum(order.discountPercent)}٪)` : ''}
+          </span>
+          <b>{faNum(order.discountAmount)} تومان</b>
+        </div>
+        <div>
+          <span>اعتبار مصرف‌شده</span>
+          <b>{faNum(order.creditUsed)} تومان</b>
+        </div>
+        <div>
+          <span>مبلغ قابل پرداخت</span>
+          <b>{faNum(order.payableAmount)} تومان</b>
+        </div>
+        <div>
+          <span>مبلغ دریافت‌شده</span>
+          <b>{faNum(order.paidAmount)} تومان</b>
+        </div>
+        <div>
+          <span>استردادشده</span>
+          <b>{faNum(order.refundedAmount)} تومان</b>
+        </div>
+        <div>
+          <span>پاداش معرف</span>
+          <b>
+            {faNum(order.rewardAmount)} تومان — {REWARD_LABEL[order.rewardStatus] ?? order.rewardStatus}
+          </b>
+        </div>
+      </div>
+
+      {order.referralEligible && (
+        <p className="adm-note" style={{ marginTop: 8, marginBottom: 0 }}>
+          این سفارش برای تخفیف ۱۰٪ دعوت‌شونده و پاداش معرف واجد شرایط است.
+        </p>
+      )}
+      {order.referralBlocked && (
+        <p className="adm-note" style={{ marginTop: 8, marginBottom: 0 }}>
+          معرفی رد شد: {blockedLabel} (کد {order.blockedReferralCode})
+        </p>
+      )}
+
+      <details className="adm-tg-errors" style={{ marginTop: 10, marginBottom: 0 }}>
+        <summary>ثبت قیمت، اعتبار، پرداخت و استرداد</summary>
+
+        <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+          <div className="adm-toolbar" style={{ marginBottom: 0 }}>
+            <input
+              className="adm-input adm-search"
+              dir="ltr"
+              inputMode="numeric"
+              placeholder="مبلغ نهایی توافق‌شده"
+              value={base}
+              disabled={order.paymentStatus !== 'unpaid'}
+              onChange={(e) => setBase(e.target.value)}
+            />
+            <button
+              type="button"
+              className="adm-btn adm-btn-tiny"
+              disabled={busy || order.paymentStatus !== 'unpaid'}
+              onClick={saveBase}
+            >
+              ثبت قیمت نهایی و تخفیف
+            </button>
+          </div>
+
+          <div className="adm-toolbar" style={{ marginBottom: 0 }}>
+            <select
+              className="adm-input adm-search"
+              value={creditRef}
+              disabled={order.paymentStatus !== 'unpaid'}
+              onChange={(e) => setCreditRef(e.target.value)}
+            >
+              <option value="">معرف برای مصرف اعتبار…</option>
+              {referrals.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.inviterName} ({r.code}) — موجودی {r.balance}
+                </option>
+              ))}
+            </select>
+            <input
+              className="adm-input adm-search"
+              dir="ltr"
+              inputMode="numeric"
+              placeholder="مبلغ مصرف اعتبار"
+              value={creditAmount}
+              disabled={order.paymentStatus !== 'unpaid'}
+              onChange={(e) => setCreditAmount(e.target.value)}
+            />
+            <button
+              type="button"
+              className="adm-btn adm-btn-tiny"
+              disabled={busy || order.paymentStatus !== 'unpaid'}
+              onClick={useCredit}
+            >
+              مصرف اعتبار
+            </button>
+          </div>
+
+          <div className="adm-toolbar" style={{ marginBottom: 0 }}>
+            <input
+              className="adm-input adm-search"
+              dir="ltr"
+              inputMode="numeric"
+              placeholder="مبلغ واقعی دریافت‌شده"
+              value={paid}
+              disabled={order.paymentStatus !== 'unpaid'}
+              onChange={(e) => setPaid(e.target.value)}
+            />
+            <button
+              type="button"
+              className="adm-btn adm-btn-tiny adm-btn-primary"
+              disabled={busy || order.paymentStatus !== 'unpaid' || !order.baseAmount}
+              onClick={confirmPaid}
+            >
+              تأیید پرداخت
+            </button>
+          </div>
+
+          <div className="adm-toolbar" style={{ marginBottom: 0 }}>
+            <input
+              className="adm-input adm-search"
+              dir="ltr"
+              inputMode="numeric"
+              placeholder="مبلغ استرداد"
+              value={refund}
+              disabled={order.paymentStatus === 'unpaid' || order.paymentStatus === 'refunded_full'}
+              onChange={(e) => setRefund(e.target.value)}
+            />
+            <input
+              className="adm-input adm-search"
+              placeholder="دلیل استرداد"
+              value={refundReason}
+              disabled={order.paymentStatus === 'unpaid' || order.paymentStatus === 'refunded_full'}
+              onChange={(e) => setRefundReason(e.target.value)}
+            />
+            <button
+              type="button"
+              className="adm-btn adm-btn-tiny adm-btn-danger"
+              disabled={busy || order.paymentStatus === 'unpaid' || order.paymentStatus === 'refunded_full'}
+              onClick={submitRefund}
+            >
+              ثبت استرداد
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
   );
 }
 

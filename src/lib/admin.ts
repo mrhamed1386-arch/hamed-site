@@ -12,6 +12,7 @@ const QUERY = {
   list: ref('admin:list'),
   listReviews: ref('admin:listReviews'),
   telegramErrors: ref('admin:telegramErrors'),
+  referralDetails: ref('admin:referralDetails'),
 };
 const MUTATION = {
   setup: ref('admin:setup'),
@@ -21,6 +22,12 @@ const MUTATION = {
   changePassword: ref('admin:changePassword'),
   setReviewStatus: ref('admin:setReviewStatus'),
   deleteReview: ref('admin:deleteReview'),
+  setPricing: ref('admin:setPricing'),
+  applyCredit: ref('admin:applyCredit'),
+  confirmPayment: ref('admin:confirmPayment'),
+  recordRefund: ref('admin:recordRefund'),
+  adjustCredit: ref('admin:adjustCredit'),
+  verifyLegacyOwnership: ref('admin:verifyLegacyOwnership'),
 };
 
 let client: ConvexHttpClient | null = null;
@@ -59,7 +66,98 @@ export type AdminOrder = {
   referralCode: string;
   referredBy: string;
   contactedAt: number;
+  referralId: string;
+  referralEligible: boolean;
+  referralBlocked: string;
+  blockedReferralCode: string;
+  baseAmount: number;
+  discountPercent: number;
+  discountAmount: number;
+  creditUsed: number;
+  creditReferralId: string;
+  payableAmount: number;
+  paidAmount: number;
+  refundedAmount: number;
+  paymentStatus: string;
+  paymentConfirmedAt: number;
+  rewardAmount: number;
+  rewardStatus: string;
 };
+
+export type AdminReferral = {
+  id: string;
+  code: string;
+  inviterName: string;
+  inviterPhone: string;
+  createdAt: number;
+  hasOwnerKey: boolean;
+  ownershipVerifiedAt: number;
+  ownershipNote: string;
+  ordersCount: number;
+  paidOrdersCount: number;
+  balance: number;
+  debt: number;
+  totalEarned: number;
+  totalUsed: number;
+  suspiciousCount: number;
+  orders: AdminReferralOrder[];
+};
+
+export type AdminReferralOrder = {
+  id: string;
+  createdAt: number;
+  name: string;
+  phone: string;
+  paymentStatus: string;
+  baseAmount: number;
+  discountAmount: number;
+  creditUsed: number;
+  paidAmount: number;
+  refundedAmount: number;
+  rewardAmount: number;
+  rewardStatus: string;
+};
+
+export type AdminLedgerRow = {
+  id: string;
+  referralId: string;
+  referralCode: string;
+  orderId: string;
+  type: string;
+  amount: number;
+  balanceAfter: number;
+  debtAfter: number;
+  note: string;
+  createdAt: number;
+};
+
+export type AdminAuditRow = {
+  id: string;
+  action: string;
+  orderId: string;
+  referralCode: string;
+  details: string;
+  createdAt: number;
+};
+
+export type AdminSuspicious = {
+  orderId: string;
+  name: string;
+  phone: string;
+  code: string;
+  reason: string;
+  createdAt: number;
+};
+
+export type AdminReferralDetails = {
+  referrals: AdminReferral[];
+  ledger: AdminLedgerRow[];
+  audit: AdminAuditRow[];
+  suspicious: AdminSuspicious[];
+};
+
+export type FinanceResult = { ok: boolean; message?: string; reward?: number };
+export type OwnershipResult = { ok: boolean; message?: string; ownerToken?: string };
 
 export type AdminReview = {
   id: string;
@@ -168,4 +266,75 @@ export async function changePassword(
     getClient().mutation(MUTATION.changePassword, { token, current, next }),
   )) as AuthResult;
   return result;
+}
+
+export async function loadReferralDetails(token: string): Promise<AdminReferralDetails> {
+  const result = (await withTimeout(
+    getClient().query(QUERY.referralDetails, { token }),
+  )) as AdminReferralDetails;
+  return result;
+}
+
+export async function setOrderPricing(
+  token: string,
+  id: string,
+  baseAmount: number,
+): Promise<FinanceResult> {
+  return (await withTimeout(
+    getClient().mutation(MUTATION.setPricing, { token, id, baseAmount }),
+  )) as FinanceResult;
+}
+
+export async function applyOrderCredit(
+  token: string,
+  id: string,
+  referralId: string,
+  amount: number,
+): Promise<FinanceResult> {
+  return (await withTimeout(
+    getClient().mutation(MUTATION.applyCredit, { token, id, referralId, amount }),
+  )) as FinanceResult;
+}
+
+export async function confirmOrderPayment(
+  token: string,
+  id: string,
+  paidAmount: number,
+): Promise<FinanceResult> {
+  return (await withTimeout(
+    getClient().mutation(MUTATION.confirmPayment, { token, id, paidAmount }),
+  )) as FinanceResult;
+}
+
+export async function recordOrderRefund(
+  token: string,
+  id: string,
+  amount: number,
+  reason: string,
+): Promise<FinanceResult> {
+  return (await withTimeout(
+    getClient().mutation(MUTATION.recordRefund, { token, id, amount, reason }),
+  )) as FinanceResult;
+}
+
+export async function adjustReferralCredit(
+  token: string,
+  referralId: string,
+  amount: number,
+  note: string,
+): Promise<FinanceResult> {
+  return (await withTimeout(
+    getClient().mutation(MUTATION.adjustCredit, { token, referralId, amount, note }),
+  )) as FinanceResult;
+}
+
+// تأیید دستی مالکیت کد قدیمی؛ کلید مالکیت فقط یک بار برمی‌گردد.
+export async function verifyReferralOwnership(
+  token: string,
+  referralId: string,
+  note: string,
+): Promise<OwnershipResult> {
+  return (await withTimeout(
+    getClient().mutation(MUTATION.verifyLegacyOwnership, { token, referralId, note }),
+  )) as OwnershipResult;
 }

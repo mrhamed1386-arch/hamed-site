@@ -26,7 +26,12 @@ import {
   type Errors,
 } from '../lib/order';
 import type { SaveResult } from '../lib/orders';
-import { clearStoredReferralCode, getStoredReferralCode, storeReferralCode } from '../lib/referrals';
+import {
+  captureReferralFromUrl,
+  clearStoredReferralCode,
+  ensureReferralToken,
+  getStoredReferral,
+} from '../lib/referrals';
 import { Check } from './Icons';
 
 // فرم سفارش پایین صفحه است؛ کد اتصال به پایگاه‌داده فقط هنگام ارسال بارگذاری می‌شود
@@ -66,15 +71,10 @@ export function OrderForm() {
     try {
       const like = new URLSearchParams(window.location.search).get('like');
       if (like && caseStudies.some((c) => c.short === like)) loaded.like = like;
-      // کد ارجاع: اگر از پیوند شخصی یک معرف آمده، کد را ذخیره و در فرم ثبت می‌کنیم.
-      const ref = new URLSearchParams(window.location.search).get('ref');
-      if (ref) {
-        loaded.referralCode = ref.trim().toUpperCase().slice(0, 20);
-        storeReferralCode(loaded.referralCode);
-      } else {
-        const stored = getStoredReferralCode();
-        if (stored && !loaded.referralCode) loaded.referralCode = stored;
-      }
+      // کد ارجاع معمولاً از همان صفحهٔ ورود سایت ثبت شده است؛ اینجا دوباره بررسی می‌شود.
+      void captureReferralFromUrl();
+      const stored = getStoredReferral();
+      loaded.referralCode = stored?.code ?? '';
     } catch {
       /* آدرس قابل خواندن نبود؛ مهم نیست */
     }
@@ -122,14 +122,19 @@ export function OrderForm() {
     if (databaseReady) {
       setSaving(true);
       const { saveOrder } = await import('../lib/orders');
-      result = await saveOrder(draft, hp);
+      // توکن معتبر ثبت معرفی از سرور گرفته می‌شود؛ زمان و انقضا را سرور تعیین می‌کند.
+      const stored = await ensureReferralToken();
+      result = await saveOrder(draft, hp, {
+        referralToken: stored?.token || undefined,
+        refOwnerToken: stored?.ownOwnerToken,
+      });
       setSaved(result);
       setSaving(false);
     } else {
       setSaved('off');
     }
     clearDraft();
-    // پس از ثبت موفق سفارش، کد ارجاع ذخیره‌شده پاک می‌شود.
+    // پس از ثبت موفق سفارش، کد ارجاع ذخیره‌شده پاک می‌شود (کدهای خود کاربر می‌مانند).
     if (result === 'saved' || result === 'duplicate') clearStoredReferralCode();
     setDone(true);
   };
