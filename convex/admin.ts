@@ -657,6 +657,12 @@ export const applyCredit = mutation({
     }
     const referral = await ctx.db.get(args.referralId);
     if (!referral) return { ok: false as const, message: 'این معرف پیدا نشد.' };
+    if (referral.disabledAt) {
+      return {
+        ok: false as const,
+        message: 'این کد معرفی غیرفعال شده است؛ مصرف اعتبار جدید برای آن مجاز نیست.',
+      };
+    }
     // قانون مصرف اعتبار: فقط سفارشی مجاز است که شمارهٔ ثبت‌شده‌اش با شمارهٔ ثبت‌شدهٔ معرف یکی باشد.
     // هیچ استثنا یا تغییر دستی شماره وجود ندارد؛ این بررسی در سرور انجام می‌شود.
     const inviterPhone =
@@ -985,6 +991,48 @@ export const verifyLegacyOwnership = mutation({
   },
 });
 
+// غیرفعال‌سازی یا فعال‌سازی نرم یک کد معرفی. رکورد، بازدیدها، سفارش‌های قبلی،
+// کیف اعتبار و دفترکل حفظ می‌شوند؛ فقط ثبت بازدید تازه، انتساب سفارش تازه و
+// مصرف اعتبار جدید متوقف می‌شود. دلیل و اقدام در تاریخچهٔ مدیر ثبت می‌شود.
+export const setReferralDisabled = mutation({
+  args: {
+    token: v.string(),
+    referralId: v.id('referrals'),
+    disabled: v.boolean(),
+    note: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await requireSession(ctx, args.token);
+    const note = cleanText(args.note, 200);
+    if (note.length < 3) {
+      return { ok: false as const, message: 'دلیل غیرفعال یا فعال کردن کد را بنویس.' };
+    }
+    const referral = await ctx.db.get(args.referralId);
+    if (!referral) return { ok: false as const, message: 'این معرف پیدا نشد.' };
+    const isDisabled = Boolean(referral.disabledAt);
+    if (args.disabled === isDisabled) {
+      return {
+        ok: false as const,
+        message: args.disabled ? 'این کد از قبل غیرفعال است.' : 'این کد از قبل فعال است.',
+      };
+    }
+    if (args.disabled) {
+      await ctx.db.patch(referral._id, { disabledAt: Date.now(), disabledReason: note });
+    } else {
+      await ctx.db.patch(referral._id, { disabledAt: undefined, disabledReason: undefined });
+    }
+    const action = args.disabled ? 'disableReferral' : 'enableReferral';
+    await logAudit(
+      ctx,
+      action,
+      `${args.disabled ? 'غیرفعال‌سازی' : 'فعال‌سازی'} کد ${referral.code}؛ دلیل: ${note}`,
+      undefined,
+      referral._id,
+    );
+    return { ok: true as const };
+  },
+});
+
 // فهرست معرف‌ها، دفترکل، تاریخچهٔ اقدامات و موارد مشکوک؛ فقط برای مدیر.
 export const referralDetails = query({
   args: { token: v.string() },
@@ -1015,13 +1063,28 @@ export const referralDetails = query({
 
     const orderedByReferral = new Map<string, number>();
     const paidByReferral = new Map<string, number>();
+    const paidAmountByReferral = new Map<string, number>();
     for (const o of orders) {
       if (!o.referralId) continue;
       orderedByReferral.set(o.referralId, (orderedByReferral.get(o.referralId) ?? 0) + 1);
       const p = o.paymentStatus ?? 'unpaid';
       if (p === 'paid' || p === 'refunded_partial' || p === 'refunded_full') {
         paidByReferral.set(o.referralId, (paidByReferral.get(o.referralId) ?? 0) + 1);
+        paidAmountByReferral.set(
+          o.referralId,
+          (paidAmountByReferral.get(o.referralId) ?? 0) + (o.paidAmount ?? 0),
+        );
       }
+    }
+
+    // تعداد بازدیدهای ثبت‌شده برای هر کد (برای بررسی وابستگی‌ها و سابقه).
+    const captureCountByReferral = new Map<string, number>();
+    for (const r of referrals) {
+      const rows = await ctx.db
+        .query('referralCaptures')
+        .withIndex('by_referral', (q) => q.eq('referralId', r._id))
+        .take(500);
+      captureCountByReferral.set(r._id, rows.length);
     }
 
     // موارد مشکوک: خودمعرفی ردشده، یا سفارشی که شماره‌اش با شمارهٔ ثبت‌شدهٔ معرف یکی است.
@@ -1040,6 +1103,7 @@ export const referralDetails = query({
       let refId: string | undefined = o.referralId;
       if (o.referralBlocked === 'self_owner') reason = 'خودمعرفی از همان مرورگر سازندهٔ کد';
       else if (o.referralBlocked === 'self_phone') reason = 'شمارهٔ سفارش با شمارهٔ معرف یکی است';
+      else if (o.referralBlocked === 'referral_disabled') reason = 'کد معرفی هنگام ثبت سفارش غیرفعال بوده است';
       else {
         const ref = o.referralId
           ? referralById.get(o.referralId)
@@ -1091,6 +1155,10 @@ export const referralDetails = query({
             ownershipNote: r.ownershipNote ?? '',
             ordersCount: orderedByReferral.get(r._id) ?? 0,
             paidOrdersCount: paidByReferral.get(r._id) ?? 0,
+            totalPaidAmount: paidAmountByReferral.get(r._id) ?? 0,
+            capturesCount: captureCountByReferral.get(r._id) ?? 0,
+            disabledAt: r.disabledAt ?? 0,
+            disabledReason: r.disabledReason ?? '',
             balance: w?.balance ?? 0,
             debt: w?.debt ?? 0,
             totalEarned: w?.totalEarned ?? 0,

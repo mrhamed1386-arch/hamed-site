@@ -141,7 +141,7 @@ export const capture = mutation({
       .query('referrals')
       .withIndex('by_code', (q) => q.eq('code', code))
       .first();
-    if (!ref) return null;
+    if (!ref || ref.disabledAt) return null;
 
     const token = randomToken(32);
     const expiresAt = now + REFERRAL_WINDOW_MS;
@@ -162,6 +162,14 @@ export const capture = mutation({
   },
 });
 
+// مقایسهٔ ثابت‌زمان هش کلید مالکیت تا از روی زمان پاسخ نتوان کلید را حدس زد.
+function sameHash(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 // آمار معرفی برای صاحب کد (در مرورگر خودش). بدون توکن خصوصی، هیچ داده‌ای برنمی‌گردد.
 // هیچ شماره یا نام مشتری در این خروجی نیست.
 export const myStats = query({
@@ -177,7 +185,7 @@ export const myStats = query({
     // کدهای قدیمی که توکن خصوصی ندارند از این مسیر آمار نشان نمی‌دهند.
     if (!ref || !ref.ownerTokenHash) return null;
     const hash = await sha256Hex(token);
-    if (hash !== ref.ownerTokenHash) return null;
+    if (!sameHash(hash, ref.ownerTokenHash)) return null;
 
     const wallet = await ctx.db
       .query('wallets')
@@ -208,7 +216,13 @@ export const myStats = query({
       totalEarned: wallet?.totalEarned ?? 0,
       totalUsed: wallet?.totalUsed ?? 0,
       referredCount: orders.length,
-      successfulOrders: orders.filter((o) => o.paymentStatus === 'paid').length,
+      // سفارش‌هایی که پرداختشان تأیید شده، حتی اگر بعداً جزئی یا کامل مسترد شده باشند.
+      successfulOrders: orders.filter(
+        (o) =>
+          o.paymentStatus === 'paid' ||
+          o.paymentStatus === 'refunded_partial' ||
+          o.paymentStatus === 'refunded_full',
+      ).length,
       orders,
     };
   },

@@ -96,6 +96,10 @@ export default defineSchema({
     // برای کدهای قدیمی: مدیر پس از بررسی دستی مالکیت، کلید صاحب کد را ثبت می‌کند.
     ownershipVerifiedAt: v.optional(v.number()),
     ownershipNote: v.optional(v.string()),
+    // غیرفعال‌سازی نرم: رکورد، بازدیدها، سفارش‌های قبلی و دفترکل حفظ می‌شوند؛
+    // فقط ثبت بازدید تازه و انتساب سفارش تازه با این کد متوقف می‌شود.
+    disabledAt: v.optional(v.number()),
+    disabledReason: v.optional(v.string()),
     createdAt: v.number(),
   }).index('by_code', ['code']),
 
@@ -145,7 +149,8 @@ export default defineSchema({
     expiresAt: v.number(),
   })
     .index('by_token', ['token'])
-    .index('by_expires', ['expiresAt']),
+    .index('by_expires', ['expiresAt'])
+    .index('by_referral', ['referralId']),
 
   // شمارندهٔ ساخت کد معرفی برای هر مرورگر و سقف کلی، برای جلوگیری از ساخت انبوه.
   referralGuards: defineTable({

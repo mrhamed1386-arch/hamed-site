@@ -28,6 +28,7 @@ const MUTATION = {
   recordRefund: ref('admin:recordRefund'),
   adjustCredit: ref('admin:adjustCredit'),
   verifyLegacyOwnership: ref('admin:verifyLegacyOwnership'),
+  setReferralDisabled: ref('admin:setReferralDisabled'),
 };
 
 let client: ConvexHttpClient | null = null;
@@ -95,6 +96,10 @@ export type AdminReferral = {
   ownershipNote: string;
   ordersCount: number;
   paidOrdersCount: number;
+  totalPaidAmount: number;
+  capturesCount: number;
+  disabledAt: number;
+  disabledReason: string;
   balance: number;
   debt: number;
   totalEarned: number;
@@ -325,6 +330,18 @@ export async function adjustReferralCredit(
 ): Promise<FinanceResult> {
   return (await withTimeout(
     getClient().mutation(MUTATION.adjustCredit, { token, referralId, amount, note }),
+  )) as FinanceResult;
+}
+
+// غیرفعال یا فعال کردن نرم کد معرفی؛ داده‌های قبلی حفظ می‌شوند.
+export async function setReferralDisabled(
+  token: string,
+  referralId: string,
+  disabled: boolean,
+  note: string,
+): Promise<FinanceResult> {
+  return (await withTimeout(
+    getClient().mutation(MUTATION.setReferralDisabled, { token, referralId, disabled, note }),
   )) as FinanceResult;
 }
 

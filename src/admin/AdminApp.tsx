@@ -15,6 +15,7 @@ import {
   recordOrderRefund,
   removeReview,
   setOrderPricing,
+  setReferralDisabled,
   setupAdmin,
   updateReviewStatus,
   updateStatus,
@@ -168,6 +169,8 @@ export function AdminApp() {
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [tab, setTab] = useState<'orders' | 'reviews' | 'referrals'>('orders');
   const [referralDetails, setReferralDetails] = useState<AdminReferralDetails>(EMPTY_REFERRALS);
+  const [referralError, setReferralError] = useState('');
+  const [referralSearch, setReferralSearch] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState('');
@@ -213,9 +216,14 @@ export function AdminApp() {
           }
           try {
             const details = await loadReferralDetails(stored);
-            if (alive) setReferralDetails(details);
+            if (alive) {
+              setReferralDetails(details);
+              setReferralError('');
+            }
           } catch {
-            /* جزئیات معرفی بعداً با دکمهٔ به‌روزرسانی می‌آید */
+            if (alive) {
+              setReferralError('خواندن اطلاعات معرفی‌ها ممکن نشد. دکمهٔ به‌روزرسانی را بزن.');
+            }
           }
           return;
         } catch {
@@ -255,8 +263,9 @@ export function AdminApp() {
       }
       try {
         setReferralDetails(await loadReferralDetails(nextToken));
+        setReferralError('');
       } catch {
-        /* جزئیات معرفی را بار بعد می‌گیریم */
+        setReferralError('خواندن اطلاعات معرفی‌ها ممکن نشد. دکمهٔ به‌روزرسانی را بزن.');
       }
     } catch {
       setMessage('خواندن سفارش‌ها ممکن نشد. یک بار دیگر امتحان کن.');
@@ -283,8 +292,9 @@ export function AdminApp() {
     }
     try {
       setReferralDetails(await loadReferralDetails(newToken));
+      setReferralError('');
     } catch {
-      /* بعداً با دکمهٔ به‌روزرسانی */
+      setReferralError('خواندن اطلاعات معرفی‌ها ممکن نشد. دکمهٔ به‌روزرسانی را بزن.');
     }
   };
 
@@ -341,6 +351,14 @@ export function AdminApp() {
     sessionStorage.removeItem(TOKEN_KEY);
     setToken('');
     setOrders([]);
+    setReviews([]);
+    setTelegramIssues([]);
+    setReferralDetails(EMPTY_REFERRALS);
+    setReferralError('');
+    setReferralSearch('');
+    setMessage('');
+    setShowPasswordBox(false);
+    setTab('orders');
     setPhase('login');
   };
 
@@ -453,6 +471,17 @@ export function AdminApp() {
       );
     });
   }, [reviews, reviewBucket, reviewSearch]);
+
+  // جست‌وجو در معرف‌ها بر اساس نام، کد یا شماره.
+  const visibleReferrals = useMemo(() => {
+    const q = referralSearch.trim();
+    if (!q) return referralDetails.referrals;
+    return referralDetails.referrals.filter((r) =>
+      [r.inviterName, r.code, r.inviterPhone, r.disabledReason].some((value) =>
+        (value ?? '').includes(q),
+      ),
+    );
+  }, [referralDetails.referrals, referralSearch]);
 
   const openOrders = orders.filter((row) => row.status === 'new').length;
   const openReviews = reviews.filter((row) => row.status === 'pending' || !row.status).length;
@@ -577,7 +606,9 @@ export function AdminApp() {
         <header className="adm-top">
           <div>
             <p className="adm-eyebrow">پنل مدیریت</p>
-            <h1>سفارش‌ها</h1>
+            <h1>
+              {tab === 'orders' ? 'سفارش‌ها' : tab === 'reviews' ? 'نظرها' : 'معرفی دوستان'}
+            </h1>
           </div>
           <div className="adm-top-actions">
             <button className="adm-btn adm-btn-ghost" type="button" onClick={() => void refresh()}>
@@ -607,7 +638,9 @@ export function AdminApp() {
         <div className="adm-tabs" role="tablist" aria-label="بخش پنل">
           <button
             type="button"
+            id="adm-tab-orders"
             role="tab"
+            aria-controls="adm-panel-orders"
             aria-selected={tab === 'orders'}
             className={`adm-tab${tab === 'orders' ? ' is-active' : ''}`}
             onClick={() => setTab('orders')}
@@ -618,7 +651,9 @@ export function AdminApp() {
           </button>
           <button
             type="button"
+            id="adm-tab-reviews"
             role="tab"
+            aria-controls="adm-panel-reviews"
             aria-selected={tab === 'reviews'}
             className={`adm-tab${tab === 'reviews' ? ' is-active' : ''}`}
             onClick={() => setTab('reviews')}
@@ -629,7 +664,9 @@ export function AdminApp() {
           </button>
           <button
             type="button"
+            id="adm-tab-referrals"
             role="tab"
+            aria-controls="adm-panel-referrals"
             aria-selected={tab === 'referrals'}
             className={`adm-tab${tab === 'referrals' ? ' is-active' : ''}`}
             onClick={() => setTab('referrals')}
@@ -643,7 +680,7 @@ export function AdminApp() {
         </div>
 
         {tab === 'orders' && (
-          <>
+          <div id="adm-panel-orders" role="tabpanel" aria-labelledby="adm-tab-orders">
         <div className="adm-stats">
           {FILTERS.map((item) => (
             <div className="adm-stat" key={item.key}>
@@ -892,11 +929,11 @@ export function AdminApp() {
             ))}
           </ul>
         )}
-          </>
+          </div>
         )}
 
         {tab === 'reviews' && (
-          <>
+          <div id="adm-panel-reviews" role="tabpanel" aria-labelledby="adm-tab-reviews">
             <div className="adm-stats">
               <div className="adm-stat">
                 <span>همه</span>
@@ -1090,11 +1127,11 @@ export function AdminApp() {
                 ))}
               </ul>
             )}
-          </>
+          </div>
         )}
 
         {tab === 'referrals' && (
-          <>
+          <div id="adm-panel-referrals" role="tabpanel" aria-labelledby="adm-tab-referrals">
             <div className="adm-stats">
               <div className="adm-stat">
                 <span>معرف‌ها</span>
@@ -1125,6 +1162,28 @@ export function AdminApp() {
             </p>
 
             {message && <p className="adm-note">{message}</p>}
+            {referralError && (
+              <p className="adm-error" role="alert">
+                {referralError}{' '}
+                <button
+                  type="button"
+                  className="adm-mini"
+                  onClick={() => void refresh()}
+                >
+                  تلاش دوباره
+                </button>
+              </p>
+            )}
+
+            {referralDetails.referrals.length > 0 && (
+              <input
+                className="adm-input adm-search"
+                type="search"
+                value={referralSearch}
+                onChange={(event) => setReferralSearch(event.target.value)}
+                placeholder="جست‌وجو در نام، کد یا شمارهٔ معرف…"
+              />
+            )}
 
             {referralDetails.suspicious.length > 0 && (
               <details className="adm-tg-errors" open>
@@ -1147,9 +1206,11 @@ export function AdminApp() {
 
             {referralDetails.referrals.length === 0 ? (
               <p className="adm-empty">هنوز کد معرفی ساخته نشده است.</p>
+            ) : visibleReferrals.length === 0 ? (
+              <p className="adm-empty">معرفی با این عبارت پیدا نشد.</p>
             ) : (
               <ul className="adm-list">
-                {referralDetails.referrals.map((r) => (
+                {visibleReferrals.map((r) => (
                   <li className="adm-order" key={r.id}>
                     <div className="adm-order-head">
                       <div className="adm-who">
@@ -1157,6 +1218,9 @@ export function AdminApp() {
                         <span className="adm-badge" dir="ltr">
                           {r.code}
                         </span>
+                        {r.disabledAt > 0 && (
+                          <span className="adm-badge is-ignored">غیرفعال</span>
+                        )}
                         {r.suspiciousCount > 0 && (
                           <span className="adm-badge is-contacted">
                             {faNum(r.suspiciousCount)} مورد مشکوک
@@ -1169,6 +1233,13 @@ export function AdminApp() {
                       </div>
                       <span className="adm-date">{faDate(r.createdAt)}</span>
                     </div>
+                    {r.disabledAt > 0 && (
+                      <p className="adm-note" style={{ marginTop: 10, marginBottom: 0 }}>
+                        این کد در تاریخ {faDate(r.disabledAt)} غیرفعال شده است.
+                        {r.disabledReason ? ` دلیل: ${r.disabledReason}` : ''} سابقهٔ بازدیدها،
+                        سفارش‌ها و اعتبار قبلی حفظ شده است.
+                      </p>
+                    )}
                     <div className="adm-facts">
                       <div>
                         <span>شماره معرف</span>
@@ -1177,12 +1248,20 @@ export function AdminApp() {
                         </b>
                       </div>
                       <div>
-                        <span>معرفی‌ها</span>
+                        <span>بازدید ثبت‌شده</span>
+                        <b>{faNum(r.capturesCount)}</b>
+                      </div>
+                      <div>
+                        <span>معرفی‌ها (سفارش‌ها)</span>
                         <b>{faNum(r.ordersCount)}</b>
                       </div>
                       <div>
-                        <span>پرداخت‌شده</span>
+                        <span>سفارش‌های پرداخت‌شده</span>
                         <b>{faNum(r.paidOrdersCount)}</b>
+                      </div>
+                      <div>
+                        <span>مجموع پرداختی</span>
+                        <b>{faNum(r.totalPaidAmount)} تومان</b>
                       </div>
                       <div>
                         <span>اعتبار قابل استفاده</span>
@@ -1230,6 +1309,12 @@ export function AdminApp() {
                         onMessage={setMessage}
                       />
                     )}
+                    <ReferralStatusBox
+                      token={token}
+                      referral={r}
+                      onChanged={() => void refresh()}
+                      onMessage={setMessage}
+                    />
                     <AdjustCreditBox
                       token={token}
                       referral={r}
@@ -1323,10 +1408,16 @@ export function AdminApp() {
                 ))}
               </ul>
             )}
-          </>
+          </div>
         )}
 
-        <p className="adm-foot">فقط ۳۰۰ سفارش آخر نمایش داده می‌شود. برای آرشیو، اکسل بگیر.</p>
+        <p className="adm-foot">
+          {tab === 'orders'
+            ? 'فقط ۳۰۰ سفارش آخر نمایش داده می‌شود. برای آرشیو، اکسل بگیر.'
+            : tab === 'referrals'
+              ? 'دفترکل تا ۴۰۰ ردیف آخر و تاریخچه تا ۲۰۰ اقدام آخر نمایش داده می‌شود.'
+              : ''}
+        </p>
       </div>
     </main>
   );
@@ -1442,6 +1533,80 @@ function VerifyOwnershipBox({
           </div>
         </>
       )}
+    </details>
+  );
+}
+
+function ReferralStatusBox({
+  token,
+  referral,
+  onChanged,
+  onMessage,
+}: {
+  token: string;
+  referral: AdminReferral;
+  onChanged: () => void;
+  onMessage: (message: string) => void;
+}) {
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const disabled = referral.disabledAt > 0;
+
+  const submit = async () => {
+    if (note.trim().length < 3) {
+      onMessage('دلیل غیرفعال یا فعال کردن کد را بنویس.');
+      return;
+    }
+    if (
+      !window.confirm(
+        disabled
+          ? `کد ${referral.code} («${referral.inviterName}») دوباره فعال شود؟`
+          : `کد ${referral.code} («${referral.inviterName}») غیرفعال شود؟ سفارش‌ها، بازدیدها و اعتبار قبلی حفظ می‌شوند، اما بازدید و سفارش تازه با این کد پذیرفته نمی‌شود.`,
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await setReferralDisabled(token, referral.id, !disabled, note.trim());
+      if (!result.ok) {
+        onMessage(result.message ?? 'تغییر وضعیت کد انجام نشد.');
+        return;
+      }
+      setNote('');
+      onMessage(disabled ? 'کد دوباره فعال شد.' : 'کد غیرفعال شد. سابقه و داده‌های قبلی حفظ شد.');
+      onChanged();
+    } catch {
+      onMessage('تغییر وضعیت کد انجام نشد. یک بار دیگر امتحان کن.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <details className="adm-tg-errors" style={{ marginTop: 12, marginBottom: 0 }}>
+      <summary>{disabled ? 'فعال‌سازی دوباره کد' : 'غیرفعال‌سازی کد'}</summary>
+      <p className="adm-note" style={{ marginTop: 10, marginBottom: 0 }}>
+        غیرفعال‌سازی، کد را حذف نمی‌کند. رکورد کد، بازدیدها، سفارش‌های قبلی، کیف اعتبار و
+        دفترکل می‌مانند؛ فقط ثبت بازدید تازه، انتساب سفارش تازه و مصرف اعتبار جدید با این کد
+        متوقف می‌شود. دلیل در تاریخچهٔ اقدامات ثبت می‌شود.
+      </p>
+      <div className="adm-toolbar" style={{ marginTop: 10, marginBottom: 0 }}>
+        <input
+          className="adm-input adm-search"
+          placeholder={disabled ? 'دلیل فعال‌سازی دوباره' : 'دلیل غیرفعال‌سازی'}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <button
+          type="button"
+          className={`adm-btn adm-btn-tiny${disabled ? '' : ' adm-btn-danger'}`}
+          disabled={busy}
+          onClick={() => void submit()}
+        >
+          {busy ? 'در حال ثبت…' : disabled ? 'فعال‌سازی دوباره' : 'غیرفعال‌سازی کد'}
+        </button>
+      </div>
     </details>
   );
 }
@@ -1633,7 +1798,9 @@ function OrderFinanceBox({
       ? 'خودمعرفی از همان مرورگر (رد شد)'
       : order.referralBlocked === 'self_phone'
         ? 'شمارهٔ سفارش با شمارهٔ معرف یکی است (رد شد)'
-        : '';
+        : order.referralBlocked === 'referral_disabled'
+          ? 'کد معرفی هنگام ثبت سفارش غیرفعال بوده است (رد شد)'
+          : '';
 
   return (
     <div className="adm-idea" style={{ marginTop: 12 }}>

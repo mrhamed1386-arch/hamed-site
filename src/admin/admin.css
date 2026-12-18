@@ -189,9 +189,11 @@
 }
 
 /* ---------- تب‌ها ---------- */
+/* تب‌ها در موبایل باریک می‌شکنند تا «معرفی دوستان» هرگز از صفحه بیرون نزند. */
 .adm-tabs {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 18px;
 }
@@ -199,8 +201,9 @@
 .adm-tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 10px 14px;
+  padding: 10px 12px;
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -208,6 +211,8 @@
   font-size: 14px;
   font-weight: 600;
   margin-bottom: -1px;
+  max-width: 100%;
+  white-space: nowrap;
 }
 
 .adm-tab span {
@@ -317,6 +322,29 @@
   font-size: 13.5px;
 }
 
+/* در موبایل باریک، ورودی‌های داخل نوار ابزار تمام عرض می‌شوند تا دکمه‌ها گم نشوند. */
+@media (max-width: 420px) {
+  .adm-toolbar > .adm-input,
+  .adm-toolbar > select {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .adm-toolbar > .adm-btn {
+    flex: 1 1 auto;
+  }
+
+  .adm-tab {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .adm-tab-dot {
+    display: none;
+  }
+}
+
 /* ---------- کارت سفارش ---------- */
 .adm-list {
   list-style: none;
@@ -363,7 +391,9 @@
 .adm-who {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 
 .adm-who b {
@@ -400,6 +430,12 @@
   background: rgba(74, 227, 181, 0.14);
   color: #b7f5e2;
   border-color: rgba(74, 227, 181, 0.4);
+}
+
+.adm-badge.is-ignored {
+  background: rgba(255, 122, 122, 0.12);
+  color: #ffc2c2;
+  border-color: rgba(255, 122, 122, 0.4);
 }
 
 .adm-rows {

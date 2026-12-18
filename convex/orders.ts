@@ -135,7 +135,10 @@ export const create = mutation({
           let blocked = '';
           const inviterPhone =
             refRow.inviterPhoneNormalized || normalizePhone(refRow.inviterPhone ?? '');
-          if (args.refOwnerToken && refRow.ownerTokenHash) {
+          if (refRow.disabledAt) {
+            // کد غیرفعال شده است؛ سفارش عادی ثبت می‌شود ولی انتساب و تخفیف نمی‌گیرد.
+            blocked = 'referral_disabled';
+          } else if (args.refOwnerToken && refRow.ownerTokenHash) {
             const tokenHash = await sha256Hex(args.refOwnerToken.trim());
             if (tokenHash === refRow.ownerTokenHash) blocked = 'self_owner';
           }

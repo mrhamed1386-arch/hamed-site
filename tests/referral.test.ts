@@ -31,7 +31,7 @@ const INDEXES: Record<string, Record<string, string[]>> = {
     by_referral: ['referralId', 'createdAt'],
   },
   referrals: { by_code: ['code'] },
-  referralCaptures: { by_token: ['token'], by_expires: ['expiresAt'] },
+  referralCaptures: { by_token: ['token'], by_expires: ['expiresAt'], by_referral: ['referralId'] },
   reviews: { by_created: ['createdAt'] },
   wallets: { by_referral: ['referralId'] },
   walletLedger: {
@@ -899,6 +899,8 @@ test('۲۰. کاربر عادی نمی‌تواند اطلاعات مالی را
     [admin.recordRefund, { token: bad, id: 'orders:1', amount: 1000, reason: 'تست' }],
     [admin.applyCredit, { token: bad, id: 'orders:1', referralId: 'referrals:1', amount: 1000 }],
     [admin.adjustCredit, { token: bad, referralId: 'referrals:1', amount: 1000, note: 'تست' }],
+    [admin.setReferralDisabled, { token: bad, referralId: 'referrals:1', disabled: true, note: 'تست' }],
+    [admin.verifyLegacyOwnership, { token: bad, referralId: 'referrals:1', note: 'تست' }],
     [admin.referralDetails, { token: bad }],
     [admin.list, { token: bad }],
   ] as const) {
@@ -921,6 +923,7 @@ test('۲۰. کاربر عادی نمی‌تواند اطلاعات مالی را
     'recordRefund',
     'referralDetails',
     'setPricing',
+    'setReferralDisabled',
     'setReviewStatus',
     'setStatus',
     'setup',
@@ -1092,6 +1095,9 @@ test('۲۵. گزارش پنل معرفی: فهرست، سفارش‌های هر 
   assert.equal(details.referrals[0].balance, 18_000);
   assert.equal(details.referrals[0].ordersCount, 1);
   assert.equal(details.referrals[0].paidOrdersCount, 1);
+  assert.equal(details.referrals[0].totalPaidAmount, 180_000);
+  assert.equal(details.referrals[0].capturesCount, 1);
+  assert.equal(details.referrals[0].disabledAt, 0);
   assert.equal(details.referrals[0].suspiciousCount, 1);
   const refOrders = details.referrals[0].orders as Record<string, unknown>[];
   assert.equal(refOrders.length, 1);
@@ -1311,6 +1317,114 @@ test('۲۸. کد قدیمی: تأیید دستی مالکیت توسط مدیر�
   assert.ok((listed.ownershipVerifiedAt as number) > 0);
   assert.equal((listed.orders as Record<string, unknown>[])[0].paidAmount, 900_000);
   assert.ok(details.audit.some((a) => a.action === 'verifyLegacyOwnership'));
+});
+
+test('۲۹. غیرفعال‌سازی نرم کد: حفظ داده‌ها، توقف بازدید/انتساب/مصرف اعتبار و فعال‌سازی دوباره', async () => {
+  const { ctx, db } = await makeAdminCtx();
+  bindClient(ctx);
+  const inviterPhone = '09125550000';
+  const created = await createReferralCode(ctx, 'client-disable', 'معرف قابل غیرفعال‌سازی', inviterPhone);
+  const refId = db.all('referrals')[0]._id as string;
+  const cap = (await serverCapture(ctx, created.code))!;
+  // یک سفارش دوست و پاداش واقعی تا کیف اعتبار ساخته شود.
+  const friend = (await call(orders.create, ctx, orderArgs({
+    phone: '09125550001', referralToken: cap.token,
+  }))) as { id: string };
+  await call(admin.setPricing, ctx, { token: ADMIN_TOKEN, id: friend.id, baseAmount: 1_000_000 });
+  await call(admin.confirmPayment, ctx, { token: ADMIN_TOKEN, id: friend.id, paidAmount: 900_000 });
+  assert.equal(db.all('wallets')[0].balance, 90_000);
+
+  // بدون دلیل یا بدون نشست مجاز، غیرفعال‌سازی انجام نمی‌شود.
+  const noNote = await call(admin.setReferralDisabled, ctx, {
+    token: ADMIN_TOKEN, referralId: refId, disabled: true, note: '',
+  });
+  assert.equal((noNote as { ok: boolean }).ok, false);
+  await assert.rejects(() =>
+    call(admin.setReferralDisabled, ctx, {
+      token: 'z'.repeat(48), referralId: refId, disabled: true, note: 'تست دسترسی',
+    }),
+  );
+
+  const off = await call(admin.setReferralDisabled, ctx, {
+    token: ADMIN_TOKEN, referralId: refId, disabled: true, note: 'کد آزمایشی مدیر',
+  });
+  assert.equal((off as { ok: boolean }).ok, true);
+  const refRow = db.all('referrals').find((r) => r._id === refId)!;
+  assert.ok((refRow.disabledAt as number) > 0);
+  assert.equal(refRow.disabledReason, 'کد آزمایشی مدیر');
+  // رکورد کد، بازدید قبلی، سفارش و کیف اعتبار دست‌نخورده می‌مانند.
+  assert.equal(db.all('referralCaptures').length, 1);
+  assert.equal(db.all('orders').find((o) => o._id === friend.id)!.paymentStatus, 'paid');
+  assert.equal(db.all('wallets')[0].balance, 90_000);
+  // غیرفعال‌سازی دوباره رد می‌شود.
+  const again = await call(admin.setReferralDisabled, ctx, {
+    token: ADMIN_TOKEN, referralId: refId, disabled: true, note: 'تکرار',
+  });
+  assert.equal((again as { ok: boolean }).ok, false);
+
+  // بازدید تازه با کد غیرفعال ساخته نمی‌شود.
+  assert.equal(await serverCapture(ctx, created.code), null);
+  // سفارش با توکن معتبر قبلی عادی ثبت می‌شود ولی انتساب و تخفیف نمی‌گیرد.
+  let disabledOrderId = '';
+  await withNowShift(11 * 60 * 1000, async () => {
+    const o = (await call(orders.create, ctx, orderArgs({
+      phone: '09125550002', referralToken: cap.token,
+      idea: 'سفارش تازه با کد غیرفعال نباید انتساب بگیرد',
+    }))) as { id: string };
+    disabledOrderId = o.id;
+  });
+  const disabledOrder = db.all('orders').find((o) => o._id === disabledOrderId)!;
+  assert.equal(disabledOrder.referralId, undefined);
+  assert.equal(disabledOrder.referralEligible, undefined);
+  assert.equal(disabledOrder.referralBlocked, 'referral_disabled');
+  assert.equal(disabledOrder.blockedReferralCode, created.code);
+  await call(admin.setPricing, ctx, { token: ADMIN_TOKEN, id: disabledOrderId, baseAmount: 500_000 });
+  assert.equal(db.all('orders').find((o) => o._id === disabledOrderId)!.discountAmount, 0);
+
+  // مصرف اعتبار جدید برای کد غیرفعال مسدود است ولی موجودی حفظ می‌شود.
+  const samePhoneOrder = (await call(orders.create, ctx, orderArgs({ phone: inviterPhone }))) as { id: string };
+  await call(admin.setPricing, ctx, { token: ADMIN_TOKEN, id: samePhoneOrder.id, baseAmount: 500_000 });
+  const blockedCredit = await call(admin.applyCredit, ctx, {
+    token: ADMIN_TOKEN, id: samePhoneOrder.id, referralId: refId, amount: 10_000,
+  });
+  assert.equal((blockedCredit as { ok: boolean }).ok, false);
+  assert.equal(db.all('wallets')[0].balance, 90_000);
+  assert.equal(db.all('walletLedger').filter((l) => l.type === 'credit_use').length, 0);
+
+  // آمار صاحب کد همچنان در دسترس است و سفارش مستردشده هم «پرداخت‌شده» شمرده می‌شود.
+  await call(admin.recordRefund, ctx, {
+    token: ADMIN_TOKEN, id: friend.id, amount: 100_000, reason: 'استرداد جزئی آزمایشی',
+  });
+  const stats = await call(referrals.myStats, ctx, {
+    code: created.code, ownerToken: created.ownerToken,
+  });
+  assert.equal((stats as { code: string }).code, created.code);
+  assert.equal((stats as { successfulOrders: number }).successfulOrders, 1);
+  assert.equal((stats as { referredCount: number }).referredCount, 1);
+
+  // گزارش مدیر: کد غیرفعال، دلیل، تعداد بازدید، مجموع پرداختی و تاریخچه را نشان می‌دهد.
+  const details = (await call(admin.referralDetails, ctx, { token: ADMIN_TOKEN })) as {
+    referrals: Record<string, unknown>[];
+    audit: Record<string, unknown>[];
+    suspicious: Record<string, unknown>[];
+  };
+  const listed = details.referrals.find((r) => r.id === refId)!;
+  assert.ok((listed.disabledAt as number) > 0);
+  assert.equal(listed.disabledReason, 'کد آزمایشی مدیر');
+  assert.equal(listed.capturesCount, 1);
+  assert.equal(listed.totalPaidAmount, 900_000);
+  assert.ok(details.audit.some((a) => a.action === 'disableReferral'));
+  assert.ok(details.suspicious.some((s) => s.reason.includes('غیرفعال')));
+
+  // فعال‌سازی دوباره: بازدید تازه کار می‌کند و اقدام در تاریخچه ثبت می‌شود.
+  const on = await call(admin.setReferralDisabled, ctx, {
+    token: ADMIN_TOKEN, referralId: refId, disabled: false, note: 'پایان بررسی',
+  });
+  assert.equal((on as { ok: boolean }).ok, true);
+  assert.equal(db.all('referrals').find((r) => r._id === refId)!.disabledAt, undefined);
+  const freshCap = await serverCapture(ctx, created.code);
+  assert.ok(freshCap && freshCap.token);
+  assert.ok(db.all('adminAudit').some((a) => a.action === 'enableReferral'));
 });
 
 // ---------- اجرا ----------
